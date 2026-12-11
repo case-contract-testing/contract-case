@@ -2,6 +2,10 @@
 
 See also the document on [package structure](./PackageStructure.md)
 
+Every user-facing package must implement the tests in the
+[DSL test specification](./DslTestSpec.md). Track progress in the
+[DSL test checklist](./DslTestChecklist.md).
+
 All user-facing packages depend on `@contract-case/case-connector`. They do not depend on
 case-core (yes, even JavaScript packages). This is so that all DSLs have the same access to the core, which means that all languages support the same features.
 
