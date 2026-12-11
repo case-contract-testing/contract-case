@@ -27,7 +27,7 @@ describe('function receiver', () => {
           contract.registerFunction(NO_ARG_FUNCTION_HANDLE, () => {});
         });
 
-        it('succeeds', () =>
+        it('[FI-01] function with no arguments', () =>
           contract.runInteraction({
             definition: willReceiveFunctionCall({
               arguments: [],
@@ -47,7 +47,7 @@ describe('function receiver', () => {
           );
         });
 
-        it('succeeds', () =>
+        it('[FI-02] function with literal arguments', () =>
           contract.runInteraction({
             definition: willReceiveFunctionCall({
               arguments: ['example', 2],
@@ -64,7 +64,7 @@ describe('function receiver', () => {
           });
         });
 
-        it('succeeds', () =>
+        it('[FI-04] function that throws', () =>
           contract.runInteraction({
             definition: willReceiveFunctionCallAndThrow({
               arguments: [],
@@ -82,7 +82,7 @@ describe('function receiver', () => {
           });
         });
 
-        it('succeeds', () =>
+        it('[FI-05] function that throws error internals', () =>
           contract.runInteraction({
             definition: willReceiveFunctionCallAndThrow({
               arguments: [],
@@ -93,6 +93,36 @@ describe('function receiver', () => {
               functionName: THROWING_WITH_INTERNALS_HANDLE,
             }),
           }));
+      });
+      describe('registered function arities', () => {
+        // [FI-08] In JS, registered functions are variadic: registerFunction
+        // takes a single (...args) => any signature rather than one overload
+        // per arity. So this covers 0 to 3 arguments, each echoing its
+        // arguments joined with commas.
+        const arities: Array<{ handle: string; args: string[] }> = [
+          { handle: 'ARITY 0 FUNCTION', args: [] },
+          { handle: 'ARITY 1 FUNCTION', args: ['a'] },
+          { handle: 'ARITY 2 FUNCTION', args: ['a', 'b'] },
+          { handle: 'ARITY 3 FUNCTION', args: ['a', 'b', 'c'] },
+        ];
+        beforeAll(() => {
+          arities.forEach(({ handle }) => {
+            contract.registerFunction(handle, (...args: unknown[]) =>
+              args.join(','),
+            );
+          });
+        });
+
+        arities.forEach(({ handle, args }) => {
+          it(`[FI-08] registered function with ${args.length} arguments`, () =>
+            contract.runInteraction({
+              definition: willReceiveFunctionCall({
+                arguments: args,
+                returnValue: args.join(','),
+                functionName: handle,
+              }),
+            }));
+        });
       });
     },
   );
