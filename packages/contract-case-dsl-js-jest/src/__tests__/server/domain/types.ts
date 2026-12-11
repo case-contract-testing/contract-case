@@ -7,7 +7,10 @@ export type HealthService = {
   // ETag. Used to answer conditional (If-None-Match) requests.
   etag: () => string | undefined;
 };
-export type UserService = { getUser: (id: string) => User };
+export type UserService = {
+  getUser: (id: string) => User;
+  getUserTags: (id: string) => Array<string>;
+};
 
 export type UserRepository = { get: (id: string) => User | undefined };
 
