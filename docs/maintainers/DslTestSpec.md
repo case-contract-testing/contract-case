@@ -354,13 +354,13 @@ with these exceptions:
 These need a custom printer that records calls. Every wrapper must let users
 supply one to both the definer and the verifier.
 
-| ID     | Feature                   | Setup                                                                                                | Asserts                                                                                |
-| ------ | ------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| LOG-01 | `logLevel` (definer)      | FC-02 with `logLevel: 'debug'`, then with `logLevel: 'none'`                                         | the printer gets log calls at `debug`, and none at `none`                              |
-| LOG-02 | `logLevel` (verifier)     | VER-01 with the same two levels                                                                      | as LOG-01                                                                              |
-| LOG-03 | `printResults` (definer)  | FC-02 and ERR-04 with `printResults: true`, then `false`                                             | `true`: a test title for the pass, and a match error for the failure. `false`: neither |
-| LOG-04 | `printResults` (verifier) | VER-01 and VER-08 with `printResults: true`, then `false`                                            | as LOG-03                                                                              |
-| LOG-05 | `changeLogLevel` matcher  | FC-02 with the return value wrapped in `changeLogLevel('maintainerDebug', …)` and `logLevel: 'none'` | the printer gets log calls only while that matcher runs                                |
+| ID     | Feature                   | Setup                                                                                                                                                                  | Asserts                                                                                                        |
+| ------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| LOG-01 | `logLevel` (definer)      | FC-02 with `logLevel: 'debug'`, then with `logLevel: 'none'`                                                                                                           | the printer gets log calls at `debug`, and none at `none`                                                      |
+| LOG-02 | `logLevel` (verifier)     | VER-01 with the same two levels                                                                                                                                        | as LOG-01                                                                                                      |
+| LOG-03 | `printResults` (definer)  | FC-02 and ERR-04 with `printResults: true`, then `false`                                                                                                               | `true`: a test title for the pass, and a message error (`printMessageError`) for the failure. `false`: neither |
+| LOG-04 | `printResults` (verifier) | VER-01 and VER-08 with `printResults: true`, then `false`                                                                                                              | as LOG-03                                                                                                      |
+| LOG-05 | `changeLogLevel` matcher  | FC-02 with an argument wrapped in `changeLogLevel('maintainerDebug', …)` and `logLevel: 'none'` (on the definer side the return value is only stripped, never matched) | the printer gets log calls only while that matcher runs                                                        |
 
 ## ERR: errors and how they're reported
 
@@ -369,22 +369,22 @@ error code. Where the error has a user-facing stack trace, it must name the
 user's test file. ERR-01…06 and ERR-11…14 use an HTTP client contract
 (`GET /health`). ERR-07…10 use a function implementer contract.
 
-| ID     | Situation                                                                                     | Asserts                                                   |
-| ------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| ERR-01 | trigger throws, in a success interaction                                                      | configuration error. The stack trace names the test file  |
-| ERR-02 | trigger throws, in a rejecting interaction, and `testErrorResponse` doesn't expect that error | expectations not met. The stack trace names the test file |
-| ERR-03 | trigger fails an assertion, in a rejecting interaction                                        | configuration error. The stack trace names the test file  |
-| ERR-04 | `testResponse` fails an assertion                                                             | expectations not met. The stack trace names the test file |
-| ERR-05 | trigger throws the framework's assertion error, in a success interaction                      | configuration error. The stack trace names the test file  |
-| ERR-06 | `endRecord()` after ERR-01…05                                                                 | expectations not met                                      |
-| ERR-07 | registered function throws, but the contract says it returns                                  | expectations not met                                      |
-| ERR-08 | registered function returns, but the contract says it throws                                  | expectations not met                                      |
-| ERR-09 | `endRecord()` after ERR-07 and ERR-08                                                         | expectations not met                                      |
-| ERR-10 | an interaction after `endRecord()`                                                            | configuration error                                       |
-| ERR-11 | a state with no state handler, in a provider-driven definition                                | configuration error, code `MISSING_STATE_HANDLER`         |
-| ERR-12 | `willSendHttpRequest` with no trigger                                                         | configuration error, code `MISSING_TRIGGER_FUNCTION`      |
-| ERR-13 | a trigger with no test response                                                               | configuration error, code `MISSING_TEST_FUNCTION`         |
-| ERR-14 | `willReceiveFunctionCall` for a handle that isn't registered                                  | configuration error, code `MISSING_REGISTERED_FUNCTION`   |
+| ID     | Situation                                                                                     | Asserts                                                                                                                                               |
+| ------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ERR-01 | trigger throws, in a success interaction                                                      | configuration error. The stack trace names the test file                                                                                              |
+| ERR-02 | trigger throws, in a rejecting interaction, and `testErrorResponse` doesn't expect that error | expectations not met. The stack trace names the test file                                                                                             |
+| ERR-03 | trigger fails an assertion, in a rejecting interaction                                        | configuration error. The stack trace names the test file                                                                                              |
+| ERR-04 | `testResponse` fails an assertion                                                             | expectations not met. The stack trace names the test file                                                                                             |
+| ERR-05 | trigger throws the framework's assertion error, in a success interaction                      | configuration error. The stack trace names the test file                                                                                              |
+| ERR-06 | `endRecord()` after ERR-01…05                                                                 | expectations not met                                                                                                                                  |
+| ERR-07 | registered function throws, but the contract says it returns                                  | expectations not met                                                                                                                                  |
+| ERR-08 | registered function returns, but the contract says it throws                                  | expectations not met                                                                                                                                  |
+| ERR-09 | `endRecord()` after ERR-07 and ERR-08                                                         | expectations not met                                                                                                                                  |
+| ERR-10 | an interaction after `endRecord()`                                                            | configuration error                                                                                                                                   |
+| ERR-11 | a state with no state handler, in a provider-driven definition                                | configuration error, code `MISSING_STATE_HANDLER`                                                                                                     |
+| ERR-12 | `willSendHttpRequest` with no trigger                                                         | configuration error, code `MISSING_TRIGGER_FUNCTION`                                                                                                  |
+| ERR-13 | a trigger with no test response                                                               | configuration error, code `MISSING_TEST_FUNCTION`. Both wrappers currently throw `INVALID_CONFIG` before the core sees it; decide which code is right |
+| ERR-14 | `willReceiveFunctionCall` for a handle that isn't registered                                  | configuration error, code `MISSING_REGISTERED_FUNCTION`                                                                                               |
 
 ## VER: verifying contracts
 

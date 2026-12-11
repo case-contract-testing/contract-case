@@ -26,7 +26,7 @@ Paths are relative to each wrapper's test root:
 **Adding a language:** add a column to every table, with every row ❌, at the
 start of [milestone 1](./DslTestSpec.md#implementing-a-new-language-wrapper).
 
-_Last audited: 2026-12-11._
+_Last audited: 2026-12-11. Statuses assume the parity-test pull requests #1547–#1553 are merged._
 
 ## Summary
 
@@ -35,17 +35,17 @@ _Last audited: 2026-12-11._
 | Group     | Cases   | jest ✅ | vitest ✅ | java ✅ |
 | --------- | ------- | ------- | --------- | ------- |
 | SURF      | 46      | 0       | 0         | 0       |
-| FC        | 10      | 4       | 2         | 1       |
-| FI        | 8       | 4       | 2         | 0       |
-| HC        | 12      | 8       | 7         | 2       |
-| HS        | 11      | 9       | 8         | 0       |
-| CFG       | 15      | 2       | 0         | 4       |
-| LOG       | 5       | 0       | 0         | 0       |
-| ERR       | 14      | 0       | 0         | 10      |
-| VER       | 16      | 4       | 0         | 7       |
-| XL        | 4       | 0       | 0         | 1       |
+| FC        | 10      | 7       | 7         | 8       |
+| FI        | 8       | 5       | 5         | 7       |
+| HC        | 12      | 10      | 10        | 12      |
+| HS        | 11      | 11      | 11        | 11      |
+| CFG       | 15      | 14      | 14        | 15      |
+| LOG       | 5       | 2       | 2         | 4       |
+| ERR       | 14      | 8       | 8         | 13      |
+| VER       | 16      | 14      | 14        | 14      |
+| XL        | 4       | 0       | 0         | 2       |
 | BRK       | 5       | 0       | 0         | 0       |
-| **Total** | **146** | **31**  | **19**    | **25**  |
+| **Total** | **146** | **71**  | **71**    | **86**  |
 
 ## Parity gaps in the wrappers
 
@@ -53,16 +53,24 @@ These are features that one wrapper exposes and another doesn't. Each one is
 a bug in the wrapper that lacks the feature (or, for an extra, in the wrapper
 that has it). Fix these first: tests can't reach parity until the APIs do.
 
-| #   | Gap                                                                                                                                                                                                                     | Missing from                                                                                  | Blocks                                          |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| G1  | `referenceMatch`                                                                                                                                                                                                        | JS (jest, vitest)                                                                             | SURF-23, HC-02                                  |
-| G2  | named-argument function interactions (`willCallFunctionWithNamedArguments`, `willCallThrowingFunctionWithNamedArguments`, `willReceiveNamedArgumentsToFunctionCall`, `willReceiveNamedArgumentsToFunctionCallAndThrow`) | JS                                                                                            | SURF-38, 40, 42, 44, FC-09, FC-10, FI-06, FI-07 |
-| G3  | function matchers (`functionArguments`, `functionNamedArguments`, `functionReturnValue`, `functionThrownError`)                                                                                                         | JS                                                                                            | SURF-31…34                                      |
-| G4  | a custom printer for the **definer**. JS's `ContractCaseDefiner` always uses `defaultPrinter`, though its verifier takes a printer                                                                                      | JS                                                                                            | LOG-01, LOG-03, LOG-05                          |
-| G5  | the result of `closePreparedVerification`. JS returns `void`; Java returns `VerificationResult`                                                                                                                         | JS                                                                                            | VER-03, VER-08                                  |
-| G6  | `stringStateVariable` (a state variable that resolves to a string)                                                                                                                                                      | Java has no equivalent. Either add it to Java and `case-definition-dsl`, or remove it from JS | –                                               |
-| G7  | `mockConfig` values: JS accepts any value, Java only `Map<String, String>`. The proto has `map<string, string>`, so JS non-string values can't reach the core intact                                                    | Decide in the proto; align JS                                                                 | CFG-14                                          |
-| G8  | `ContractCaseCoreError` can't be triggered on purpose in any language                                                                                                                                                   | all (needs a connector test hook)                                                             | the feature inventory row                       |
+| #   | Gap                                                                                                                                                                                                                                                                                  | Missing from                                                                                  | Blocks                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| G1  | `referenceMatch`                                                                                                                                                                                                                                                                     | JS (jest, vitest)                                                                             | SURF-23, HC-02                                         |
+| G2  | naming a function invocation. Java's `…WithNamedArguments` interactions take an `invocationName` (and a positional argument list). JS's function interactions accept neither an `invocationName` nor a success `responseName` (the `FunctionExecutionExample` type)                  | JS                                                                                            | SURF-38, 40, 42, 44, FC-09, FC-10, FI-03, FI-06, FI-07 |
+| G3  | function matchers (`functionArguments`, `functionNamedArguments`, `functionReturnValue`, `functionThrownError`)                                                                                                                                                                      | JS                                                                                            | SURF-31…34                                             |
+| G4  | a custom printer for the **definer**. JS's `ContractCaseDefiner` always uses `defaultPrinter`, though its verifier takes a printer                                                                                                                                                   | JS                                                                                            | LOG-01, LOG-03, LOG-05                                 |
+| G5  | the result of `closePreparedVerification`. JS returns `void`; Java returns `VerificationResult`                                                                                                                                                                                      | JS                                                                                            | VER-03, VER-08                                         |
+| G6  | `stringStateVariable` (a state variable that resolves to a string)                                                                                                                                                                                                                   | Java has no equivalent. Either add it to Java and `case-definition-dsl`, or remove it from JS | –                                                      |
+| G7  | `mockConfig` values: JS accepts any value, Java only `Map<String, String>`. The proto has `map<string, string>`, so JS non-string values can't reach the core intact                                                                                                                 | Decide in the proto; align JS                                                                 | CFG-14                                                 |
+| G8  | `ContractCaseCoreError` can't be triggered on purpose in any language                                                                                                                                                                                                                | all (needs a connector test hook)                                                             | the feature inventory row                              |
+| G9  | `namedMatch` around an HTTP request. `willSendHttpRequest` and `willReceiveHttpRequest` pass the request through `httpRequestMatcher`, which overwrites the matcher type, and the core then rejects the contract                                                                     | JS                                                                                            | HC-01                                                  |
+| G10 | a `null` return value. Java's function builders reject a plain `null` (lombok non-null), so tests pass Jackson's `NullNode`                                                                                                                                                          | Java                                                                                          | FC-01, FI-01, CFG-04, CFG-05                           |
+| G11 | `inState` variables. JS matches each variable by type; Java's `InStateWithVariables` writes literals, so a provider returning a different value fails. Java tests wrap each one in `ShapedLike`                                                                                      | decide in `case-definition-dsl`; align both                                                   | HC-07…10, HS-07…10                                     |
+| G12 | the user-facing stack trace. JS spells it `userFacingStacktrace`, and the expectations-not-met error from a failing trigger doesn't carry it (`mapSuccessTrigger` rethrows a plain `Error`)                                                                                          | JS                                                                                            | ERR-01, ERR-03, ERR-05                                 |
+| G13 | trigger and `testResponse` failures. JS sends `BoundaryFailure(kind=e.name)`, which becomes a configuration error (`UNDOCUMENTED`); Java sends `CASE_VERIFY_RETURN_ERROR`, which becomes expectations not met. A JS trigger that throws synchronously also skips `testErrorResponse` | JS                                                                                            | ERR-02, ERR-04                                         |
+| G14 | a trigger without a test response. Both wrappers throw `INVALID_CONFIG` before the core can report `MISSING_TEST_FUNCTION`                                                                                                                                                           | decide the code; align all                                                                    | ERR-13                                                 |
+| G15 | `availableContractDescriptions()` always throws in Java: parsing the result isn't implemented (`ConnectorResultMapper.mapListAvailableContracts`)                                                                                                                                    | Java                                                                                          | VER-13                                                 |
+| G16 | `changeLogLevel` produces no log calls at all. Probably `foldIntoContext` (`case-plugin-base/src/context/context.ts`) doesn't rebuild the logger                                                                                                                                     | core                                                                                          | LOG-05                                                 |
 
 ---
 
@@ -123,148 +131,145 @@ whether it's exposed at all.
 
 ## FC: function caller definition
 
-| ID    | jest | vitest | java | Where / notes                                                                                                                                                                                                                                             |
-| ----- | ---- | ------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FC-01 | ✅   | ✅     | ⚠️   | jest/vitest: `index.function.caller.define.spec.ts` "function with no args". java: `test/function/FunctionCallerExampleTest#testNoArgFunction`. It is named `NoArgFunction`, has the state `The map is null`, and returns `namedMatch('void', anyNull())` |
-| FC-02 | ✅   | ✅     | ❌   | jest/vitest: "function with two args"                                                                                                                                                                                                                     |
-| FC-03 | ❌   | ❌     | ⚠️   | java: `FunctionCallerExampleTest#testOneArgFunction`. It is named `PageNumbers` and has the state `The map is null`                                                                                                                                       |
-| FC-04 | ❌   | ❌     | ⚠️   | java: `FunctionCallerExampleTest#testSomeArgFunction`. It is named `OneArgFunction` and has the state `The map is null`                                                                                                                                   |
-| FC-05 | ❌   | ❌     | ⚠️   | java: `FunctionCallerExampleTest#testComplexReturn`. It has the state `The map is null`                                                                                                                                                                   |
-| FC-06 | ❌   | ❌     | ✅   | java: `FunctionCallerExampleTest#testStatefulFunction`                                                                                                                                                                                                    |
-| FC-07 | ✅   | ❌     | ⚠️   | jest: "function that throws". java: `FunctionCallerExampleTest#testThrowingInteraction`. It is named `throwingFunction`, has args `[anyInteger(2)]`, an extra `errorInternals: { httpCode: '4XX' }`, and a state                                          |
-| FC-08 | ✅   | ❌     | ⚠️   | jest: "function that throws with error internals". java: `FunctionCallerExampleTest#testThrowingInteractionWithErrorInternals`. It is named `throwingFunctionWithErrorInternals` and has args `[anyInteger(2)]`                                           |
-| FC-09 | 🚫   | 🚫     | ❌   | G2                                                                                                                                                                                                                                                        |
-| FC-10 | 🚫   | 🚫     | ❌   | G2                                                                                                                                                                                                                                                        |
+| ID    | jest | vitest | java | Where / notes                                                                                                                       |
+| ----- | ---- | ------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| FC-01 | ✅   | ✅     | ⚠️   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest`. java returns `NullNode` (G10) |
+| FC-02 | ✅   | ✅     | ✅   | as FC-01                                                                                                                            |
+| FC-03 | ✅   | ✅     | ✅   | as FC-01                                                                                                                            |
+| FC-04 | ❌   | ❌     | ❌   | not yet written with the `responseName` the spec now gives it                                                                       |
+| FC-05 | ✅   | ✅     | ✅   | as FC-01                                                                                                                            |
+| FC-06 | ✅   | ✅     | ✅   | as FC-01                                                                                                                            |
+| FC-07 | ✅   | ✅     | ✅   | as FC-01                                                                                                                            |
+| FC-08 | ✅   | ✅     | ✅   | as FC-01                                                                                                                            |
+| FC-09 | 🚫   | 🚫     | ✅   | G2. java: `FunctionCallerExampleTest`                                                                                               |
+| FC-10 | 🚫   | 🚫     | ✅   | G2. java: `FunctionCallerExampleTest`                                                                                               |
 
 ## FI: function implementer definition
 
-| ID    | jest | vitest | java | Where / notes                                                                                                                                                                                                       |
-| ----- | ---- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FI-01 | ✅   | ✅     | ⚠️   | jest/vitest: `index.function.implementer.define.spec.ts` "function with no args". java: `test/function/FunctionImplementerExampleTest#testNoArgFunction`. The handle is `NoArgFunction`, and it returns `anyNull()` |
-| FI-02 | ✅   | ✅     | ❌   | jest/vitest: "function with args"                                                                                                                                                                                   |
-| FI-03 | ❌   | ❌     | ⚠️   | java: `FunctionImplementerExampleTest#testOneArgFunction`. The handle is `PageNumbers`, and it uses the named-arguments interaction with a positional list                                                          |
-| FI-04 | ✅   | ❌     | ⚠️   | jest: "function that throws". java: `FunctionImplementerExampleTest#testThrowingFunction`. The handle is `throwingFunction`                                                                                         |
-| FI-05 | ✅   | ❌     | ⚠️   | jest: "function that throws with error internals". java: `FunctionImplementerExampleTest#testThrowingFunctionWithErrorInternals`. The handle differs                                                                |
-| FI-06 | 🚫   | 🚫     | ❌   | G2                                                                                                                                                                                                                  |
-| FI-07 | 🚫   | 🚫     | ❌   | G2                                                                                                                                                                                                                  |
-| FI-08 | ❌   | ❌     | ❌   | java has 0–7 arity overloads of `registerFunction`, but only 0 and 1 are tested                                                                                                                                     |
+| ID    | jest | vitest | java | Where / notes                                                                                                                                 |
+| ----- | ---- | ------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| FI-01 | ✅   | ✅     | ⚠️   | jest/vitest: `index.function.implementer.define.spec.ts`. java: `test/function/FunctionImplementerExampleTest`. java returns `NullNode` (G10) |
+| FI-02 | ✅   | ✅     | ✅   | as FI-01                                                                                                                                      |
+| FI-03 | 🚫   | 🚫     | ✅   | G2. java uses `WillReceiveNamedArgumentsToFunctionCall` with `invocationName("page message")`                                                 |
+| FI-04 | ✅   | ✅     | ✅   | as FI-01                                                                                                                                      |
+| FI-05 | ✅   | ✅     | ✅   | as FI-01                                                                                                                                      |
+| FI-06 | 🚫   | 🚫     | ✅   | G2                                                                                                                                            |
+| FI-07 | 🚫   | 🚫     | ✅   | G2                                                                                                                                            |
+| FI-08 | ✅   | ✅     | ✅   | jest/vitest: arities 0–3. java: arities 0–7                                                                                                   |
 
 ## HC: HTTP client definition
 
-| ID    | jest | vitest | java | Where / notes                                                                                                                                                                                                         |
-| ----- | ---- | ------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HC-01 | ⚠️   | ⚠️     | ⚠️   | jest/vitest: `index.http.client.define.spec.ts` "health endpoint". It isn't a `namedMatch`. java: `test/httpclient/HttpApiExampleTest#testHealthUp`. It's named, but has no `accept` header                           |
-| HC-02 | 🚫   | 🚫     | ⚠️   | G1. jest/vitest: "arbitrary status response string" uses a literal request. java: `HttpApiExampleTest#testHealthDown` uses `ReferenceMatch`, but has the state `Server is down` and the exact body `{status: 'down'}` |
-| HC-03 | ✅   | ❌     | ❌   | jest: "when the health has not changed". java's `YourApiClient` already has `getHealthIfNoneMatch`                                                                                                                    |
-| HC-04 | ✅   | ✅     | ❌   | jest/vitest: "No body server response"                                                                                                                                                                                |
-| HC-05 | ✅   | ✅     | ⚠️   | jest/vitest: "specific server response". java: `HttpApiExampleTest#testHealthUnavailable`. It has the state `Server is broken`, and no body                                                                           |
-| HC-06 | ❌   | ❌     | ❌   | new. java's `testGetUserWithPathVariable` has a `tags` array, which should move here                                                                                                                                  |
-| HC-07 | ✅   | ✅     | ⚠️   | jest/vitest: "With query variables / when the user exists". java: `HttpApiExampleTest#testGetUserWithQueryVariable`. The body adds `name`, and it doesn't assert `stripMatchers`                                      |
-| HC-08 | ✅   | ✅     | ✅   | java: `HttpApiExampleTest#testGetUserWithQueryVariableWhenUserNotExist`                                                                                                                                               |
-| HC-09 | ✅   | ✅     | ⚠️   | jest/vitest: "With path variables / when the user exists". java: `HttpApiExampleTest#testGetUserWithPathVariable`. It has the extra `tags` (see HC-06), and doesn't assert `stripMatchers`                            |
-| HC-10 | ✅   | ✅     | ❌   | jest/vitest: "With path variables / when the user doesn't exist"                                                                                                                                                      |
-| HC-11 | ✅   | ✅     | ✅   | jest/vitest: the `defineContract` completion callback. java: `HttpApiExampleTest#after`                                                                                                                               |
-| HC-12 | ❌   | ❌     | ❌   | new                                                                                                                                                                                                                   |
+| ID    | jest | vitest | java | Where / notes                                                                                                                                |
+| ----- | ---- | ------ | ---- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| HC-01 | ⚠️   | ⚠️     | ✅   | G9: JS uses a literal request, not `namedMatch`. jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
+| HC-02 | 🚫   | 🚫     | ✅   | G1                                                                                                                                           |
+| HC-03 | ✅   | ✅     | ✅   | as HC-01                                                                                                                                     |
+| HC-04 | ✅   | ✅     | ✅   | as HC-01                                                                                                                                     |
+| HC-05 | ✅   | ✅     | ✅   | as HC-01                                                                                                                                     |
+| HC-06 | ✅   | ✅     | ✅   | as HC-01                                                                                                                                     |
+| HC-07 | ✅   | ✅     | ✅   | as HC-01 (java: `ShapedLike` state variables, G11)                                                                                           |
+| HC-08 | ✅   | ✅     | ✅   | as HC-01 (java: `ShapedLike` state variables, G11)                                                                                           |
+| HC-09 | ✅   | ✅     | ✅   | as HC-01 (java: `ShapedLike` state variables, G11)                                                                                           |
+| HC-10 | ✅   | ✅     | ✅   | as HC-01 (java: `ShapedLike` state variables, G11)                                                                                           |
+| HC-11 | ✅   | ✅     | ✅   | as HC-01 (java: the `endRecord()` check in `@AfterAll`)                                                                                      |
+| HC-12 | ✅   | ✅     | ✅   | as HC-01                                                                                                                                     |
 
 ## HS: HTTP server definition
 
-java has no example HTTP server, so every HS case is ❌ for java. A small
-embedded server (for example `com.sun.net.httpserver`) is enough.
-
-| ID    | jest | vitest | java | Where / notes                                                     |
-| ----- | ---- | ------ | ---- | ----------------------------------------------------------------- |
-| HS-01 | ✅   | ✅     | ❌   | jest/vitest: `index.http.server.define.spec.ts` "health endpoint" |
-| HS-02 | ✅   | ✅     | ❌   | "arbitrary status response string"                                |
-| HS-03 | ✅   | ❌     | ❌   | vitest's server fixture has no `etag()`                           |
-| HS-04 | ✅   | ✅     | ❌   | "No body server response"                                         |
-| HS-05 | ✅   | ✅     | ❌   | "specific server response"                                        |
-| HS-06 | ❌   | ❌     | ❌   | new                                                               |
-| HS-07 | ✅   | ✅     | ❌   | "With query variables / when the user exists"                     |
-| HS-08 | ✅   | ✅     | ❌   | "With query variables / when the user doesn't exist"              |
-| HS-09 | ✅   | ✅     | ❌   | "with path variables / when the user exists"                      |
-| HS-10 | ✅   | ✅     | ❌   | "with path variables / when the user doesn't exist"               |
-| HS-12 | ❌   | ❌     | ❌   | new                                                               |
+| ID    | jest | vitest | java | Where / notes                                                                                                                      |
+| ----- | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| HS-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest`                                     |
+| HS-02 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest`                                     |
+| HS-03 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest`                                     |
+| HS-04 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest`                                     |
+| HS-05 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest`                                     |
+| HS-06 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest`                                     |
+| HS-07 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` (`ShapedLike` state variables, G11) |
+| HS-08 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` (`ShapedLike` state variables, G11) |
+| HS-09 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` (`ShapedLike` state variables, G11) |
+| HS-10 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` (`ShapedLike` state variables, G11) |
+| HS-12 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest`                                     |
 
 ## CFG: configuration and definition lifecycle
 
-| ID     | jest | vitest | java | Where / notes                                                                                                                                                              |
-| ------ | ---- | ------ | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CFG-01 | ✅   | ❌     | ✅   | jest: `index.no.interactions.define.spec.ts`. java: `test/NoInteractionsDefineTest`                                                                                        |
-| CFG-02 | ✅   | ❌     | ⚠️   | jest: `index.plugin.define.spec.ts`. java: `test/plugin/PluginLoadTest#testInteractionWithPluginProvidedMatcher`. It is named `ReturnsPluginMatchedValue`, and has a state |
-| CFG-03 | ❌   | ❌     | ✅   | java: `PluginLoadTest#testLoadingAPluginThatIsNotInstalledFails`                                                                                                           |
-| CFG-04 | ❌   | ❌     | ⚠️   | java: `test/function/WriteMainOnlyTest`. It doesn't assert the number of contract paths                                                                                    |
-| CFG-05 | ❌   | ❌     | ⚠️   | java: `test/function/WriteHashOnlyTest`. It doesn't assert the number of contract paths                                                                                    |
-| CFG-06 | ❌   | ❌     | ✅   | java: `test/httpclient/RewriteFailureTest`                                                                                                                                 |
-| CFG-07 | ❌   | ❌     | ✅   | java: `test/function/RepeatStateCallerTest#writeTenStates` (it writes 23)                                                                                                  |
-| CFG-08 | ⚠️   | ⚠️     | ⚠️   | Several suites set `OVERWRITE` (jest/vitest function caller, java `FunctionImplementerExampleTest`, `HttpApiExampleTest`), but none checks that the file changed           |
-| CFG-09 | ❌   | ❌     | ❌   | only verifiers set `contractDir` today                                                                                                                                     |
-| CFG-10 | ❌   | ❌     | ❌   | jest's skipped gRPC stub sets a filename, but doesn't run                                                                                                                  |
-| CFG-11 | ❌   | ❌     | ❌   | java sets `adviceOverrides` in several suites, but nothing asserts it                                                                                                      |
-| CFG-12 | ❌   | ❌     | ❌   |                                                                                                                                                                            |
-| CFG-13 | ❌   | ❌     | ❌   |                                                                                                                                                                            |
-| CFG-14 | ❌   | ❌     | ⚠️   | java's `HttpApiExampleTest` sets `withProviderName` on each interaction, but to the same value as the suite, so it proves nothing                                          |
-| CFG-15 | ❌   | ❌     | ❌   |                                                                                                                                                                            |
+| ID     | jest | vitest | java | Where / notes                                                                                                                            |
+| ------ | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| CFG-01 | ✅   | ✅     | ✅   | jest/vitest: `index.no.interactions.define.spec.ts`. java: `test/NoInteractionsDefineTest`                                               |
+| CFG-02 | ✅   | ✅     | ✅   | jest/vitest: `index.plugin.define.spec.ts`. java: `test/plugin/PluginLoadTest`                                                           |
+| CFG-03 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `PluginLoadTest`                                                                       |
+| CFG-04 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/function/WriteMainOnlyTest` (`NullNode`, G10)                                    |
+| CFG-05 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/function/WriteHashOnlyTest` (`NullNode`, G10)                                    |
+| CFG-06 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/httpclient/RewriteFailureTest`                                                   |
+| CFG-07 | ✅   | ✅     | ✅   | jest/vitest: `index.repeated.state.define.spec.ts`. java: `test/function/RepeatStateCallerTest`                                          |
+| CFG-08 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/ContractLocationConfigTest`                                               |
+| CFG-09 | ✅   | ✅     | ✅   | as CFG-08                                                                                                                                |
+| CFG-10 | ✅   | ✅     | ✅   | as CFG-08                                                                                                                                |
+| CFG-11 | ❌   | ❌     | ✅   | JS was written against the old spec (`NO_INTERACTIONS_DEFINED`), which the core ignores. java: `ContractLocationConfigTest`              |
+| CFG-12 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/PublishConfigTest`, in a child JVM so CI's broker variables can't leak in |
+| CFG-13 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/config/HttpConfigTest`                                                      |
+| CFG-14 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/config/HttpConfigTest`                                                      |
+| CFG-15 | ✅   | ✅     | ✅   | as CFG-12                                                                                                                                |
 
 ## LOG: logging and result printing
 
-| ID     | jest | vitest | java | Where / notes |
-| ------ | ---- | ------ | ---- | ------------- |
-| LOG-01 | 🚫   | 🚫     | ❌   | G4            |
-| LOG-02 | ❌   | ❌     | ❌   |               |
-| LOG-03 | 🚫   | 🚫     | ❌   | G4            |
-| LOG-04 | ❌   | ❌     | ❌   |               |
-| LOG-05 | 🚫   | 🚫     | ❌   | G4            |
+| ID     | jest | vitest | java | Where / notes                                                                  |
+| ------ | ---- | ------ | ---- | ------------------------------------------------------------------------------ |
+| LOG-01 | 🚫   | 🚫     | ✅   | G4. java: `test/logging/DefinerLoggingTest`                                    |
+| LOG-02 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/VerifierLoggingTest` |
+| LOG-03 | 🚫   | 🚫     | ✅   | G4. java: `DefinerLoggingTest`                                                 |
+| LOG-04 | ✅   | ✅     | ✅   | as LOG-02                                                                      |
+| LOG-05 | 🚫   | 🚫     | 🚫   | G4 (JS), G16 (all)                                                             |
 
 ## ERR: errors and how they're reported
 
-| ID     | jest | vitest | java | Where / notes                                                                        |
-| ------ | ---- | ------ | ---- | ------------------------------------------------------------------------------------ |
-| ERR-01 | ❌   | ❌     | ✅   | java: `test/FailingExampleTest#failingTrigger`, step 1                               |
-| ERR-02 | ❌   | ❌     | ✅   | step 2                                                                               |
-| ERR-03 | ❌   | ❌     | ✅   | step 3                                                                               |
-| ERR-04 | ❌   | ❌     | ✅   | step 4                                                                               |
-| ERR-05 | ❌   | ❌     | ✅   | step 5                                                                               |
-| ERR-06 | ❌   | ❌     | ✅   | step 6                                                                               |
-| ERR-07 | ❌   | ❌     | ✅   | java: `test/function/BrokenFunctionImplementerExampleTest#testNoArgFunction`, step 1 |
-| ERR-08 | ❌   | ❌     | ✅   | step 2                                                                               |
-| ERR-09 | ❌   | ❌     | ✅   | step 3                                                                               |
-| ERR-10 | ❌   | ❌     | ✅   | step 4                                                                               |
-| ERR-11 | ❌   | ❌     | ❌   |                                                                                      |
-| ERR-12 | ❌   | ❌     | ❌   |                                                                                      |
-| ERR-13 | ❌   | ❌     | ❌   |                                                                                      |
-| ERR-14 | ❌   | ❌     | ❌   |                                                                                      |
+| ID     | jest | vitest | java | Where / notes                                                                                                |
+| ------ | ---- | ------ | ---- | ------------------------------------------------------------------------------------------------------------ |
+| ERR-01 | ⚠️   | ⚠️     | ✅   | G12: no user-facing stack trace. jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest` |
+| ERR-02 | ❌   | ❌     | ✅   | G13. java: `test/FailingExampleTest`                                                                         |
+| ERR-03 | ⚠️   | ⚠️     | ✅   | G12: no user-facing stack trace. jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest` |
+| ERR-04 | ❌   | ❌     | ✅   | G13. java: `test/FailingExampleTest`                                                                         |
+| ERR-05 | ⚠️   | ⚠️     | ✅   | G12: no user-facing stack trace. jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest` |
+| ERR-06 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                                  |
+| ERR-07 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/function/BrokenFunctionImplementerExampleTest`       |
+| ERR-08 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/function/BrokenFunctionImplementerExampleTest`       |
+| ERR-09 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/function/BrokenFunctionImplementerExampleTest`       |
+| ERR-10 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/function/BrokenFunctionImplementerExampleTest`       |
+| ERR-11 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest`               |
+| ERR-12 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest`               |
+| ERR-13 | ❌   | ❌     | ❌   | G14                                                                                                          |
+| ERR-14 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest`               |
 
 ## VER: verification
 
-| ID     | jest | vitest | java | Where / notes                                                                                                                                                                                                                                                                         |
-| ------ | ---- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| VER-01 | ⚠️   | ⚠️     | ⚠️   | jest: `index.function.caller.spec.verify.ts` registers the 4 functions its contract has today. It's complete once FC-03…06 exist. vitest: only 2 functions. java: no test registers functions on the verifier and calls `runVerification(config)`. VER-02 and VER-03 cover most of it |
-| VER-02 | ⚠️   | ⚠️     | ✅   | java: `test/function/verification/FunctionCallerVerificationEmptyConfigTest`. JS's `verifyContract` takes a single config, so this is ✅ once VER-01 has FC-06's state handlers                                                                                                       |
-| VER-03 | 🚫   | 🚫     | ✅   | G5. java: `test/function/verification/FunctionCallerVerificationTest`                                                                                                                                                                                                                 |
-| VER-04 | ✅   | ⚠️     | ✅   | jest: `index.function.implementer.spec.verify.ts`. vitest: no throwing groups. java: `test/function/verification/FunctionImplementerVerificationTest`. It registers the `NoArgFunction()` group twice                                                                                 |
-| VER-05 | ✅   | ⚠️     | ❌   | jest: `index.http.client.spec.verify.ts`. vitest: no etag state handler. java: nothing verifies its HC contract, because it has no example server                                                                                                                                     |
-| VER-06 | ⚠️   | ⚠️     | ❌   | jest/vitest: `index.http.client.base.spec.verify.ts` says state handlers go to the constructor, but its code is identical to VER-05                                                                                                                                                   |
-| VER-07 | ✅   | ⚠️     | ❌   | jest: `index.http.server.spec.verify.ts`. vitest: no 304 group. java: has no HS contract of its own (see XL-04 for what it does verify)                                                                                                                                               |
-| VER-08 | 🚫   | 🚫     | ✅   | G5. java: `BrokenFunctionCallerVerificationTest#testVerifyDoesntThrowAnErrorWithThrowOnFailFalse`                                                                                                                                                                                     |
-| VER-09 | ❌   | ❌     | ⚠️   | java: `BrokenFunctionCallerVerificationTest#testVerifyThrowsAnErrorWithMissingStateHandlers`. It doesn't assert the error code                                                                                                                                                        |
-| VER-10 | ❌   | ❌     | ✅   | java: `test/function/verification/RepeatStateCallerVerificationTest`                                                                                                                                                                                                                  |
-| VER-11 | ❌   | ❌     | ✅   | java: `test/function/verification/RepeatStateCallerPrepareVerificationTest`                                                                                                                                                                                                           |
-| VER-12 | ✅   | ❌     | ❌   | jest: `index.plugin.spec.verify.ts`                                                                                                                                                                                                                                                   |
-| VER-13 | ❌   | ❌     | ❌   | both wrappers expose `availableContractDescriptions`, but nothing tests it                                                                                                                                                                                                            |
-| VER-14 | ⚠️   | ⚠️     | ⚠️   | every verify suite relies on name filtering against a directory with several contracts, but none asserts that the others were skipped                                                                                                                                                 |
-| VER-15 | ❌   | ❌     | ✅   | java: `FunctionImplementerVerificationTest` passes its triggers and `throwOnFail` per run                                                                                                                                                                                             |
-| VER-16 | ❌   | ❌     | ❌   |                                                                                                                                                                                                                                                                                       |
+| ID     | jest | vitest | java | Where / notes                                                                                                                                 |
+| ------ | ---- | ------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| VER-01 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.spec.verify.ts`. java: `test/function/verification/FunctionCallerRunVerificationTest`                     |
+| VER-02 | ✅   | ✅     | ✅   | java: `FunctionCallerVerificationEmptyConfigTest`                                                                                             |
+| VER-03 | 🚫   | 🚫     | ✅   | G5. java: `FunctionCallerVerificationTest`                                                                                                    |
+| VER-04 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.spec.verify.ts`. java: `FunctionImplementerVerificationTest`                                         |
+| VER-05 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.spec.verify.ts`. java: `test/httpserver/verification/HttpClientContractVerificationTest`                      |
+| VER-06 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.base.spec.verify.ts` (uses `ContractVerifier` directly). java: `HttpClientContractBaseConfigVerificationTest` |
+| VER-07 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.spec.verify.ts`. java: `HttpServerContractTriggerVerificationTest`                                            |
+| VER-08 | 🚫   | 🚫     | ✅   | G5. java: `BrokenFunctionCallerVerificationTest`                                                                                              |
+| VER-09 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `BrokenFunctionCallerVerificationTest`                                                    |
+| VER-10 | ✅   | ✅     | ✅   | jest/vitest: `index.repeated.state.spec.verify.ts`. java: `RepeatStateCallerVerificationTest`                                                 |
+| VER-11 | ✅   | ✅     | ✅   | as VER-10. java: `RepeatStateCallerPrepareVerificationTest`                                                                                   |
+| VER-12 | ✅   | ✅     | ❌   | jest/vitest: `index.plugin.spec.verify.ts`                                                                                                    |
+| VER-13 | ✅   | ✅     | 🚫   | G15. jest/vitest: `index.verifier.spec.verify.ts`                                                                                             |
+| VER-14 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `test/verifierfixture/VerifierFeaturesTest`                                               |
+| VER-15 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `BrokenFunctionCallerVerificationTest`                                                    |
+| VER-16 | ✅   | ✅     | ✅   | as VER-14                                                                                                                                     |
 
 ## XL: cross-language verification
 
-The reference contracts are Jest's, so jest is N/A.
+The reference contracts are Jest's, so jest is N/A. Java's checks of jest's HTTP contracts (XL-03, XL-04) pass against the contracts re-recorded in #1552.
 
-| ID    | jest | vitest | java | Where / notes                                                                                 |
-| ----- | ---- | ------ | ---- | --------------------------------------------------------------------------------------------- |
-| XL-01 | N/A  | ❌     | ❌   | java's function names differ from Jest's (FC notes), so it can't verify the Jest contract yet |
-| XL-02 | N/A  | ❌     | ❌   | as XL-01                                                                                      |
-| XL-03 | N/A  | ❌     | ❌   | java needs the example server                                                                 |
-| XL-04 | N/A  | ❌     | ✅   | java: `test/httpclient/JestHttpApiExampleVerifyTest`                                          |
+| ID    | jest | vitest | java | Where / notes                                                                                           |
+| ----- | ---- | ------ | ---- | ------------------------------------------------------------------------------------------------------- |
+| XL-01 | N/A  | ❌     | ❌   | needs the JS FC contract to use the spec's names, then a java verifier. Leave out throwing interactions |
+| XL-02 | N/A  | ❌     | ❌   | as XL-01                                                                                                |
+| XL-03 | N/A  | ❌     | ✅   | java: `test/httpserver/verification/JestHttpClientContractVerificationTest`                             |
+| XL-04 | N/A  | ❌     | ✅   | java: `test/httpclient/JestHttpApiExampleVerifyTest`                                                    |
 
 ## BRK: broker integration
 
