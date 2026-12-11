@@ -8,16 +8,19 @@ import type { User } from './__tests__/server/entities/responses.js';
 import { verifyContract } from './boundaries/vitest/vitest.js';
 import type { StateHandlers } from './index.js';
 
+// [VER-05] state handlers against a real server
 describe('Server verification', () => {
   // SERVER SETUP BOILERPLATE
   // REPLACE WITH YOUR OWN SETUP CODE
   let server: http.Server;
   let mockHealthStatus = true;
+  let mockHealthEtag: string | undefined;
   let mockGetUser: (id: string) => User | undefined = () => undefined;
   const port = 8096;
   const serverDependencies: Dependencies = {
     healthService: {
       ready: () => mockHealthStatus,
+      etag: () => mockHealthEtag,
     },
     baseService,
     userRepository: { get: (id) => mockGetUser(id) },
@@ -52,6 +55,14 @@ describe('Server verification', () => {
     },
     'Server is down': () => {
       mockHealthStatus = false;
+    },
+    'With an active etag of abc123': {
+      setup: () => {
+        mockHealthEtag = '"abc123"';
+      },
+      teardown: () => {
+        mockHealthEtag = undefined;
+      },
     },
     'A user exists': {
       setup: () => {
