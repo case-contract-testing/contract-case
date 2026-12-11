@@ -11,12 +11,12 @@ import io.contract_testing.contractcase.configuration.ContractCaseConfig.Contrac
 import io.contract_testing.contractcase.configuration.IndividualSuccessTestConfig.IndividualSuccessTestConfigBuilder;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.dsl.interactions.functions.WillCallFunction;
-import io.contract_testing.contractcase.dsl.states.InState;
 import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationError;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -40,7 +40,7 @@ public class PluginLoadTest {
             .consumerName("Java Plugin Fixture Consumer")
             .providerName("Java Plugin Fixture Provider")
             .publish(PublishType.NEVER)
-            //  .changedContracts(ChangedContractsBehaviour.OVERWRITE)
+            // .changedContracts(ChangedContractsBehaviour.OVERWRITE)
             .adviceOverrides(Map.of(
                 "OVERWRITE_CONTRACTS_NEEDED",
                 "Please re-run this test, but:\nFirst uncomment the changedContracts line in this unit test"))
@@ -54,18 +54,19 @@ public class PluginLoadTest {
   }
 
   @Test
+  @DisplayName("[CFG-02] loadPlugins + plugin matcher (definer)")
   public void testInteractionWithPluginProvidedMatcher() {
     // The fixture plugin's matcher accepts any actual value, and strips to
     // the example 'stripped-by-default-export'
     contract.runInteraction(
         new InteractionDefinition<>(
-            List.of(new InState("The plugin fixture is loaded")),
+            List.of(),
             WillCallFunction.builder()
                 .arguments(List.of())
                 .returnValue(Map.of(
                     "_case:matcher:type",
                     "test-fixture:default-export:Matcher"))
-                .functionName("ReturnsPluginMatchedValue")
+                .functionName("returnsPluginMatchedValue")
                 .build()),
         IndividualSuccessTestConfigBuilder.<String>builder()
             .withTrigger((setupInfo) -> parse(setupInfo.getFunction(setupInfo.getMockSetup(
@@ -77,6 +78,7 @@ public class PluginLoadTest {
   }
 
   @Test
+  @DisplayName("[CFG-03] plugin that isn't installed")
   public void testLoadingAPluginThatIsNotInstalledFails() {
     var exception = assertThrows(
         ContractCaseConfigurationError.class,

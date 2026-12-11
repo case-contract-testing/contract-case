@@ -13,10 +13,12 @@ import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.configuration.StateHandler;
 import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationError;
+import io.contract_testing.contractcase.exceptions.ContractCaseExpectationsNotMet;
 import java.util.HashMap;
 import java.util.function.Function;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 public class BrokenFunctionCallerVerificationTest {
@@ -55,22 +57,62 @@ public class BrokenFunctionCallerVerificationTest {
   }
 
   @Test
+  @DisplayName("[VER-09] missing state handlers")
   public void testVerifyThrowsAnErrorWithMissingStateHandlers() {
 
     try {
-      assertThrows(ContractCaseConfigurationError.class, () -> {
+      var error = assertThrows(ContractCaseConfigurationError.class, () -> {
         verifier.runVerification(ContractCaseConfigBuilder.aContractCaseConfig()
             // Don't print any logs, otherwise CI logs get polluted with expected failures
             .logLevel(LogLevel.NONE)
             // Don't print results, otherwise CI logs get polluted with expected failures
             .printResults(false).throwOnFail(true).build());
       });
+      assertThat(error.getErrorCode()).isEqualTo("MISSING_STATE_HANDLER");
     } finally {
       verifier.close();
     }
   }
 
   @Test
+  @DisplayName("[VER-15] per-run config overrides the constructor config")
+  public void testPerRunConfigOverridesConstructorConfig() {
+    verifier.close();
+    // throwOnFail is false in the constructor
+    verifier = new ContractVerifier(ContractCaseConfigBuilder.aContractCaseConfig()
+        .consumerName("Java Function Caller Example")
+        .providerName("Java Function Implementer Example")
+        .publish(PublishType.NEVER)
+        .logLevel(LogLevel.NONE)
+        .printResults(false)
+        .throwOnFail(false)
+        .contractDir("verifiable-contracts")
+        .stateHandler("The map is null", StateHandler.setupFunction(() -> {}))
+        .stateHandler("The map is not null", StateHandler.setupFunction(() -> {}))
+        .stateHandler("The key 'foo' is set to 'bar'", StateHandler.setupFunction(() -> {}))
+        .build());
+    verifier.registerFunction("NoArgFunction", () -> null);
+    verifier.registerFunction(
+        "PageNumbers",
+        convertJsonIntegerArg((Integer num) -> num + " pages")
+    );
+    // Wrongly behaving: the state handlers don't set 'foo', so this returns null, not 'bar'
+    verifier.registerFunction(
+        "keyValueStore",
+        convertJsonStringArgs((String key) -> new HashMap<String, String>().get(key))
+    );
+
+    try {
+      // ... and overridden to true for this run
+      assertThrows(ContractCaseExpectationsNotMet.class, () -> verifier.runVerification(
+          ContractCaseConfigBuilder.aContractCaseConfig().throwOnFail(true).build()));
+    } finally {
+      verifier.close();
+    }
+  }
+
+  @Test
+  @DisplayName("[VER-08] throwOnFail: false")
   public void testVerifyDoesntThrowAnErrorWithThrowOnFailFalse() {
 
     try {
