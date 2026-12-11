@@ -7,6 +7,8 @@ import { ApiError } from './__tests__/client/entities/apiErrors.js';
 import { verifyContract, TriggerGroupMap } from './index.js';
 import type { HttpRequestConfig } from './index.js';
 
+// [VER-07] trigger groups for HTTP contracts. There's a trigger group for
+// every request description in this package's HS contract.
 verifyContract({
   providerName: 'http request provider',
 
@@ -52,6 +54,60 @@ verifyContract({
           ) => {
             expect(health).toEqual('up');
           },
+        },
+      },
+    )
+    .addTriggerGroup(
+      'an http "GET" request to "/health" with the following headers an object shaped like {accept: "application/json",if-none-match: ""abc123""} without a body',
+      {
+        trigger: (config: HttpRequestConfig) =>
+          api(config.mock.baseUrl).healthIfNoneMatch('"abc123"'),
+        testResponses: {
+          'returns a (304) response without a body': (result) => {
+            expect(result).toEqual('not-modified');
+          },
+          'a (304) response without a body': (result) => {
+            expect(result).toEqual('not-modified');
+          },
+        },
+      },
+    )
+    .addTriggerGroup(
+      'an http "GET" request to "/health" with the following headers an object shaped like {authorization: "Bearer <any string>"} without a body',
+      {
+        trigger: (config: HttpRequestConfig) =>
+          api(config.mock.baseUrl, 'some-token').health(),
+        testResponses: {
+          'returns a (200) response with body an object shaped like {status: "up"}':
+            (health) => {
+              expect(health).toEqual('up');
+            },
+          'a (200) response with body an object shaped like {status: "up"}': (
+            health,
+          ) => {
+            expect(health).toEqual('up');
+          },
+        },
+      },
+    )
+    .addTriggerGroup(
+      'an http "GET" request to "/users/{{userId}}/tags" without a body',
+      {
+        trigger: (setup: HttpRequestConfig) =>
+          api(setup.mock.baseUrl).getUserTags(setup.getStateVariable('userId')),
+        testResponses: {
+          'returns a (200) response with body an object shaped like {tags: an array where each entry matches <any string>}':
+            (tags) => {
+              expect(tags).toEqual(expect.any(Array));
+              expect(tags.length).toBeGreaterThan(0);
+              tags.forEach((tag) => expect(typeof tag).toBe('string'));
+            },
+          'a (200) response with body an object shaped like {tags: an array where each entry matches <any string>}':
+            (tags) => {
+              expect(tags).toEqual(expect.any(Array));
+              expect(tags.length).toBeGreaterThan(0);
+              tags.forEach((tag) => expect(typeof tag).toBe('string'));
+            },
         },
       },
     )

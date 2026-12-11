@@ -7,6 +7,7 @@ import { User } from './__tests__/server/entities/responses.js';
 import { verifyContract } from './boundaries/jest/jest.js';
 import { StateHandlers } from './index.js';
 
+// [VER-05] state handlers against a real server
 describe('Server verification', () => {
   // SERVER SETUP BOILERPLATE
   // REPLACE WITH YOUR OWN SETUP CODE
