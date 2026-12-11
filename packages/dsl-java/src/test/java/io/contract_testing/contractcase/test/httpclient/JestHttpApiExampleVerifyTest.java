@@ -15,6 +15,7 @@ import io.contract_testing.contractcase.test.httpclient.implementation.User;
 import io.contract_testing.contractcase.test.httpclient.implementation.YourApiClient;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,23 @@ public class JestHttpApiExampleVerifyTest {
     try {
       return new YourApiClient(setupInfo.getMockSetup("baseUrl"))
           .getHealthIfNoneMatch("\"abc123\"");
+    } catch (IOException e) {
+      throw new RuntimeException(e);
+    }
+  };
+
+  Trigger<String> getHealthWithBearerToken = (setupInfo) -> {
+    try {
+      return new YourApiClient(setupInfo.getMockSetup("baseUrl"), "some-token").getHealth();
+    } catch (IOException e) {
+      throw new RuntimeException(e);
+    }
+  };
+
+  Trigger<List<String>> getUserTags = (setupInfo) -> {
+    try {
+      return new YourApiClient(setupInfo.getMockSetup("baseUrl"))
+          .getUserTags(setupInfo.getStateVariable("userId"));
     } catch (IOException e) {
       throw new RuntimeException(e);
     }
@@ -171,6 +189,40 @@ public class JestHttpApiExampleVerifyTest {
                     )
                 )
             )
+            // HS-12 in jest
+            .addTriggerGroup(
+                new TriggerGroup<>(
+                    "an http \"GET\" request to \"/health\" with the following headers an object shaped like {authorization: \"Bearer <any string>\"} without a body",
+                    getHealthWithBearerToken,
+                    Map.of(
+                        "a (200) response with body an object shaped like {status: \"up\"}",
+                        (String result, InteractionSetup interactionSetup) -> {
+                          assertThat(result).isEqualTo("up");
+                        },
+                        "returns a (200) response with body an object shaped like {status: \"up\"}",
+                        (String result, InteractionSetup interactionSetup) -> {
+                          assertThat(result).isEqualTo("up");
+                        }
+                    ),
+                    new HashMap<>()
+                ))
+            // HS-06 in jest
+            .addTriggerGroup(
+                new TriggerGroup<>(
+                    "an http \"GET\" request to \"/users/{{userId}}/tags\" without a body",
+                    getUserTags,
+                    Map.of(
+                        "a (200) response with body an object shaped like {tags: an array where each entry matches <any string>}",
+                        (List<String> result, InteractionSetup interactionSetup) -> {
+                          assertThat(result).isNotEmpty();
+                        },
+                        "returns a (200) response with body an object shaped like {tags: an array where each entry matches <any string>}",
+                        (List<String> result, InteractionSetup interactionSetup) -> {
+                          assertThat(result).isNotEmpty();
+                        }
+                    ),
+                    new HashMap<>()
+                ))
             .addTriggerGroup(
                 new TriggerGroup<>("an http \"GET\" request to \"/users/{{userId}}\" without a body",
                     getUserFromConfig,
