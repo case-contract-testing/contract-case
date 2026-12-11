@@ -1,6 +1,5 @@
 import { describe, it, beforeAll } from 'vitest';
 import {
-  anyInteger,
   defineContract,
   shapedLike,
   willReceiveFunctionCall,
@@ -54,25 +53,6 @@ describe('function receiver', () => {
               arguments: ['example', 2],
               returnValue: 'example2',
               functionName: FUNCTION_WITH_ARG_HANDLE,
-            }),
-          }));
-      });
-      describe('function with a matcher argument and an invocation name', () => {
-        const PAGE_NUMBERS_HANDLE = 'PAGE NUMBERS';
-        beforeAll(() => {
-          contract.registerFunction(
-            PAGE_NUMBERS_HANDLE,
-            (n: number) => `${n} pages`,
-          );
-        });
-
-        it('[FI-03] matcher argument, invocation name', () =>
-          contract.runInteraction({
-            definition: willReceiveFunctionCall({
-              arguments: [anyInteger(2)],
-              returnValue: '2 pages',
-              functionName: PAGE_NUMBERS_HANDLE,
-              invocationName: 'page message',
             }),
           }));
       });

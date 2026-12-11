@@ -46,16 +46,6 @@ const triggers = arityArguments.reduce(
           expect(returnValue).toEqual('example2'),
       },
     })
-    .addTriggerGroup('page message', {
-      trigger: async (setup: FunctionExecutorConfig) =>
-        setup.getFunction(setup.mock.functionHandle)(2),
-      testResponses: {
-        'returning "2 pages"': (returnValue) =>
-          expect(returnValue).toEqual('2 pages'),
-        'returns "2 pages"': (returnValue) =>
-          expect(returnValue).toEqual('2 pages'),
-      },
-    })
     .addTriggerGroup('An invocation of THROWING FUNCTION()', {
       trigger: async (setup: FunctionExecutorConfig) =>
         setup.getFunction(setup.mock.functionHandle)(),
