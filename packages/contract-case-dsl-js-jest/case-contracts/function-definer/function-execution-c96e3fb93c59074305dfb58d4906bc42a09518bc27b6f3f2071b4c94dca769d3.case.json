@@ -1,0 +1,448 @@
+{
+  "contractType": "case::contract",
+  "description": {
+    "consumerName": "function execution",
+    "providerName": "function definer"
+  },
+  "metadata": {
+    "_case": {
+      "version": "case-internal-tests",
+      "hash": "c96e3fb93c59074305dfb58d4906bc42a09518bc27b6f3f2071b4c94dca769d3"
+    }
+  },
+  "matcherLookup": {
+    "matcher:An invocation of NO ARG FUNCTION()": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": []
+    },
+    "matcher:returns null": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": null
+    },
+    "matcher:An invocation of HAS ARGS FUNCTION( \"example\", 2 )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "example",
+        2
+      ]
+    },
+    "matcher:returns \"example2\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "example2"
+    },
+    "matcher:returns \"2 pages\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "2 pages"
+    },
+    "matcher:An invocation of THROWING FUNCTION()": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": []
+    },
+    "matcher:throwing a CustomError": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "errorClassName": "CustomError"
+    },
+    "matcher:An invocation of THROWING FUNCTION WITH ERROR INTERNALS()": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": []
+    },
+    "matcher:An invocation of ARITY 0 FUNCTION()": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": []
+    },
+    "matcher:returns \"\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": ""
+    },
+    "matcher:An invocation of ARITY 1 FUNCTION( \"a\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a"
+      ]
+    },
+    "matcher:returns \"a\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a"
+    },
+    "matcher:An invocation of ARITY 2 FUNCTION( \"a\", \"b\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a",
+        "b"
+      ]
+    },
+    "matcher:returns \"a,b\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a,b"
+    },
+    "matcher:An invocation of ARITY 3 FUNCTION( \"a\", \"b\", \"c\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    "matcher:returns \"a,b,c\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a,b,c"
+    }
+  },
+  "examples": [
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of NO ARG FUNCTION()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns null",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": null
+          }
+        },
+        "functionName": "NO ARG FUNCTION"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of HAS ARGS FUNCTION( \"example\", 2 )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "example",
+              2
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"example2\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "example2"
+          }
+        },
+        "functionName": "HAS ARGS FUNCTION"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+          "_case:matcher:uniqueName": "page message",
+          "arguments": [
+            {
+              "_case:matcher:type": "_case:And",
+              "_case:matcher:children": [
+                {
+                  "_case:matcher:type": "_case:Integer",
+                  "_case:matcher:example": 2,
+                  "_case:matcher:resolvesTo": "number"
+                },
+                {
+                  "_case:matcher:type": "_case:MatchNumber",
+                  "_case:matcher:example": 2,
+                  "_case:matcher:resolvesTo": "number",
+                  "_case:context:matchBy": "type"
+                }
+              ]
+            }
+          ]
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"2 pages\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "2 pages"
+          }
+        },
+        "functionName": "PAGE NUMBERS"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of THROWING FUNCTION()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "throwing a CustomError",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "errorClassName": "CustomError"
+          }
+        },
+        "functionName": "THROWING FUNCTION"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of THROWING FUNCTION WITH ERROR INTERNALS()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:FunctionResultMatcher",
+          "_case:matcher:uniqueName": "throwing an ErrorWithInternals with error internals",
+          "errorClassName": "ErrorWithInternals",
+          "errorInternals": {
+            "_case:matcher:type": "_case:CascadingContext",
+            "_case:matcher:child": {
+              "code": 123,
+              "detail": "some detail"
+            },
+            "_case:context:matchBy": "type"
+          }
+        },
+        "functionName": "THROWING FUNCTION WITH ERROR INTERNALS"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of ARITY 0 FUNCTION()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": ""
+          }
+        },
+        "functionName": "ARITY 0 FUNCTION"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of ARITY 1 FUNCTION( \"a\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a"
+          }
+        },
+        "functionName": "ARITY 1 FUNCTION"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of ARITY 2 FUNCTION( \"a\", \"b\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a,b\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a,b"
+          }
+        },
+        "functionName": "ARITY 2 FUNCTION"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of ARITY 3 FUNCTION( \"a\", \"b\", \"c\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a,b,c\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a,b,c"
+          }
+        },
+        "functionName": "ARITY 3 FUNCTION"
+      },
+      "result": "VERIFIED"
+    }
+  ]
+}
