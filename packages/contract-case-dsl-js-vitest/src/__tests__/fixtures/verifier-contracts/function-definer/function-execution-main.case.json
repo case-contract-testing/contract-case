@@ -1,0 +1,61 @@
+{
+  "contractType": "case::contract",
+  "description": {
+    "consumerName": "function execution",
+    "providerName": "function definer"
+  },
+  "metadata": {
+    "_case": {
+      "version": "case-internal-tests",
+      "hash": "4a8c02aab790b98ff30db9cd72fe19fb58502228ce06a2da29bac9a3d6e385cc"
+    }
+  },
+  "matcherLookup": {
+    "matcher:An invocation of NO ARG FUNCTION()": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": []
+    },
+    "matcher:returns null": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": null
+    }
+  },
+  "examples": [
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of NO ARG FUNCTION()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns null",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": null
+          }
+        },
+        "functionName": "NO ARG FUNCTION"
+      },
+      "result": "VERIFIED"
+    }
+  ]
+}
