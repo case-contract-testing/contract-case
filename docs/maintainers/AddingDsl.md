@@ -2,6 +2,12 @@
 
 See also the document on [package structure](./PackageStructure.md)
 
+Every user-facing package must have exactly the same feature set. The
+[DSL test specification](./DslTestSpec.md) defines that feature set as a list
+of test cases, and gives the order to implement them in for a new language
+(see "Implementing a new language wrapper"). Track each wrapper's progress in
+the [DSL test checklist](./DslTestChecklist.md).
+
 All user-facing packages depend on `@contract-case/case-connector`. They do not depend on
 case-core (yes, even JavaScript packages). This is so that all DSLs have the same access to the core, which means that all languages support the same features.
 
