@@ -6,8 +6,8 @@
   },
   "metadata": {
     "_case": {
-      "version": "0.30.1",
-      "hash": "c3f3a15841928272758ddbbaf78dbc7c6461e634548edbca9cb3cf877fce0730"
+      "version": "0.31.4",
+      "hash": "6a1bc7ed7d18bfdd8d47001c56ba2a5cf2b00b8e6b58ea0b7c43e84604e9b35c"
     }
   },
   "matcherLookup": {
@@ -17,19 +17,14 @@
         "_case:matcher:type": "test-fixture:default-export:Matcher"
       }
     },
-    "matcher:An invocation of ReturnsPluginMatchedValue()": {
+    "matcher:An invocation of returnsPluginMatchedValue()": {
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": []
     }
   },
   "examples": [
     {
-      "states": [
-        {
-          "_case:state:type": "_case:NamedState",
-          "stateName": "The plugin fixture is loaded"
-        }
-      ],
+      "states": [],
       "mock": {
         "_case:mock:type": "_case:MockFunctionExecution",
         "_case:run:context:setup": {
@@ -44,10 +39,10 @@
             "type": "_case:MockFunctionExecution"
           }
         },
-        "functionName": "ReturnsPluginMatchedValue",
+        "functionName": "returnsPluginMatchedValue",
         "request": {
           "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of ReturnsPluginMatchedValue()",
+          "_case:matcher:uniqueName": "An invocation of returnsPluginMatchedValue()",
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionArgumentsMatcher",
             "arguments": []
