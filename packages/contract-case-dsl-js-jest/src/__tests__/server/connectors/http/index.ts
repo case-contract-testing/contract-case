@@ -25,10 +25,14 @@ const start = (
       app.use(bodyParser.json());
       app.use(bodyParser.urlencoded({ extended: true }));
       routes(app, dependencies);
-      const server = app.listen(port, '::');
+      // Listen on all interfaces. Node uses IPv6 (dual stack) where it's
+      // available, and falls back to IPv4 where it isn't
+      const server = app.listen(port);
       server.on('listening', () => {
         resolve(server);
       });
+      // Without this, a failed listen leaves the promise pending forever
+      server.on('error', reject);
     } catch (e) {
       reject(e);
     }

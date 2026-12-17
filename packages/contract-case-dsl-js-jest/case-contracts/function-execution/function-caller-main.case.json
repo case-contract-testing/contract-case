@@ -7,7 +7,7 @@
   "metadata": {
     "_case": {
       "version": "case-internal-tests",
-      "hash": "10e9b06cb869be5f1122c6f59270a03d3408b2b77e714a5d40bb0a921c0b3664"
+      "hash": "f04cfe2f24315976739ad7a8bdb7ebafa42ff805c479092fbd776fc666444c9d"
     }
   },
   "matcherLookup": {
@@ -28,6 +28,86 @@
       "arguments": [
         "example",
         2
+      ]
+    },
+    "matcher:returns \"2 pages\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "2 pages"
+    },
+    "matcher:An invocation of pageNumbers( 2 / <any number> )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        {
+          "_case:matcher:type": "_case:And",
+          "_case:matcher:children": [
+            {
+              "_case:matcher:type": "_case:Integer",
+              "_case:matcher:example": 2,
+              "_case:matcher:resolvesTo": "number"
+            },
+            {
+              "_case:matcher:type": "_case:MatchNumber",
+              "_case:matcher:example": 2,
+              "_case:matcher:resolvesTo": "number",
+              "_case:context:matchBy": "type"
+            }
+          ]
+        }
+      ]
+    },
+    "matcher:returns an object shaped like {a: an object shaped like {b: 2 / <any number>},c: \"d\"}": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": {
+        "a": {
+          "b": {
+            "_case:matcher:type": "_case:And",
+            "_case:matcher:children": [
+              {
+                "_case:matcher:type": "_case:Integer",
+                "_case:matcher:example": 2,
+                "_case:matcher:resolvesTo": "number"
+              },
+              {
+                "_case:matcher:type": "_case:MatchNumber",
+                "_case:matcher:example": 2,
+                "_case:matcher:resolvesTo": "number",
+                "_case:context:matchBy": "type"
+              }
+            ]
+          }
+        },
+        "c": "d"
+      }
+    },
+    "matcher:An invocation of complexReturn( 2 / <any number> )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        {
+          "_case:matcher:type": "_case:And",
+          "_case:matcher:children": [
+            {
+              "_case:matcher:type": "_case:Integer",
+              "_case:matcher:example": 2,
+              "_case:matcher:resolvesTo": "number"
+            },
+            {
+              "_case:matcher:type": "_case:MatchNumber",
+              "_case:matcher:example": 2,
+              "_case:matcher:resolvesTo": "number",
+              "_case:context:matchBy": "type"
+            }
+          ]
+        }
+      ]
+    },
+    "matcher:returns \"bar\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "bar"
+    },
+    "matcher:An invocation of keyValueStore( \"foo\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "foo"
       ]
     },
     "matcher:throwing a CustomError": {
@@ -118,6 +198,179 @@
           }
         },
         "functionName": "concatenate"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          },
+          "write": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of pageNumbers( 2 / <any number> )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              {
+                "_case:matcher:type": "_case:And",
+                "_case:matcher:children": [
+                  {
+                    "_case:matcher:type": "_case:Integer",
+                    "_case:matcher:example": 2,
+                    "_case:matcher:resolvesTo": "number"
+                  },
+                  {
+                    "_case:matcher:type": "_case:MatchNumber",
+                    "_case:matcher:example": 2,
+                    "_case:matcher:resolvesTo": "number",
+                    "_case:context:matchBy": "type"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"2 pages\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "2 pages"
+          }
+        },
+        "functionName": "pageNumbers"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          },
+          "write": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of complexReturn( 2 / <any number> )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              {
+                "_case:matcher:type": "_case:And",
+                "_case:matcher:children": [
+                  {
+                    "_case:matcher:type": "_case:Integer",
+                    "_case:matcher:example": 2,
+                    "_case:matcher:resolvesTo": "number"
+                  },
+                  {
+                    "_case:matcher:type": "_case:MatchNumber",
+                    "_case:matcher:example": 2,
+                    "_case:matcher:resolvesTo": "number",
+                    "_case:context:matchBy": "type"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns an object shaped like {a: an object shaped like {b: 2 / <any number>},c: \"d\"}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": {
+              "a": {
+                "b": {
+                  "_case:matcher:type": "_case:And",
+                  "_case:matcher:children": [
+                    {
+                      "_case:matcher:type": "_case:Integer",
+                      "_case:matcher:example": 2,
+                      "_case:matcher:resolvesTo": "number"
+                    },
+                    {
+                      "_case:matcher:type": "_case:MatchNumber",
+                      "_case:matcher:example": 2,
+                      "_case:matcher:resolvesTo": "number",
+                      "_case:context:matchBy": "type"
+                    }
+                  ]
+                }
+              },
+              "c": "d"
+            }
+          }
+        },
+        "functionName": "complexReturn"
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "The map is not null"
+        },
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "The key 'foo' is set to 'bar'"
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          },
+          "write": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of keyValueStore( \"foo\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "foo"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"bar\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "bar"
+          }
+        },
+        "functionName": "keyValueStore"
       },
       "result": "VERIFIED"
     },
