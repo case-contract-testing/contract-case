@@ -21,6 +21,55 @@ passes today. These are the current wrappers:
 | `@contract-case/contract-case-vitest` | TypeScript / Vitest  | `packages/contract-case-dsl-js-vitest/src` |
 | `io.contract-testing.contractcase`    | Java / JUnit 5       | `packages/dsl-java/src/test/java`          |
 
+## How the cases are grouped
+
+The groups follow the way ContractCase itself is built, and the way its
+documentation is laid out: a core, plus plugins that each own an interaction
+type. A case belongs to whichever of these owns the behaviour it tests.
+
+| Suite               | Group        | Covers                                                                   |
+| ------------------- | ------------ | ------------------------------------------------------------------------ |
+| **Core**            | `CORE-CFG`   | configuration, and the definition and verification lifecycle             |
+|                     | `CORE-PLG`   | loading plugins                                                          |
+|                     | `CORE-FILE`  | writing, finding and reading contract files                              |
+|                     | `CORE-STATE` | every way of setting a state handler                                     |
+|                     | `CORE-RPT`   | reporting: logging, result printing, error types and stack traces        |
+| **Broker**          | `BRK`        | publishing contracts and verification results, and downloading contracts |
+| **Function plugin** | `FN-CD`      | defining a contract as the function **caller**                           |
+|                     | `FN-ID`      | defining a contract as the function **implementer**                      |
+|                     | `FN-IV`      | verifying a caller's contract as the **implementer**                     |
+|                     | `FN-CV`      | verifying an implementer's contract as the **caller**                    |
+| **HTTP plugin**     | `HTTP-CD`    | defining a contract as the HTTP **client**                               |
+|                     | `HTTP-SD`    | defining a contract as the HTTP **server**                               |
+|                     | `HTTP-SV`    | verifying a client's contract as the **server**                          |
+|                     | `HTTP-CV`    | verifying a server's contract as the **client**                          |
+
+The principles behind this:
+
+- **Each plugin has its own suite, with four groups.** An interaction type
+  has two roles. A contract can be defined from either role, and verified
+  from the other. That gives definition and verification groups for each
+  role. A new plugin (gRPC, for example) brings its own four groups, and
+  changes nothing in the core.
+- **The core suite holds what doesn't depend on the interaction type.** Core
+  cases use the [test plugin](#the-test-plugin), so that a core failure
+  can't be caused by the HTTP or function plugin.
+- **The broker is separate from the core.** It isn't a plugin today, but its
+  cases are kept together so that they can move with it if it becomes one.
+- **Matchers have no group of their own.** Each plugin suite uses the
+  matchers that are likely with its interaction type (auth headers and
+  encoded strings in HTTP, array and object matchers in function arguments).
+  The [feature inventory](#feature-inventory) checks that every matcher is
+  used by at least one case. When matchers move out of the core into their
+  own plugins, each of those plugins gets a suite too.
+- **States are split by what is being tested.** The ways of _setting_ a
+  state handler are the same for every interaction type, so they're tested
+  once, in `CORE-STATE`. _When_ handlers are called differs by interaction
+  type and role, so each plugin suite has cases for that.
+- **There is no cross-language group.** Compatibility between languages is a
+  property of the whole spec: every definition case
+  [writes the same contract in every language](#the-same-contracts-in-every-language).
+
 ## Where the feature set comes from
 
 The wrappers are thin. All behaviour lives in the core, and a wrapper only
@@ -28,12 +77,12 @@ maps it into its language (see [AddingDsl.md](./AddingDsl.md)). So the full
 feature set of a wrapper is fixed by four things outside it. These are the
 sources of truth for this spec:
 
-| Source                                                                                                    | Defines                                                                                                                                              | Spec groups              |
-| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `case-connector-proto/proto/contract_case_stream.proto`, `ContractCaseConfig`                             | every configuration option                                                                                                                           | CFG, BRK, LOG            |
-| `contract_case_stream.proto`, `DefinitionRequest` / `VerificationRequest` / `ContractResponse`            | every definer and verifier operation, and every callback into the wrapper (state handlers, triggers, registered functions, logging, result printing) | FC, FI, HC, HS, VER, LOG |
-| `case-definition-dsl` and the `dsl` declarations in `case-core-plugin-http` / `case-core-plugin-function` | every matcher, interaction and state type                                                                                                            | SURF                     |
-| `case-plugin-base/src/errors/ErrorCodes.ts`, plus the exception types in [AddingDsl.md](./AddingDsl.md)   | every user-facing error, and how it is reported                                                                                                      | ERR                      |
+| Source                                                                                                    | Defines                                                                                                                                              | Spec groups                                  |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `case-connector-proto/proto/contract_case_stream.proto`, `ContractCaseConfig`                             | every configuration option                                                                                                                           | `CORE-*`, `BRK`                              |
+| `contract_case_stream.proto`, `DefinitionRequest` / `VerificationRequest` / `ContractResponse`            | every definer and verifier operation, and every callback into the wrapper (state handlers, triggers, registered functions, logging, result printing) | `CORE-*`, and each plugin suite              |
+| `case-definition-dsl` and the `dsl` declarations in `case-core-plugin-http` / `case-core-plugin-function` | every matcher, interaction and state type                                                                                                            | each plugin suite, by way of the inventory   |
+| `case-plugin-base/src/errors/ErrorCodes.ts`, plus the exception types in [AddingDsl.md](./AddingDsl.md)   | every user-facing error, and how it is reported                                                                                                      | `CORE-RPT`, and the group that owns the code |
 
 **Keeping the spec complete.** When any of these sources gains a feature (a
 proto field, a request kind, a DSL declaration or an error code), the same
@@ -53,20 +102,37 @@ feature with no case is a hole in the spec.
   don't, either add it to the others (and to this spec), or remove it. The
   checklist's [parity gaps](./DslTestChecklist.md#parity-gaps-in-the-wrappers)
   lists the current ones.
+- **A case goes in the group that owns the behaviour.** If the behaviour is
+  the same for every interaction type, it's a core case. If it belongs to
+  one interaction type, it goes in that plugin's suite, in the group for the
+  phase (definition or verification) and the role under test.
 - **Case IDs are stable.** Never renumber or reuse an ID. A retired case
   keeps its row, marked _Retired_.
 - **Put the case ID in the test name**, so you can find a case by searching,
   and so the checklist can be checked by a script later. For example,
-  `[FC-02] returns the concatenation of its arguments`. In JUnit, use
+  `[FN-CD-02] returns the concatenation of its arguments`. In JUnit, use
   `@DisplayName`. For a multi-step test, put every ID it covers in a comment
   above each step.
-- **Interactions are identical across languages.** Function names,
-  arguments, states, state variables, paths and bodies are fixed here. That's
-  what lets each wrapper verify the contracts other wrappers write (see
-  [XL](#xl-cross-language-verification)).
+- **Interactions are identical across languages.** Consumer and provider
+  names, function names, arguments, states, state variables, paths and
+  bodies are fixed here. That's what makes every
+  wrapper write [the same contracts](#the-same-contracts-in-every-language).
 - **Only idiom may differ.** Builders versus object literals, overloads
-  versus optional parameters, exceptions versus rejected promises, and
-  exception class names are fine. Behaviour may not differ.
+  versus optional parameters, exceptions versus rejected promises, and the
+  names of error classes are fine. Behaviour may not differ.
+- **Assert on error codes, not on class names.** What a language calls an
+  error class is idiom: an `Error` in one language may be an `Exception` in
+  another. So a case names the _kind_ of error (configuration error,
+  expectations not met, core crash), which the
+  [notation table](#notation-and-terminology) maps to each language, and
+  the error code that ContractCase puts on it. The code must be the same in
+  every language. When you implement a case that names a configuration
+  error without a code, find the code the core gives, and add it to the
+  case.
+- **Don't assert on the content of a contract file.** Cases check behaviour:
+  that a contract can be written, found and read back, and what happens when
+  it is verified. The only check on content is the comparison between
+  languages.
 - **Change the spec and the checklist together.** A changed case is ❌ or ⚠️
   for every wrapper that hasn't caught up yet.
 
@@ -123,29 +189,41 @@ Every wrapper builds the same small set of fixtures in its own language.
 A new language names these idiomatically (for example, with an `Exception`
 suffix), and adds a column here.
 
+A function contract records the class name of a thrown error
+(`errorClassName`), so this is the one place where idiom reaches a contract
+file. The [comparison between languages](#the-same-contracts-in-every-language)
+leaves that field out.
+
 ### Example HTTP API client
 
-This is the code under test for HC cases, and the trigger target for
-HS-contract verification.
+This is the code under test for HTTP-CD cases, and the trigger target for
+HTTP-CV-01.
 
-| Method                    | Request                                     | On success                            | On failure                                                                                                                   |
-| ------------------------- | ------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `health()`                | `GET /health`, `accept: application/json`   | the body's `status` string            | non-2xx: the **API error** (TS `ApiError`; Java: exception with message `The server is not ready`)                           |
-| `healthIfNoneMatch(etag)` | as `health()`, plus `if-none-match: <etag>` | `304` gives the string `not-modified` | as `health()`                                                                                                                |
-| `getUserByQuery(id)`      | `GET /users?id=<id>`                        | the user object                       | `404`: the **user-not-found error** (TS `UserNotFoundConsumerError`; Java `UserNotFoundException`, message `User not found`) |
-| `getUserByPath(id)`       | `GET /users/<id>`                           | the user object                       | as `getUserByQuery`                                                                                                          |
+| Method                    | Request                                                                                       | On success                            | On failure                                                                                                                   |
+| ------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `health()`                | `GET /health`, `accept: application/json`                                                     | the body's `status` string            | non-2xx: the **API error** (TS `ApiError`; Java: exception with message `The server is not ready`)                           |
+| `healthIfNoneMatch(etag)` | as `health()`, plus `if-none-match: <etag>`                                                   | `304` gives the string `not-modified` | as `health()`                                                                                                                |
+| `getUserByQuery(id)`      | `GET /users?id=<id>`                                                                          | the user object                       | `404`: the **user-not-found error** (TS `UserNotFoundConsumerError`; Java `UserNotFoundException`, message `User not found`) |
+| `getUserByPath(id)`       | `GET /users/<id>` (the ID is URI-encoded)                                                     | the user object                       | as `getUserByQuery`                                                                                                          |
+| `getUserTags(id)`         | `GET /users/<id>/tags`                                                                        | the `tags` array                      | as `getUserByQuery`                                                                                                          |
+| `createUser(user)`        | `POST /users`, JSON body. `avatar` is sent base64-encoded, and `preferences` as a JSON string | the user object                       | non-2xx: the API error                                                                                                       |
+
+The client takes an optional bearer token, or an optional username and
+password, and sends the matching `authorization` header on every request.
 
 ### Example HTTP server
 
-This is the code under test for HS cases and HC-contract verification. It
+This is the code under test for HTTP-SD cases and HTTP-SV verification. It
 must have injectable dependencies, so that state handlers can control it:
 
 - `healthService.ready(): boolean`. When false, `GET /health` gives `503`
   with body `{ "status": "down" }`.
 - `healthService.etag(): string | undefined`. When it equals the request's
   `if-none-match` header, `GET /health` gives `304`.
-- `userRepository.get(id): User | undefined`. Backs `GET /users?id=` and
-  `GET /users/:id`. An unknown ID gives `404`.
+- `userRepository.get(id): User | undefined`. Backs `GET /users?id=`,
+  `GET /users/:id` and `GET /users/:id/tags`. An unknown ID gives `404`.
+- `userRepository.create(user): User`. Backs `POST /users`, which gives
+  `201` and the new user, with `active` and `score` set.
 
 ### States and state handlers
 
@@ -167,284 +245,443 @@ through. For that to work, `inState` variables must be matched by type, not
 exactly: in Java this currently means wrapping each one in `ShapedLike`.
 
 The user's `tags` must not be empty: the core rejects an empty array for
-`arrayEachEntryMatches` (HC-06/HS-06).
+`arrayEachEntryMatches` (HTTP-CD-06 / HTTP-SD-06).
+
+### The test plugin
+
+Core cases need a plugin that does nothing except exist for tests, so that
+they don't depend on the HTTP or function plugin. Plugin loading has broken
+in the user-facing wrappers before, so it needs direct tests too.
+
+`@contract-case/test-plugin-fixture`
+(`packages/case-connector/test-fixtures/contract-case-test-plugin`) is the
+start of this. Today it has one matcher, and one entry point for each way of
+packaging a plugin (default export, `module.exports`, ESM default, named
+exports, and a package that isn't a plugin).
+
+**To create:** an interaction type for the test plugin. It needs two roles,
+and no network or user code beyond a trigger. Its design belongs with the
+plugin. This spec only needs it to support states, a trigger, and
+verification from both roles.
+
+**Until it exists,** core cases use these stand-ins from the function
+plugin, and count as passing when they do:
+
+| Stand-in                     | Is                                                                                                                     | Used where the case needs …                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| the **caller stand-in**      | `willCallFunction` `zeroArgs`, as [FN-CD-01](#fn-cd-defining-a-contract-as-the-function-caller)                        | an interaction with a trigger                                  |
+| the **implementer stand-in** | `willReceiveFunctionCall` for `NO ARG FUNCTION`, as [FN-ID-01](#fn-id-defining-a-contract-as-the-function-implementer) | an interaction where the code under test is the providing side |
+
+### The recording state handler
+
+`CORE-STATE` and the state cases in each plugin suite use a state handler
+that records its calls, in order, to a list the test can read: `setup:<state
+name>` and `teardown:<state name>`. The trigger, registered function or
+example server appends `interaction` to the same list when it runs. A case
+then asserts on the list directly, so a failure reads "teardown wasn't
+called" and not "verification failed".
 
 ### Shared fixtures (to create)
 
 These are shared across languages, so they live outside any one wrapper:
 
-- **DSL descriptor fixtures** for [SURF](#surf-dsl-surface): the expected
-  JSON for each construct, generated from `case-definition-dsl` so that it
-  is canonical by construction. Suggested location:
-  `packages/case-definition-dsl/parity-fixtures/`.
-- **A fake broker** for [BRK](#brk-broker-integration): a small HTTP server
-  that records requests, and serves contracts. A Node script that every
-  wrapper's tests can start is simplest.
-- **Reference contracts** for [XL](#xl-cross-language-verification): the
-  contracts written by the Jest wrapper, in
-  `packages/contract-case-dsl-js-jest/case-contracts/`.
+- **A fake broker** for [BRK](#brk-broker): a small HTTP server that records
+  requests, and serves contracts. A Node script that every wrapper's tests
+  can start is simplest.
+- **Reference contracts** for
+  [the comparison between languages](#the-same-contracts-in-every-language).
+- **The test plugin's interaction type**, described above.
+
+## The same contracts in every language
+
+Every definition case is the same in every language, so the contract a
+wrapper writes for a suite must be the same file that every other wrapper
+writes. This one check replaces two things that an earlier draft of this
+spec had as groups of their own:
+
+- **A test of the DSL surface.** If two wrappers build a matcher, an
+  interaction or a state differently, their contracts differ.
+- **Cross-language verification.** If two wrappers write the same contract,
+  then whatever can verify one can verify the other.
+
+How it works:
+
+- The **reference contracts** are the ones the Jest wrapper writes, in
+  `packages/contract-case-dsl-js-jest/case-contracts/`. If Jest's contracts
+  are missing a feature, the reference moves to whichever wrapper is
+  complete.
+- After its definition groups run, each other wrapper compares every
+  contract it wrote with the reference contract of the same name. They must
+  be equal as JSON.
+- This needs no support in the wrappers. It's a step in the test run, and
+  the checklist has [a table for it](./DslTestChecklist.md#the-same-contracts-in-every-language).
+
+What follows from this:
+
+- **Consumer and provider names are the same in every language.** (Java
+  currently prefixes its names with `Java`.) Two wrappers that publish from
+  CI will publish the same contract under the same names, which is harmless
+  when the contracts are equal.
+- **Anything in a contract that depends on the language** must be left out
+  of the comparison, and listed here. Today the list has one entry:
+  - `errorClassName` in a function contract, which records the name of a
+    thrown [error class](#error-classes). Error class names are idiom.
 
 ## Contracts
 
-Consumer and provider names are per-language, so wrappers don't overwrite
-each other's contracts on the broker. JS uses the names below. Java prefixes
-them with `Java` (for example `Java Function Caller Example`). A new language
-uses its own prefix.
+| Contract             | Consumer                  | Provider                     | Written by    | Verified by                       |
+| -------------------- | ------------------------- | ---------------------------- | ------------- | --------------------------------- |
+| function caller      | `function caller`         | `function execution`         | FN-CD-\*      | FN-IV-\*, CORE-CFG-04, 05, 08, 09 |
+| function implementer | `function execution`      | `function definer`           | FN-ID-01…08   | FN-CV-01                          |
+| HTTP client          | `http response consumer`  | `http response provider`     | HTTP-CD-\*    | HTTP-SV-\*                        |
+| HTTP server          | `http request consumer`   | `http request provider`      | HTTP-SD-01…15 | HTTP-CV-01                        |
+| repeated state       | `repeated state caller`   | `repeated state implementer` | CORE-STATE-12 | CORE-STATE-13, 14                 |
+| plugin fixture       | `plugin fixture consumer` | `plugin fixture provider`    | CORE-PLG-01   | CORE-PLG-02                       |
 
-| Suite | Consumer (JS)             | Provider (JS)                | Written by | Verified by           |
-| ----- | ------------------------- | ---------------------------- | ---------- | --------------------- |
-| FC    | `function caller`         | `function execution`         | FC-\*      | VER-01…03, XL-01      |
-| FI    | `function execution`      | `function definer`           | FI-\*      | VER-04, XL-02         |
-| HC    | `http response consumer`  | `http response provider`     | HC-\*      | VER-05, VER-06, XL-03 |
-| HS    | `http request consumer`   | `http request provider`      | HS-\*      | VER-07, XL-04         |
-| RS    | `repeated state caller`   | `repeated state implementer` | CFG-07     | VER-10, VER-11        |
-| PL    | `plugin fixture consumer` | `plugin fixture provider`    | CFG-02     | VER-12                |
+Cases that are expected to fail, or that test where a contract is written,
+use their own names (given in the case) and a temporary directory, so they
+don't change these contracts.
 
 ---
 
-## SURF: DSL surface
+## Core suite
 
-There is one case per DSL construct. A case passes when building the construct
-in the wrapper, with **every** parameter (optional ones included, once with
-and once without), gives exactly the JSON descriptor in the shared fixtures.
-This is the cheapest and most direct parity check there is. It's also the
-first thing a new wrapper should get green, since every other case depends
-on these constructs.
+### CORE-CFG: configuration and lifecycle
 
-Variants that are idiom are fine (for example, JS folds
-`arrayEachEntryMatchesWithExample` into an optional `example` argument of
-`arrayEachEntryMatches`), as long as the JSON matches.
+| ID          | Feature                                    | Setup                                                                                                                                                                                                                                                                                                                                          | Asserts                                                                                                                                                   |
+| ----------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CORE-CFG-01 | contract with no interactions              | definer for `empty contract consumer` / `empty contract provider`, no interactions                                                                                                                                                                                                                                                             | `endRecord()` fails: configuration error, code `NO_INTERACTIONS_DEFINED`                                                                                  |
+| CORE-CFG-02 | contract-written result                    | one caller stand-in, then `endRecord()`                                                                                                                                                                                                                                                                                                        | the result has the consumer and provider slugs of the suite's names, and two contract paths (main and hash), each ending in `.case.json`                  |
+| CORE-CFG-03 | an interaction after `endRecord()`         | one stand-in, `endRecord()`, then another stand-in                                                                                                                                                                                                                                                                                             | configuration error                                                                                                                                       |
+| CORE-CFG-04 | config in the verifier's constructor       | verify the function caller contract as FN-IV-01, with `throwOnFail` and everything else in the constructor config, and no per-run config                                                                                                                                                                                                       | passes                                                                                                                                                    |
+| CORE-CFG-05 | per-run config overrides the constructor   | constructor config with `throwOnFail: false`, overridden per run to `true`, against `verifiable-contracts` with wrongly behaving functions                                                                                                                                                                                                     | the run throws                                                                                                                                            |
+| CORE-CFG-06 | per-interaction config overrides the suite | [HTTP-SD-01](#http-sd-defining-a-contract-as-the-http-server), with the suite's `mockConfig.http.baseUrlUnderTest` pointing at a port where nothing listens, and the interaction's own config pointing at the real server. Write to a temporary directory with `OVERWRITE`. (HTTP is the stand-in until the test plugin has config of its own) | passes (it fails with a connection error if the override is ignored)                                                                                      |
+| CORE-CFG-07 | `adviceOverrides`                          | CORE-FILE-04 (an existing contract in a temporary directory, rewritten with a new interaction), with `adviceOverrides: { OVERWRITE_CONTRACTS_NEEDED: 'custom advice' }`. The core doesn't apply overrides to `NO_INTERACTIONS_DEFINED`                                                                                                         | the error message contains `custom advice`                                                                                                                |
+| CORE-CFG-08 | `throwOnFail: false`                       | `contractDir: verifiable-contracts`, wrongly behaving functions, no-op state handlers, prepared verification                                                                                                                                                                                                                                   | doesn't throw. The result's compatibility is `INCOMPATIBLE`                                                                                               |
+| CORE-CFG-09 | prepared verification and its result       | as FN-IV-01, via prepare → run each prepared test → close                                                                                                                                                                                                                                                                                      | at least one contract. The result has consumer and provider slugs and names, a contract path, `metadata['_case.version']`, and compatibility `COMPATIBLE` |
 
-| ID      | Construct                                                     | ID      | Construct                                                |
-| ------- | ------------------------------------------------------------- | ------- | -------------------------------------------------------- |
-| SURF-01 | `anyBoolean`                                                  | SURF-25 | `stateVariable`                                          |
-| SURF-02 | `anyInteger`                                                  | SURF-26 | `httpRequest`                                            |
-| SURF-03 | `anyNull`                                                     | SURF-27 | `httpResponse`                                           |
-| SURF-04 | `anyNumber`                                                   | SURF-28 | `httpStatusCode` (single code and list of codes)         |
-| SURF-05 | `anyString`                                                   | SURF-29 | `basicAuthHeaderValue`                                   |
-| SURF-06 | `arrayContains`                                               | SURF-30 | `bearerTokenHeaderValue`                                 |
-| SURF-07 | `arrayEachEntryMatches`                                       | SURF-31 | `functionArguments`                                      |
-| SURF-08 | `arrayEachEntryMatchesWithExample`                            | SURF-32 | `functionNamedArguments`                                 |
-| SURF-09 | `arrayLength`                                                 | SURF-33 | `functionReturnValue`                                    |
-| SURF-10 | `arrayStartsWith`                                             | SURF-34 | `functionThrownError` (with `message`, `errorInternals`) |
-| SURF-11 | `objectEachKeyMatches`                                        | SURF-35 | `willSendHttpRequest`                                    |
-| SURF-12 | `objectEachValueMatches`                                      | SURF-36 | `willReceiveHttpRequest`                                 |
-| SURF-13 | `stringContaining`                                            | SURF-37 | `willCallFunction`                                       |
-| SURF-14 | `stringPrefix`                                                | SURF-38 | `willCallFunctionWithNamedArguments`                     |
-| SURF-15 | `stringSuffix`                                                | SURF-39 | `willCallThrowingFunction`                               |
-| SURF-16 | `stringifiedJson`                                             | SURF-40 | `willCallThrowingFunctionWithNamedArguments`             |
-| SURF-17 | `base64Encoded`                                               | SURF-41 | `willReceiveFunctionCall`                                |
-| SURF-18 | `uriEncodedString`                                            | SURF-42 | `willReceiveNamedArgumentsToFunctionCall`                |
-| SURF-19 | `exactlyLike`                                                 | SURF-43 | `willReceiveFunctionCallAndThrow`                        |
-| SURF-20 | `shapedLike`                                                  | SURF-44 | `willReceiveNamedArgumentsToFunctionCallAndThrow`        |
-| SURF-21 | `and`                                                         | SURF-45 | `inState`                                                |
-| SURF-22 | `namedMatch`                                                  | SURF-46 | `inStateWithVariables`                                   |
-| SURF-23 | `referenceMatch`                                              |         |                                                          |
-| SURF-24 | `withExample`, and `changeLogLevel` (the "log level" matcher) |         |                                                          |
+### CORE-PLG: loading plugins
 
-Function interaction cases (SURF-37…44) include the optional
-`invocationName`, `responseName`, `message` and `errorInternals` fields, where
-the construct has them.
+These use the [test plugin](#the-test-plugin).
 
-## FC: defining a contract as a function caller
+| ID          | Feature                         | Setup                                                                                                                                                                                                           | Asserts                                                        |
+| ----------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| CORE-PLG-01 | `loadPlugins` on the definer    | `loadPlugins('@contract-case/test-plugin-fixture')`. `willCallFunction` `returnsPluginMatchedValue`, args `[]`, returns `{ '_case:matcher:type': 'test-fixture:default-export:Matcher' }`                       | the trigger gives `'stripped-by-default-export'`               |
+| CORE-PLG-02 | `loadPlugins` on the verifier   | loads the test plugin, and verifies the plugin fixture contract. `returnsPluginMatchedValue` gives a value that differs from the example                                                                        | passes                                                         |
+| CORE-PLG-03 | a plugin that isn't installed   | `loadPlugins('definitely-not-an-installed-plugin')`                                                                                                                                                             | configuration error whose message contains the package name    |
+| CORE-PLG-04 | every way of packaging a plugin | CORE-PLG-01 once for each entry point: `/module-exports`, `/esm-default` and `/named-exports` (the default export is CORE-PLG-01). Each entry point's matcher type and stripped value carry its own name. _New_ | each one loads, and the trigger gives that entry point's value |
+| CORE-PLG-05 | a package that isn't a plugin   | `loadPlugins('@contract-case/test-plugin-fixture/not-a-plugin')`. _New_                                                                                                                                         | configuration error whose message contains the package name    |
+
+### CORE-FILE: contract files
+
+These check that contracts can be written, found and read back. None of them
+looks inside a contract file.
+
+| ID           | Feature                                 | Setup                                                                                                                              | Asserts                                                                                 |
+| ------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| CORE-FILE-01 | round trip                              | define two caller stand-in interactions (differently named) into a temporary `contractDir`, then verify from that directory. _New_ | the verifier prepares and passes exactly two tests                                      |
+| CORE-FILE-02 | `contractsToWrite: ['main']`            | one caller stand-in, contract `Write Main Only` / `No Provider`                                                                    | `endRecord()` reports exactly one contract path, and the file exists                    |
+| CORE-FILE-03 | `contractsToWrite: ['hash']`            | as CORE-FILE-02, contract `Write Hash Only`                                                                                        | as CORE-FILE-02                                                                         |
+| CORE-FILE-04 | `changedContracts` default (`FAIL`)     | an interaction that differs from the contract on disk                                                                              | `endRecord()` fails: configuration error, code `OVERWRITE_CONTRACTS_NEEDED`             |
+| CORE-FILE-05 | `changedContracts: 'OVERWRITE'`         | as CORE-FILE-04, with `OVERWRITE`                                                                                                  | `endRecord()` succeeds. Verifying from that directory then runs the new interaction too |
+| CORE-FILE-06 | `contractDir` (definer)                 | `contractDir` set to a temporary directory                                                                                         | every reported contract path is inside it                                               |
+| CORE-FILE-07 | `contractFilename`                      | `contractFilename` set to a temporary path                                                                                         | the main contract is written to exactly that path                                       |
+| CORE-FILE-08 | `availableContractDescriptions`         | a `contractDir` holding the function caller and function implementer contracts, and `providerName` set (the connector requires it) | lists exactly the pair for that provider, and not the other                             |
+| CORE-FILE-09 | filtering by consumer and provider name | a `contractDir` holding several contracts, filtered to the function caller contract's consumer and provider                        | only that contract's interactions run (count the tests prepared)                        |
+
+### CORE-STATE: state handlers
+
+These cover every way of setting a state handler. They all use the
+[recording state handler](#the-recording-state-handler), and the implementer
+stand-in (so that the handlers are called), with the state `The value is 1`
+unless the case says otherwise.
+
+What a handler looks like:
+
+| ID            | Feature                                 | Setup                                                                                                                                       | Asserts (the recorded list)                                                                    |
+| ------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| CORE-STATE-01 | setup only                              | a handler that is one setup function, returning nothing. _New_                                                                              | `setup`, `interaction`                                                                         |
+| CORE-STATE-02 | setup that returns variables            | state `A value exists` with default `{ value: 'default' }`. The setup returns `{ value: 'from-handler' }`. _New_                            | `setup`, `interaction`, and the interaction saw `value` as `from-handler`                      |
+| CORE-STATE-03 | setup and teardown                      | a handler with a setup and a teardown. _New_                                                                                                | `setup`, `interaction`, `teardown`                                                             |
+| CORE-STATE-04 | setup and teardown, returning variables | CORE-STATE-02 and CORE-STATE-03 together. _New_                                                                                             | `setup`, `interaction`, `teardown`, and the interaction saw `from-handler`                     |
+| CORE-STATE-05 | synchronous and asynchronous handlers   | CORE-STATE-03 once with each form the language has (in JS, plain functions and functions that return a promise which resolves later). _New_ | as CORE-STATE-03 for each form. The interaction never starts before an asynchronous setup ends |
+
+Where a handler can be set:
+
+| ID            | Feature                       | Setup                                                                                                                                                      | Asserts                            |
+| ------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| CORE-STATE-06 | in the definer's config       | CORE-STATE-03, with the handler in the definer's config                                                                                                    | `setup`, `interaction`, `teardown` |
+| CORE-STATE-07 | in one interaction's config   | CORE-STATE-03, with the handler given to that interaction only, and no handlers in the definer's config. _New_                                             | `setup`, `interaction`, `teardown` |
+| CORE-STATE-08 | in the verifier's constructor | verify the contract from CORE-STATE-06, with the handler in the constructor config, and none per run                                                       | `setup`, `interaction`, `teardown` |
+| CORE-STATE-09 | per verification run          | as CORE-STATE-08, with the handler given to the run, and none in the constructor                                                                           | `setup`, `interaction`, `teardown` |
+| CORE-STATE-10 | which one wins                | two recording handlers for the same state, labelled `outer` and `inner`. Once as definer config and interaction config, once as constructor and run. _New_ | only `inner` is called, both times |
+
+How handlers behave together:
+
+| ID            | Feature                                | Setup                                                                                                                            | Asserts                                                                                                               |
+| ------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| CORE-STATE-11 | several states on one interaction      | states `First`, `Second`, `Third`, in that order, each with a setup and a teardown. _New_                                        | the setups are called in the order the states are listed, all before `interaction`. Every teardown is called after it |
+| CORE-STATE-12 | many states don't interfere (definer)  | 23 caller stand-in style interactions, each with state `The value is <n>`: `willCallFunction` `getValue`, args `[]`, returns `n` | each trigger gives `n`                                                                                                |
+| CORE-STATE-13 | many states don't interfere (verifier) | verify the repeated state contract. `getValue` gives the current value. 23 handlers `The value is <n>` set it                    | passes                                                                                                                |
+| CORE-STATE-14 | as CORE-STATE-13, prepared             | as CORE-STATE-13, via prepare and run                                                                                            | passes                                                                                                                |
+
+When a handler is wrong:
+
+| ID            | Feature                    | Setup                                                                       | Asserts                                                                                                                               |
+| ------------- | -------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| CORE-STATE-15 | missing handler (definer)  | a state with no state handler, on the implementer stand-in                  | configuration error, code `MISSING_STATE_HANDLER`                                                                                     |
+| CORE-STATE-16 | missing handler (verifier) | `contractDir: verifiable-contracts`, no state handlers, `throwOnFail: true` | configuration error, code `MISSING_STATE_HANDLER`                                                                                     |
+| CORE-STATE-17 | a setup that throws        | CORE-STATE-03, with a setup that throws `setup broke`. _New_                | configuration error whose message contains the state name and `setup broke`. `interaction` is not recorded                            |
+| CORE-STATE-18 | two handlers for one state | set a handler for the same state twice in the same config. _New_            | configuration error, code `INVALID_CONFIG`. N/A where the language can't express it (an object literal can't hold the same key twice) |
+
+### CORE-RPT: reporting
+
+Logging and result printing need a custom printer that records calls. Every
+wrapper must let users supply one to both the definer and the verifier.
+
+| ID          | Feature                   | Setup                                                                                                                                                                     | Asserts                                                                                                        |
+| ----------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| CORE-RPT-01 | `logLevel` (definer)      | the caller stand-in with `logLevel: 'debug'`, then with `logLevel: 'none'`                                                                                                | the printer gets log calls at `debug`, and none at `none`                                                      |
+| CORE-RPT-02 | `logLevel` (verifier)     | FN-IV-01 with the same two levels                                                                                                                                         | as CORE-RPT-01                                                                                                 |
+| CORE-RPT-03 | `printResults` (definer)  | the caller stand-in and CORE-RPT-09 with `printResults: true`, then `false`                                                                                               | `true`: a test title for the pass, and a message error (`printMessageError`) for the failure. `false`: neither |
+| CORE-RPT-04 | `printResults` (verifier) | FN-IV-01 and CORE-CFG-08 with `printResults: true`, then `false`                                                                                                          | as CORE-RPT-03                                                                                                 |
+| CORE-RPT-05 | `changeLogLevel` matcher  | FN-CD-02 with an argument wrapped in `changeLogLevel('maintainerDebug', …)` and `logLevel: 'none'` (on the definer side the return value is only stripped, never matched) | the printer gets log calls only while that matcher runs                                                        |
+
+The error cases assert the exception type and, for configuration errors, the
+error code. Where the error has a user-facing stack trace, it must name the
+user's test file. They need an interaction with a trigger that has a success
+form and a rejecting form. Until the test plugin has one, they use an HTTP
+client contract (`GET /health`).
+
+| ID          | Situation                                                                                     | Asserts                                                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CORE-RPT-06 | trigger throws, in a success interaction                                                      | configuration error. The stack trace names the test file                                                                                              |
+| CORE-RPT-07 | trigger throws, in a rejecting interaction, and `testErrorResponse` doesn't expect that error | expectations not met. The stack trace names the test file                                                                                             |
+| CORE-RPT-08 | trigger fails an assertion, in a rejecting interaction                                        | configuration error. The stack trace names the test file                                                                                              |
+| CORE-RPT-09 | `testResponse` fails an assertion                                                             | expectations not met. The stack trace names the test file                                                                                             |
+| CORE-RPT-10 | trigger throws the framework's assertion error, in a success interaction                      | configuration error. The stack trace names the test file                                                                                              |
+| CORE-RPT-11 | `endRecord()` after CORE-RPT-06…10                                                            | expectations not met                                                                                                                                  |
+| CORE-RPT-12 | an interaction that needs a trigger, with no trigger                                          | configuration error, code `MISSING_TRIGGER_FUNCTION`                                                                                                  |
+| CORE-RPT-13 | a trigger with no test response                                                               | configuration error, code `MISSING_TEST_FUNCTION`. Both wrappers currently throw `INVALID_CONFIG` before the core sees it; decide which code is right |
+
+---
+
+## Broker suite
+
+### BRK: broker
+
+These use the shared fake broker, except BRK-06 and BRK-07, which need no
+broker at all.
+
+| ID     | Feature                                     | Setup                                                                                     | Asserts                                                                                              |
+| ------ | ------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| BRK-01 | publish with `brokerCiAccessToken`          | the caller stand-in, `publish: 'ALWAYS'`, fake broker URL, token                          | the broker gets the contract, with `Authorization: Bearer <token>`                                   |
+| BRK-02 | publish with `brokerBasicAuth`              | as BRK-01, with basic auth                                                                | the broker gets `Authorization: Basic …` with those credentials                                      |
+| BRK-03 | `autoVersionFrom`                           | as BRK-01, with `GIT_SHA`, then `TAG`                                                     | the published consumer version comes from the git SHA, then from the tag                             |
+| BRK-04 | verify contracts downloaded from the broker | FN-IV-01, with no `contractDir`, and the fake broker serving the function caller contract | passes                                                                                               |
+| BRK-05 | publish verification results                | BRK-04, with `publish: 'ALWAYS'`                                                          | the broker gets a verification result                                                                |
+| BRK-06 | `publish` reaches the core                  | one caller stand-in, `publish: 'ALWAYS'`, no broker URL (environment cleared)             | `endRecord()` fails: configuration error, code `INVALID_CONFIG`. With `publish: 'NEVER'` it succeeds |
+| BRK-07 | broker URL supplied by the environment      | BRK-06, with the broker URL given by `CASE_BROKER_BASEURL` instead of config              | the error is no longer `INVALID_CONFIG` about the missing base URL                                   |
+
+---
+
+## Function plugin suite
+
+### FN-CD: defining a contract as the function caller
 
 The test code calls a mock function that ContractCase provides. The trigger
 gets the mock from the interaction setup (the `functionHandle` mock setup
-value), and calls it. FC interactions have no states, except FC-06.
+value), and calls it.
 
-| ID    | Name                                  | Definition                                                                                                                                                                                                                                                    | Trigger calls                                                   | Asserts                                                                                                                                               |
-| ----- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FC-01 | function with no arguments            | `willCallFunction` `zeroArgs`, args `[]`, returns `null`                                                                                                                                                                                                      | `zeroArgs()`                                                    | gives `null`                                                                                                                                          |
-| FC-02 | function with literal arguments       | `willCallFunction` `concatenate`, args `['example', 2]`, returns `'example2'`                                                                                                                                                                                 | `concatenate('example', 2)`                                     | gives `'example2'`                                                                                                                                    |
-| FC-03 | matcher in an argument                | `willCallFunction` `pageNumbers`, args `[anyInteger(2)]`, returns `'2 pages'`                                                                                                                                                                                 | `pageNumbers(2)`                                                | gives `'2 pages'`                                                                                                                                     |
-| FC-04 | matcher nested inside an argument     | `willCallFunction` `containsBanana`, args `[{ one: arrayContains({ banana: 'yellow' }) }]`, returns `namedMatch('void', anyNull())`, `responseName: 'returns void'`. Without the response name, it clashes with FC-01's generated name `returns null`         | `containsBanana({ one: ['one', 'two', { banana: 'yellow' }] })` | gives `null`                                                                                                                                          |
-| FC-05 | complex return value, `stripMatchers` | `willCallFunction` `complexReturn`, args `[anyInteger(2)]`, returns `{ a: { b: anyInteger(2) }, c: 'd' }`                                                                                                                                                     | `complexReturn(2)`                                              | gives `{ a: { b: 2 }, c: 'd' }`, which equals `stripMatchers` of the return value (and, where the language has typed stripping, of the typed variant) |
-| FC-06 | states on a function interaction      | states `The map is not null`, `The key 'foo' is set to 'bar'`. `willCallFunction` `keyValueStore`, args `['foo']`, returns `'bar'`                                                                                                                            | `keyValueStore('foo')`                                          | gives `'bar'`                                                                                                                                         |
-| FC-07 | function that throws                  | `willCallThrowingFunction` `throwsError`, args `[]`, `errorClassName` = plain custom error                                                                                                                                                                    | `throwsError()`                                                 | rejecting. A function error whose `errorClassName` matches                                                                                            |
-| FC-08 | function that throws error internals  | `willCallThrowingFunction` `throwsErrorWithInternals`, args `['example']`, `errorClassName` = error with internals, `errorInternals: shapedLike({ code: 123, detail: 'some detail' })`, `responseName: 'throwing an ErrorWithInternals with error internals'` | `throwsErrorWithInternals('example')`                           | a function error whose `errorClassName` matches, and whose `errorInternals` equals `{ code: 123, detail: 'some detail' }`                             |
-| FC-09 | named invocation                      | `willCallFunctionWithNamedArguments` `namedArgs`, `invocationName: 'named args with name and count'`, args `[{ name: 'example', count: anyInteger(2) }]`, returns `'example2'`                                                                                | `namedArgs({ name: 'example', count: 2 })`                      | gives `'example2'`                                                                                                                                    |
-| FC-10 | named invocation, throwing            | `willCallThrowingFunctionWithNamedArguments` `namedArgsThrows`, `invocationName: 'named args with name'`, args `[{ name: 'example' }]`, `errorClassName` = plain custom error, `message: stringContaining('went wrong')`                                      | `namedArgsThrows({ name: 'example' })`                          | a function error whose `errorClassName` matches                                                                                                       |
+**States in this role.** The code under test is the caller, so no state
+handlers are needed: a state only names the situation, and supplies default
+variables. FN-CD-06 is the only case with states.
 
-## FI: defining a contract as a function implementer
+| ID       | Name                                  | Definition                                                                                                                                                                                                                                                    | Trigger calls                                                   | Asserts                                                                                                                                               |
+| -------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FN-CD-01 | function with no arguments            | `willCallFunction` `zeroArgs`, args `[]`, returns `null`                                                                                                                                                                                                      | `zeroArgs()`                                                    | gives `null`                                                                                                                                          |
+| FN-CD-02 | function with literal arguments       | `willCallFunction` `concatenate`, args `['example', 2]`, returns `'example2'`                                                                                                                                                                                 | `concatenate('example', 2)`                                     | gives `'example2'`                                                                                                                                    |
+| FN-CD-03 | matcher in an argument                | `willCallFunction` `pageNumbers`, args `[anyInteger(2)]`, returns `'2 pages'`                                                                                                                                                                                 | `pageNumbers(2)`                                                | gives `'2 pages'`                                                                                                                                     |
+| FN-CD-04 | matcher nested inside an argument     | `willCallFunction` `containsBanana`, args `[{ one: arrayContains({ banana: 'yellow' }) }]`, returns `namedMatch('void', anyNull())`, `responseName: 'returns void'`. Without the response name, it clashes with FN-CD-01's generated name `returns null`      | `containsBanana({ one: ['one', 'two', { banana: 'yellow' }] })` | gives `null`                                                                                                                                          |
+| FN-CD-05 | complex return value, `stripMatchers` | `willCallFunction` `complexReturn`, args `[anyInteger(2)]`, returns `{ a: { b: anyInteger(2) }, c: 'd' }`                                                                                                                                                     | `complexReturn(2)`                                              | gives `{ a: { b: 2 }, c: 'd' }`, which equals `stripMatchers` of the return value (and, where the language has typed stripping, of the typed variant) |
+| FN-CD-06 | states on a function interaction      | states `The map is not null`, `The key 'foo' is set to 'bar'`. `willCallFunction` `keyValueStore`, args `['foo']`, returns `'bar'`                                                                                                                            | `keyValueStore('foo')`                                          | gives `'bar'`, with no state handlers configured                                                                                                      |
+| FN-CD-07 | function that throws                  | `willCallThrowingFunction` `throwsError`, args `[]`, `errorClassName` = plain custom error                                                                                                                                                                    | `throwsError()`                                                 | rejecting. A function error whose `errorClassName` matches                                                                                            |
+| FN-CD-08 | function that throws error internals  | `willCallThrowingFunction` `throwsErrorWithInternals`, args `['example']`, `errorClassName` = error with internals, `errorInternals: shapedLike({ code: 123, detail: 'some detail' })`, `responseName: 'throwing an ErrorWithInternals with error internals'` | `throwsErrorWithInternals('example')`                           | a function error whose `errorClassName` matches, and whose `errorInternals` equals `{ code: 123, detail: 'some detail' }`                             |
+| FN-CD-09 | named invocation                      | `willCallFunctionWithNamedArguments` `namedArgs`, `invocationName: 'named args with name and count'`, args `[{ name: 'example', count: anyInteger(2) }]`, returns `'example2'`                                                                                | `namedArgs({ name: 'example', count: 2 })`                      | gives `'example2'`                                                                                                                                    |
+| FN-CD-10 | named invocation, throwing            | `willCallThrowingFunctionWithNamedArguments` `namedArgsThrows`, `invocationName: 'named args with name'`, args `[{ name: 'example' }]`, `errorClassName` = plain custom error, `message: stringContaining('went wrong')`                                      | `namedArgsThrows({ name: 'example' })`                          | a function error whose `errorClassName` matches                                                                                                       |
+| FN-CD-11 | primitive matchers                    | `willCallFunction` `describeValues`, args `[anyBoolean(true), anyNumber(1.5), anyNull()]`, returns `and([anyString('true 1.5 null'), stringContaining('1.5', 'true 1.5 null')])`. _New_                                                                       | `describeValues(true, 1.5, null)`                               | gives `'true 1.5 null'`                                                                                                                               |
+| FN-CD-12 | array matchers                        | `willCallFunction` `total`, args `[arrayEachEntryMatchesWithExample(anyNumber(1), [1, 2, 3]), withExample(arrayLength({ minLength: 1, maxLength: 3 }), ['a', 'b'])]`, returns `arrayStartsWith([6, anyString('items')])`. _New_                               | `total([1, 2, 3], ['a', 'b'])`                                  | gives `[6, 'items']`                                                                                                                                  |
+| FN-CD-13 | object matchers                       | `willCallFunction` `countKeys`, args `[withExample(and([objectEachKeyMatches(stringPrefix('id-', anyString('1'))), objectEachValueMatches(anyInteger(1))]), { 'id-1': 1, 'id-2': 2 })]`, returns `exactlyLike({ count: 2 })`. _New_                           | `countKeys({ 'id-1': 1, 'id-2': 2 })`                           | gives `{ count: 2 }`                                                                                                                                  |
+
+FN-CD-11…13 are new, and haven't been run in any wrapper. If the core can't
+build an example from one of them as written, change the case here, not in
+one wrapper.
+
+### FN-ID: defining a contract as the function implementer
 
 The test registers a real function with `registerFunction(handle, fn)`.
 ContractCase calls it and checks the result. There is no trigger.
 
-| ID    | Name                                 | Registered function                                                                                           | Definition                                                                                                                                                                                                  |
-| ----- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FI-01 | function with no arguments           | `NO ARG FUNCTION`: returns nothing                                                                            | `willReceiveFunctionCall`, args `[]`, returns `null`                                                                                                                                                        |
-| FI-02 | function with literal arguments      | `HAS ARGS FUNCTION`: `(s, n) => s + n`                                                                        | `willReceiveFunctionCall`, args `['example', 2]`, returns `'example2'`                                                                                                                                      |
-| FI-03 | matcher argument, invocation name    | `PAGE NUMBERS`: `(n) => n + ' pages'`                                                                         | `willReceiveNamedArgumentsToFunctionCall` (or `willReceiveFunctionCall` with `invocationName`), args `[anyInteger(2)]`, returns `'2 pages'`, `invocationName: 'page message'`                               |
-| FI-04 | function that throws                 | `THROWING FUNCTION`: throws the plain custom error                                                            | `willReceiveFunctionCallAndThrow`, args `[]`, `errorClassName` = plain custom error                                                                                                                         |
-| FI-05 | function that throws error internals | `THROWING FUNCTION WITH ERROR INTERNALS`: throws the error with internals, `code 123`, `detail 'some detail'` | `willReceiveFunctionCallAndThrow`, args `[]`, `errorInternals: shapedLike({ code: 123, detail: 'some detail' })`, `responseName: 'throwing an ErrorWithInternals with error internals'`                     |
-| FI-06 | named invocation                     | `NAMED ARGS FUNCTION`: `({ name, count }) => name + count`                                                    | `willReceiveNamedArgumentsToFunctionCall`, `invocationName: 'named args with name and count'`, args `[{ name: 'example', count: anyInteger(2) }]`, returns `'example2'`                                     |
-| FI-07 | named invocation, throwing           | `NAMED ARGS THROWING FUNCTION`: throws the plain custom error, message `something went wrong`                 | `willReceiveNamedArgumentsToFunctionCallAndThrow`, `invocationName: 'named args with name'`, args `[{ name: 'example' }]`, `errorClassName` = plain custom error, `message: stringContaining('went wrong')` |
-| FI-08 | registered function arities          | one function for each arity the wrapper supports (Java: 0 to 7 arguments)                                     | one `willReceiveFunctionCall` for each, echoing its arguments joined with commas                                                                                                                            |
+**States in this role.** The code under test is the implementer, so a state
+on one of these interactions calls its state handler before the registered
+function runs. `CORE-STATE` tests that with the implementer stand-in, so
+there is no separate case here.
 
-## HC: defining a contract as an HTTP client
+| ID       | Name                                 | Registered function                                                                                           | Definition                                                                                                                                                                                                  |
+| -------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FN-ID-01 | function with no arguments           | `NO ARG FUNCTION`: returns nothing                                                                            | `willReceiveFunctionCall`, args `[]`, returns `null`                                                                                                                                                        |
+| FN-ID-02 | function with literal arguments      | `HAS ARGS FUNCTION`: `(s, n) => s + n`                                                                        | `willReceiveFunctionCall`, args `['example', 2]`, returns `'example2'`                                                                                                                                      |
+| FN-ID-03 | matcher argument, invocation name    | `PAGE NUMBERS`: `(n) => n + ' pages'`                                                                         | `willReceiveNamedArgumentsToFunctionCall` (or `willReceiveFunctionCall` with `invocationName`), args `[anyInteger(2)]`, returns `'2 pages'`, `invocationName: 'page message'`                               |
+| FN-ID-04 | function that throws                 | `THROWING FUNCTION`: throws the plain custom error                                                            | `willReceiveFunctionCallAndThrow`, args `[]`, `errorClassName` = plain custom error                                                                                                                         |
+| FN-ID-05 | function that throws error internals | `THROWING FUNCTION WITH ERROR INTERNALS`: throws the error with internals, `code 123`, `detail 'some detail'` | `willReceiveFunctionCallAndThrow`, args `[]`, `errorInternals: shapedLike({ code: 123, detail: 'some detail' })`, `responseName: 'throwing an ErrorWithInternals with error internals'`                     |
+| FN-ID-06 | named invocation                     | `NAMED ARGS FUNCTION`: `({ name, count }) => name + count`                                                    | `willReceiveNamedArgumentsToFunctionCall`, `invocationName: 'named args with name and count'`, args `[{ name: 'example', count: anyInteger(2) }]`, returns `'example2'`                                     |
+| FN-ID-07 | named invocation, throwing           | `NAMED ARGS THROWING FUNCTION`: throws the plain custom error, message `something went wrong`                 | `willReceiveNamedArgumentsToFunctionCallAndThrow`, `invocationName: 'named args with name'`, args `[{ name: 'example' }]`, `errorClassName` = plain custom error, `message: stringContaining('went wrong')` |
+| FN-ID-08 | registered function arities          | one function for each arity from 0 to 3 arguments                                                             | one `willReceiveFunctionCall` for each, echoing its arguments joined with commas                                                                                                                            |
+
+FN-ID-08 stops at three arguments so that every language writes the same
+contract. A wrapper that supports more arities (Java goes to seven) tests the
+rest in a [wrapper-specific test](./DslTestChecklist.md#wrapper-specific-tests-outside-the-spec).
+
+These cases are expected to fail. They use their own contract, written to a
+temporary directory:
+
+| ID       | Situation                                                    | Asserts                                                 |
+| -------- | ------------------------------------------------------------ | ------------------------------------------------------- |
+| FN-ID-09 | registered function throws, but the contract says it returns | expectations not met                                    |
+| FN-ID-10 | registered function returns, but the contract says it throws | expectations not met                                    |
+| FN-ID-11 | `endRecord()` after FN-ID-09 and FN-ID-10                    | expectations not met                                    |
+| FN-ID-12 | `willReceiveFunctionCall` for a handle that isn't registered | configuration error, code `MISSING_REGISTERED_FUNCTION` |
+
+### FN-IV: verifying a caller's contract as the function implementer
+
+The verifier reads the function caller contract, and calls the functions the
+test registers.
+
+| ID       | Feature                                 | Setup                                                                                                                                                                                                                                                                 | Asserts                                                                                                |
+| -------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| FN-IV-01 | `registerFunction` on the verifier      | `throwOnFail: true`. Registers every FN-CD function. `complexReturn` gives `b: 10`, which proves the matcher. `throwsErrorWithInternals` throws `code 456` and a different `detail`, which proves only the shape is checked. State handlers for FN-CD-06's two states | passes                                                                                                 |
+| FN-IV-02 | function not registered at verification | as FN-IV-01, without registering `concatenate`                                                                                                                                                                                                                        | configuration error, code `MISSING_REGISTERED_FUNCTION`                                                |
+| FN-IV-03 | state handlers run around the function  | as FN-IV-01, filtered to FN-CD-06, with [recording handlers](#the-recording-state-handler) (setup and teardown) for both states, and a `keyValueStore` that records `interaction`. _New_                                                                              | `setup:The map is not null`, `setup:The key 'foo' is set to 'bar'`, `interaction`, then both teardowns |
+
+### FN-CV: verifying an implementer's contract as the function caller
+
+The verifier reads the function implementer contract. The test supplies a
+trigger group for each invocation, which calls the mock function that
+ContractCase provides.
+
+**States in this role.** As in FN-CD, the code under test is the caller, so
+no state handlers are needed.
+
+| ID       | Feature                               | Setup                                                                                                                                                                                                                                                                                                                             | Asserts |
+| -------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| FN-CV-01 | trigger groups for function contracts | `throwOnFail: true`. A trigger group per FN-ID-01…08 interaction, `An invocation of <HANDLE>(<args>)` (and `page message` for FN-ID-03). Success responses under both `returns <x>` and `returning <x>`. Error responses check `errorClassName`, and for FN-ID-05 that `errorInternals` has a number `code` and a string `detail` | passes  |
+
+**Why both `returns X` and `returning X`?** Response descriptions changed
+between ContractCase versions, so contracts on the broker can have either.
+Registering both keeps older contracts verifiable. The same applies to
+HTTP-CV-01.
+
+---
+
+## HTTP plugin suite
+
+### HTTP-CD: defining a contract as the HTTP client
 
 ContractCase starts a mock server. The trigger points the
 [example API client](#example-http-api-client) at the mock's `baseUrl`.
 
-| ID    | Name                                    | States                                               | Request                                                                                                              | Response                                                                    | Trigger / asserts                                                                                                                                      |
-| ----- | --------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| HC-01 | health check (named request)            | `Server is up`                                       | `namedMatch('Get health', { method: 'GET', path: '/health', headers: { accept: 'application/json' } })`              | `200`, `{ status: 'up' }`                                                   | `health()` gives `'up'`                                                                                                                                |
-| HC-02 | any status (reference to named request) | `Server is up`                                       | `referenceMatch('Get health')`. Runs after HC-01 in the same contract                                                | `200`, `shapedLike({ status: 'whatever' })`                                 | `health()` gives `'whatever'`                                                                                                                          |
-| HC-03 | not modified (two ordered states)       | `Server is up`, `With an active etag of abc123`      | `GET /health`, `accept: application/json`, `if-none-match: "abc123"`                                                 | `304`, no body                                                              | `healthIfNoneMatch('"abc123"')` gives `'not-modified'`                                                                                                 |
-| HC-04 | down, any error status                  | `Server is down`                                     | `GET /health`                                                                                                        | `httpStatusCode(['4XX', '5XX'])`, no body                                   | rejecting. The API error                                                                                                                               |
-| HC-05 | down, specific response                 | `Server is down`                                     | `GET /health`                                                                                                        | `503`, `{ status: 'down' }`                                                 | rejecting. The API error                                                                                                                               |
-| HC-06 | array in a response                     | `Server is up`, `A user exists` `{ userId: '123' }`  | `GET /users/<userId>/tags` (path built as `stringPrefix('/users/', stringSuffix(stateVariable('userId'), '/tags'))`) | `200`, `{ tags: arrayEachEntryMatches(anyString('someTag')) }`              | `getUserTags(userId)` gives `['someTag']`. _New: needs a `tags` endpoint in both fixtures_                                                             |
-| HC-07 | user by query: exists                   | `Server is up`, `A user exists` `{ userId: '123' }`  | `GET /users`, query `{ id: stateVariable('userId') }`                                                                | `200`, `{ userId: stateVariable('userId') }`                                | `getUserByQuery(<userId>)`. `stripMatchers(body)` equals `{ userId: '123' }`, and the user equals it                                                   |
-| HC-08 | user by query: not found                | `Server is up`, `No users exist` `{ userId: '123' }` | as HC-07                                                                                                             | `404`, no body                                                              | rejecting. The user-not-found error                                                                                                                    |
-| HC-09 | user by path: exists                    | `Server is up`, `A user exists` `{ userId: '123' }`  | `GET`, path `stringPrefix('/users/', stateVariable('userId'))`                                                       | `200`, `{ userId: stateVariable('userId'), name: anyString('john smith') }` | `getUserByPath(<userId>)`. `stripMatchers(body)` equals `{ userId: '123', name: 'john smith' }`, and the user equals it                                |
-| HC-10 | user by path: not found                 | `Server is up`, `No users exist` `{ userId: '123' }` | as HC-09                                                                                                             | `404`, no body                                                              | rejecting. The user-not-found error                                                                                                                    |
-| HC-11 | contract-written result                 | –                                                    | –                                                                                                                    | –                                                                           | the `endRecord()` result has the consumer and provider slugs of the suite's names, and two contract paths (main and hash), each ending in `.case.json` |
-| HC-12 | auth header matchers                    | `Server is up`                                       | `GET /health`, headers `{ authorization: bearerTokenHeaderValue(anyString('token')) }`                               | `200`, `{ status: 'up' }`                                                   | `health()` with a bearer token gives `'up'`. _New: client needs an optional token_                                                                     |
+**States in this role.** The code under test is the client, so no state
+handlers are needed. A state names the situation, and supplies the default
+value of each state variable, which the trigger reads (HTTP-CD-07…10).
 
-## HS: defining a contract as an HTTP server
+| ID         | Name                                    | States                                               | Request                                                                                                                                                          | Response                                                                                                              | Trigger / asserts                                                                                                                |
+| ---------- | --------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP-CD-01 | health check (named request)            | `Server is up`                                       | `namedMatch('Get health', { method: 'GET', path: '/health', headers: { accept: 'application/json' } })`                                                          | `200`, `{ status: 'up' }`                                                                                             | `health()` gives `'up'`                                                                                                          |
+| HTTP-CD-02 | any status (reference to named request) | `Server is up`                                       | `referenceMatch('Get health')`. Runs after HTTP-CD-01 in the same contract                                                                                       | `200`, `shapedLike({ status: 'whatever' })`                                                                           | `health()` gives `'whatever'`                                                                                                    |
+| HTTP-CD-03 | not modified (two ordered states)       | `Server is up`, `With an active etag of abc123`      | `GET /health`, `accept: application/json`, `if-none-match: "abc123"`                                                                                             | `304`, no body                                                                                                        | `healthIfNoneMatch('"abc123"')` gives `'not-modified'`                                                                           |
+| HTTP-CD-04 | down, any error status                  | `Server is down`                                     | `GET /health`                                                                                                                                                    | `httpStatusCode(['4XX', '5XX'])`, no body                                                                             | rejecting. The API error                                                                                                         |
+| HTTP-CD-05 | down, specific response                 | `Server is down`                                     | `GET /health`                                                                                                                                                    | `503`, `{ status: 'down' }`                                                                                           | rejecting. The API error                                                                                                         |
+| HTTP-CD-06 | array in a response                     | `Server is up`, `A user exists` `{ userId: '123' }`  | `GET /users/<userId>/tags` (path built as `stringPrefix('/users/', stringSuffix(stateVariable('userId'), '/tags'))`)                                             | `200`, `{ tags: arrayEachEntryMatches(anyString('someTag')) }`                                                        | `getUserTags(userId)` gives `['someTag']`. _New: needs a `tags` endpoint in both fixtures_                                       |
+| HTTP-CD-07 | user by query: exists                   | `Server is up`, `A user exists` `{ userId: '123' }`  | `GET /users`, query `{ id: stateVariable('userId') }`                                                                                                            | `200`, `{ userId: stateVariable('userId') }`                                                                          | `getUserByQuery(<userId>)`. `stripMatchers(body)` equals `{ userId: '123' }`, and the user equals it                             |
+| HTTP-CD-08 | user by query: not found                | `Server is up`, `No users exist` `{ userId: '123' }` | as HTTP-CD-07                                                                                                                                                    | `404`, no body                                                                                                        | rejecting. The user-not-found error                                                                                              |
+| HTTP-CD-09 | user by path: exists                    | `Server is up`, `A user exists` `{ userId: '123' }`  | `GET`, path `stringPrefix('/users/', stateVariable('userId'))`                                                                                                   | `200`, `{ userId: stateVariable('userId'), name: anyString('john smith') }`                                           | `getUserByPath(<userId>)`. `stripMatchers(body)` equals `{ userId: '123', name: 'john smith' }`, and the user equals it          |
+| HTTP-CD-10 | user by path: not found                 | `Server is up`, `No users exist` `{ userId: '123' }` | as HTTP-CD-09                                                                                                                                                    | `404`, no body                                                                                                        | rejecting. The user-not-found error                                                                                              |
+| HTTP-CD-11 | bearer token header                     | `Server is up`                                       | `GET /health`, headers `{ authorization: bearerTokenHeaderValue(anyString('token')) }`                                                                           | `200`, `{ status: 'up' }`                                                                                             | `health()` with a bearer token gives `'up'`. _New: client needs an optional token_                                               |
+| HTTP-CD-12 | basic auth header                       | `Server is up`                                       | `GET /health`, headers `{ authorization: basicAuthHeaderValue(anyString('user'), anyString('pass')) }`                                                           | `200`, `{ status: 'up' }`                                                                                             | `health()` with a username and password gives `'up'`. _New: client needs optional credentials_                                   |
+| HTTP-CD-13 | request with a body                     | `Server is up`                                       | `POST /users`, `content-type: application/json`, body `{ name: anyString('john smith') }`                                                                        | `201`, `{ userId: anyString('123'), name: anyString('john smith'), active: anyBoolean(true), score: anyNumber(0.5) }` | `createUser({ name: 'john smith' })` gives a user that equals `stripMatchers(body)`. _New: needs `createUser` and `POST /users`_ |
+| HTTP-CD-14 | encoded values in a body                | `Server is up`                                       | `POST /users`, body `{ name: anyString('john smith'), avatar: base64Encoded(anyString('picture')), preferences: stringifiedJson({ theme: anyString('dark') }) }` | as HTTP-CD-13                                                                                                         | `createUser` with an avatar and preferences gives a user. _New: the client encodes both fields_                                  |
+| HTTP-CD-15 | URI-encoded path segment                | `Server is up`, `No users exist` `{ userId: '123' }` | `GET`, path `stringPrefix('/users/', uriEncodedString(anyString('john smith')))`                                                                                 | `404`, no body                                                                                                        | `getUserByPath('john smith')` is rejecting. The user-not-found error. _New_                                                      |
+
+HTTP-CD-12…15 are new, and haven't been run in any wrapper. If the core
+can't build an example from one of them as written, change the case here,
+not in one wrapper.
+
+### HTTP-SD: defining a contract as the HTTP server
 
 ContractCase sends real requests to the [example server](#example-http-server),
 which runs inside the test. The suite config gives the
 [state handlers](#states-and-state-handlers) and the server's
 `baseUrlUnderTest` (in `mockConfig.http`). There are no triggers.
 
-`HS-n` defines the same interaction as `HC-n`, using `willReceiveHttpRequest`,
-with these exceptions:
+**States in this role.** The code under test is the server, so every state
+needs a state handler. The handlers set the server up before the request is
+sent, and the variables they return replace the defaults in the request
+(HTTP-SD-07…09) and the expected response.
 
-- `HS-01` and `HS-02` use literal requests, without the named/reference
-  match. Adding them changes the trigger group names that VER-07 and XL-04
-  rely on, so do that in its own change, everywhere at once.
-- `HS-09`'s body is `{ userId: stateVariable('userId') }` only.
-- `HS-10` uses the literal path `stringPrefix('/users/', '123')`. This
-  proves that a provider-driven interaction without a state variable keeps
-  the literal value. VER-07 has a `"/users/123"` trigger group because of
+`HTTP-SD-n` defines the same interaction as `HTTP-CD-n` for `n` from 01 to
+15, using `willReceiveHttpRequest`, with these exceptions:
+
+- `HTTP-SD-01` and `HTTP-SD-02` use literal requests, without the
+  named/reference match. Adding them changes the trigger group names that
+  HTTP-CV-01 relies on, so do that in its own change, everywhere at once.
+- `HTTP-SD-09`'s body is `{ userId: stateVariable('userId') }` only.
+- `HTTP-SD-10` uses the literal path `stringPrefix('/users/', '123')`. This
+  proves that a server-side interaction without a state variable keeps the
+  literal value. HTTP-CV-01 has a `"/users/123"` trigger group because of
   it.
 
-| ID    | Mirrors | Kind      |     | ID    | Mirrors | Kind      |
-| ----- | ------- | --------- | --- | ----- | ------- | --------- |
-| HS-01 | HC-01   | success   |     | HS-07 | HC-07   | success   |
-| HS-02 | HC-02   | success   |     | HS-08 | HC-08   | rejecting |
-| HS-03 | HC-03   | success   |     | HS-09 | HC-09   | success   |
-| HS-04 | HC-04   | rejecting |     | HS-10 | HC-10   | rejecting |
-| HS-05 | HC-05   | rejecting |     | HS-12 | HC-12   | success   |
-| HS-06 | HC-06   | success   |     |       |         |           |
+| ID         | Mirrors    | Kind      |     | ID         | Mirrors    | Kind      |
+| ---------- | ---------- | --------- | --- | ---------- | ---------- | --------- |
+| HTTP-SD-01 | HTTP-CD-01 | success   |     | HTTP-SD-09 | HTTP-CD-09 | success   |
+| HTTP-SD-02 | HTTP-CD-02 | success   |     | HTTP-SD-10 | HTTP-CD-10 | rejecting |
+| HTTP-SD-03 | HTTP-CD-03 | success   |     | HTTP-SD-11 | HTTP-CD-11 | success   |
+| HTTP-SD-04 | HTTP-CD-04 | rejecting |     | HTTP-SD-12 | HTTP-CD-12 | success   |
+| HTTP-SD-05 | HTTP-CD-05 | rejecting |     | HTTP-SD-13 | HTTP-CD-13 | success   |
+| HTTP-SD-06 | HTTP-CD-06 | success   |     | HTTP-SD-14 | HTTP-CD-14 | success   |
+| HTTP-SD-07 | HTTP-CD-07 | success   |     | HTTP-SD-15 | HTTP-CD-15 | rejecting |
+| HTTP-SD-08 | HTTP-CD-08 | rejecting |     |            |            |           |
 
-## CFG: configuration and definition lifecycle
+These cases are specific to the server role. They write to a temporary
+directory, so they don't change the HTTP server contract:
 
-| ID     | Feature                                  | Setup                                                                                                                                                                                                                            | Asserts                                                                                              |
-| ------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| CFG-01 | contract with no interactions            | definer for `empty contract consumer` / `empty contract provider`, no interactions                                                                                                                                               | `endRecord()` fails: configuration error, code `NO_INTERACTIONS_DEFINED`                             |
-| CFG-02 | `loadPlugins` + plugin matcher (definer) | `loadPlugins('@contract-case/test-plugin-fixture')`. `willCallFunction` `returnsPluginMatchedValue`, args `[]`, returns `{ '_case:matcher:type': 'test-fixture:default-export:Matcher' }`                                        | the trigger gives `'stripped-by-default-export'`                                                     |
-| CFG-03 | plugin that isn't installed              | `loadPlugins('definitely-not-an-installed-plugin')`                                                                                                                                                                              | configuration error whose message contains the package name                                          |
-| CFG-04 | `contractsToWrite: ['main']`             | one FC-01-style interaction, contract `Write Main Only` / `No Provider`                                                                                                                                                          | `endRecord()` reports exactly one contract path                                                      |
-| CFG-05 | `contractsToWrite: ['hash']`             | as CFG-04, contract `Write Hash Only`                                                                                                                                                                                            | `endRecord()` reports exactly one contract path                                                      |
-| CFG-06 | `changedContracts` default (`FAIL`)      | an interaction that differs from the contract on disk                                                                                                                                                                            | `endRecord()` fails: configuration error, code `OVERWRITE_CONTRACTS_NEEDED`                          |
-| CFG-07 | many states don't interfere              | 23 interactions, each with state `The value is <n>`: `willCallFunction` `getValue`, args `[]`, returns `n`                                                                                                                       | each trigger gives `n`                                                                               |
-| CFG-08 | `changedContracts: 'OVERWRITE'`          | as CFG-06, with `OVERWRITE`                                                                                                                                                                                                      | `endRecord()` succeeds, and the file on disk has the new interaction                                 |
-| CFG-09 | `contractDir` (definer)                  | `contractDir` set to a temporary directory                                                                                                                                                                                       | every reported contract path is inside it                                                            |
-| CFG-10 | `contractFilename`                       | `contractFilename` set to a temporary path                                                                                                                                                                                       | the main contract is written to exactly that path                                                    |
-| CFG-11 | `adviceOverrides`                        | CFG-06 (an existing contract in a temporary directory, rewritten with a new interaction), with `adviceOverrides: { OVERWRITE_CONTRACTS_NEEDED: 'custom advice' }`. The core doesn't apply overrides to `NO_INTERACTIONS_DEFINED` | the error message contains `custom advice`                                                           |
-| CFG-12 | `publish` reaches the core               | one interaction, `publish: 'ALWAYS'`, no broker URL (environment cleared)                                                                                                                                                        | `endRecord()` fails: configuration error, code `INVALID_CONFIG`. With `publish: 'NEVER'` it succeeds |
-| CFG-13 | top-level `baseUrlUnderTest`             | HS-01, with `baseUrlUnderTest` set at the top level instead of in `mockConfig`                                                                                                                                                   | passes                                                                                               |
-| CFG-14 | per-interaction config override          | HS-01, with the suite's `mockConfig.http.baseUrlUnderTest` pointing at a port where nothing listens, and the interaction's own config pointing at the real server. Write to a temporary directory with `OVERWRITE`               | passes (it fails with a connection error if the override is ignored)                                 |
-| CFG-15 | config supplied by environment           | CFG-12, with the broker URL given by `CASE_BROKER_BASEURL` instead of config                                                                                                                                                     | the error is no longer `INVALID_CONFIG` about the missing base URL                                   |
+| ID         | Feature                               | Setup                                                                                                                                                                                      | Asserts                                                                                         |
+| ---------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| HTTP-SD-16 | top-level `baseUrlUnderTest`          | HTTP-SD-01, with `baseUrlUnderTest` set at the top level instead of in `mockConfig`                                                                                                        | passes                                                                                          |
+| HTTP-SD-17 | state handlers run around the request | HTTP-SD-03, with [recording handlers](#the-recording-state-handler) (setup and teardown) for both states, and an example server that records `interaction` when it gets the request. _New_ | `setup:Server is up`, `setup:With an active etag of abc123`, `interaction`, then both teardowns |
 
-## LOG: logging and result printing
+### HTTP-SV: verifying a client's contract as the HTTP server
 
-These need a custom printer that records calls. Every wrapper must let users
-supply one to both the definer and the verifier.
+The verifier reads the HTTP client contract, and sends each request to the
+[example server](#example-http-server).
 
-| ID     | Feature                   | Setup                                                                                                                                                                  | Asserts                                                                                                        |
-| ------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| LOG-01 | `logLevel` (definer)      | FC-02 with `logLevel: 'debug'`, then with `logLevel: 'none'`                                                                                                           | the printer gets log calls at `debug`, and none at `none`                                                      |
-| LOG-02 | `logLevel` (verifier)     | VER-01 with the same two levels                                                                                                                                        | as LOG-01                                                                                                      |
-| LOG-03 | `printResults` (definer)  | FC-02 and ERR-04 with `printResults: true`, then `false`                                                                                                               | `true`: a test title for the pass, and a message error (`printMessageError`) for the failure. `false`: neither |
-| LOG-04 | `printResults` (verifier) | VER-01 and VER-08 with `printResults: true`, then `false`                                                                                                              | as LOG-03                                                                                                      |
-| LOG-05 | `changeLogLevel` matcher  | FC-02 with an argument wrapped in `changeLogLevel('maintainerDebug', …)` and `logLevel: 'none'` (on the definer side the return value is only stripped, never matched) | the printer gets log calls only while that matcher runs                                                        |
+| ID         | Feature                               | Setup                                                                                                                                                                             | Asserts                                                                                        |
+| ---------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| HTTP-SV-01 | verification against a real server    | the example server, `baseUrlUnderTest`, the state handlers (with setup, teardown and returned variables). The handlers return a `userId` that differs from the contract's default | passes, which proves that returned state variables reach the request and the expected response |
+| HTTP-SV-02 | state handlers run around the request | as HTTP-SV-01, filtered to HTTP-CD-03, with recording handlers as in HTTP-SD-17. _New_                                                                                            | as HTTP-SD-17                                                                                  |
 
-## ERR: errors and how they're reported
+### HTTP-CV: verifying a server's contract as the HTTP client
 
-Each case asserts the exception type and, for configuration errors, the
-error code. Where the error has a user-facing stack trace, it must name the
-user's test file. ERR-01…06 and ERR-11…14 use an HTTP client contract
-(`GET /health`). ERR-07…10 use a function implementer contract.
+The verifier reads the HTTP server contract, and starts a mock server. The
+test supplies a trigger group for each request, which points the
+[example API client](#example-http-api-client) at the mock.
 
-| ID     | Situation                                                                                     | Asserts                                                                                                                                               |
-| ------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ERR-01 | trigger throws, in a success interaction                                                      | configuration error. The stack trace names the test file                                                                                              |
-| ERR-02 | trigger throws, in a rejecting interaction, and `testErrorResponse` doesn't expect that error | expectations not met. The stack trace names the test file                                                                                             |
-| ERR-03 | trigger fails an assertion, in a rejecting interaction                                        | configuration error. The stack trace names the test file                                                                                              |
-| ERR-04 | `testResponse` fails an assertion                                                             | expectations not met. The stack trace names the test file                                                                                             |
-| ERR-05 | trigger throws the framework's assertion error, in a success interaction                      | configuration error. The stack trace names the test file                                                                                              |
-| ERR-06 | `endRecord()` after ERR-01…05                                                                 | expectations not met                                                                                                                                  |
-| ERR-07 | registered function throws, but the contract says it returns                                  | expectations not met                                                                                                                                  |
-| ERR-08 | registered function returns, but the contract says it throws                                  | expectations not met                                                                                                                                  |
-| ERR-09 | `endRecord()` after ERR-07 and ERR-08                                                         | expectations not met                                                                                                                                  |
-| ERR-10 | an interaction after `endRecord()`                                                            | configuration error                                                                                                                                   |
-| ERR-11 | a state with no state handler, in a provider-driven definition                                | configuration error, code `MISSING_STATE_HANDLER`                                                                                                     |
-| ERR-12 | `willSendHttpRequest` with no trigger                                                         | configuration error, code `MISSING_TRIGGER_FUNCTION`                                                                                                  |
-| ERR-13 | a trigger with no test response                                                               | configuration error, code `MISSING_TEST_FUNCTION`. Both wrappers currently throw `INVALID_CONFIG` before the core sees it; decide which code is right |
-| ERR-14 | `willReceiveFunctionCall` for a handle that isn't registered                                  | configuration error, code `MISSING_REGISTERED_FUNCTION`                                                                                               |
+**States in this role.** As in HTTP-CD, the code under test is the client,
+so no state handlers are needed. A trigger reads state variables from its
+setup.
 
-## VER: verifying contracts
-
-| ID     | Feature                                 | Verifies | Setup                                                                                                                                                                                                                                                                                                              | Asserts                                                                                                                                                   |
-| ------ | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| VER-01 | `registerFunction` on the verifier      | FC       | `throwOnFail: true`. Registers every FC function. `complexReturn` gives `b: 10`, which proves the matcher. `throwsErrorWithInternals` throws `code 456` and a different `detail`, which proves only the shape is checked. State handlers for FC-06                                                                 | passes                                                                                                                                                    |
-| VER-02 | config in the verifier's constructor    | FC       | as VER-01, with state handlers and `throwOnFail` in the constructor config, and no per-run config                                                                                                                                                                                                                  | passes                                                                                                                                                    |
-| VER-03 | prepared verification and its result    | FC       | as VER-01, via prepare → run each prepared test → close                                                                                                                                                                                                                                                            | at least one contract. The result has consumer and provider slugs and names, a contract path, `metadata['_case.version']`, and compatibility `COMPATIBLE` |
-| VER-04 | trigger groups for function contracts   | FI       | `throwOnFail: true`. A trigger group per FI interaction, `An invocation of <HANDLE>(<args>)` (and `page message` for FI-03). Success responses under both `returns <x>` and `returning <x>`. Error responses check `errorClassName`, and for FI-05 that `errorInternals` has a number `code` and a string `detail` | passes                                                                                                                                                    |
-| VER-05 | state handlers against a real server    | HC       | the example server, `baseUrlUnderTest`, the state handlers (with setup, teardown and returned variables)                                                                                                                                                                                                           | passes                                                                                                                                                    |
-| VER-06 | state handlers in the base config       | HC       | as VER-05, with state handlers given to the constructor, not per run                                                                                                                                                                                                                                               | passes                                                                                                                                                    |
-| VER-07 | trigger groups for HTTP contracts       | HS       | a trigger group for every request description in the wrapper's own HS contract. Success responses under both `returns …` and `…`                                                                                                                                                                                   | passes                                                                                                                                                    |
-| VER-08 | `throwOnFail: false`                    | FC       | `contractDir: verifiable-contracts`, wrongly behaving functions, no-op state handlers, prepared verification                                                                                                                                                                                                       | doesn't throw. The result's compatibility is `INCOMPATIBLE`                                                                                               |
-| VER-09 | missing state handlers                  | FC       | `contractDir: verifiable-contracts`, no state handlers, `throwOnFail: true`                                                                                                                                                                                                                                        | configuration error, code `MISSING_STATE_HANDLER`                                                                                                         |
-| VER-10 | many states don't interfere             | RS       | `getValue` gives the current value. 23 handlers `The value is <n>` set it                                                                                                                                                                                                                                          | passes                                                                                                                                                    |
-| VER-11 | as VER-10, via prepared verification    | RS       | as VER-10, via prepare and run                                                                                                                                                                                                                                                                                     | passes                                                                                                                                                    |
-| VER-12 | `loadPlugins` (verifier)                | PL       | loads the fixture plugin. `returnsPluginMatchedValue` gives a value that differs from the example                                                                                                                                                                                                                  | passes                                                                                                                                                    |
-| VER-13 | `availableContractDescriptions`         | –        | a `contractDir` holding the FC and FI contracts, and `providerName` set (the connector requires it)                                                                                                                                                                                                                | lists exactly the pair for that provider, and not the other                                                                                               |
-| VER-14 | filtering by consumer and provider name | FC       | a `contractDir` holding several contracts, filtered to FC's consumer and provider                                                                                                                                                                                                                                  | only FC's interactions run (count the tests prepared)                                                                                                     |
-| VER-15 | per-run config overrides                | FC       | constructor config with `throwOnFail: false`, overridden per run to `true`, against `verifiable-contracts`                                                                                                                                                                                                         | the run throws                                                                                                                                            |
-| VER-16 | function not registered at verification | FC       | as VER-01, without registering `concatenate`                                                                                                                                                                                                                                                                       | configuration error, code `MISSING_REGISTERED_FUNCTION`                                                                                                   |
-
-**Why both `returns X` and `X`?** Response descriptions changed between
-ContractCase versions, so contracts on the broker can have either.
-Registering both keeps older contracts verifiable.
-
-## XL: cross-language verification
-
-Each wrapper verifies the **reference contracts** written by another
-language (today, Jest's `case-contracts/`). These cases use the same setup
-as the matching VER case, with `contractDir` pointing at the reference
-contracts. This is the strongest parity check there is: if Java can verify
-what Jest wrote, the two agree on behaviour, not just on API.
-
-The reference wrapper itself is N/A for XL. When Jest's contracts are
-missing a feature, the reference moves to whichever wrapper is complete.
-
-Function contracts that throw (FC-07, FC-08, FC-10, FI-04, FI-05, FI-07)
-record the language's own error class name, so another language can't
-verify them as they stand. XL-01 and XL-02 leave those interactions out
-until error class names have a language-neutral form.
-
-| ID    | Verifies the reference … | Same setup as |
-| ----- | ------------------------ | ------------- |
-| XL-01 | FC contract              | VER-01        |
-| XL-02 | FI contract              | VER-04        |
-| XL-03 | HC contract              | VER-05        |
-| XL-04 | HS contract              | VER-07        |
-
-## BRK: broker integration
-
-These use the shared fake broker.
-
-| ID     | Feature                                     | Setup                                                         | Asserts                                                                  |
-| ------ | ------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| BRK-01 | publish with `brokerCiAccessToken`          | FC-02, `publish: 'ALWAYS'`, fake broker URL, token            | the broker gets the contract, with `Authorization: Bearer <token>`       |
-| BRK-02 | publish with `brokerBasicAuth`              | as BRK-01, with basic auth                                    | the broker gets `Authorization: Basic …` with those credentials          |
-| BRK-03 | `autoVersionFrom`                           | as BRK-01, with `GIT_SHA`, then `TAG`                         | the published consumer version comes from the git SHA, then from the tag |
-| BRK-04 | verify contracts downloaded from the broker | VER-01, with no `contractDir`, and the fake broker serving FC | passes                                                                   |
-| BRK-05 | publish verification results                | BRK-04, with `publish: 'ALWAYS'`                              | the broker gets a verification result                                    |
+| ID         | Feature                           | Setup                                                                                                                                                                    | Asserts |
+| ---------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| HTTP-CV-01 | trigger groups for HTTP contracts | a trigger group for every request description in the HTTP server contract. Success responses under both `returns …` and `…`. At least one trigger reads a state variable | passes  |
 
 ---
 
@@ -453,45 +690,101 @@ These use the shared fake broker.
 This maps every feature from the [sources of truth](#where-the-feature-set-comes-from)
 to the cases that exercise it. Add a row whenever a source gains a feature.
 
-| Feature                                                   | Source                | Cases                                                                                        |
-| --------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------- |
-| `providerName`, `consumerName`                            | config                | every suite. CFG-14, VER-14                                                                  |
-| `logLevel`                                                | config                | LOG-01, LOG-02                                                                               |
-| `contractDir`                                             | config                | CFG-09, VER-08, VER-13, XL-\*                                                                |
-| `contractFilename`                                        | config                | CFG-10                                                                                       |
-| `contractsToWrite`                                        | config                | CFG-04, CFG-05                                                                               |
-| `changedContracts`                                        | config                | CFG-06, CFG-08                                                                               |
-| `publish`                                                 | config                | CFG-12, BRK-01, BRK-05                                                                       |
-| `brokerBaseUrl`, `brokerCiAccessToken`, `brokerBasicAuth` | config                | BRK-01, BRK-02, CFG-15                                                                       |
-| `autoVersionFrom`                                         | config                | BRK-03                                                                                       |
-| `printResults`                                            | config                | LOG-03, LOG-04                                                                               |
-| `throwOnFail`                                             | config                | VER-01, VER-08, VER-15                                                                       |
-| `stateHandlers` (setup, teardown, returned variables)     | config                | HS-\*, VER-01, VER-05, VER-06, VER-10                                                        |
-| `triggers` (trigger groups)                               | config                | VER-04, VER-07                                                                               |
-| `trigger` / `testResponse` / `testErrorResponse`          | config                | FC-\*, HC-\*                                                                                 |
-| `baseUrlUnderTest` (top level)                            | config                | CFG-13                                                                                       |
-| `mockConfig`                                              | config                | HS-\*, VER-05, CFG-14                                                                        |
-| `adviceOverrides`                                         | config                | CFG-11                                                                                       |
-| per-interaction config                                    | config                | CFG-14                                                                                       |
-| `testRunId` (generated by the wrapper, never exposed)     | config                | every suite (see [AddingDsl.md](./AddingDsl.md))                                             |
-| begin and end definition (`endRecord`)                    | `DefinitionRequest`   | HC-11, CFG-01, CFG-04, CFG-05                                                                |
-| `runInteraction` / `runRejectingInteraction`              | `DefinitionRequest`   | FC, FI, HC, HS                                                                               |
-| `stripMatchers`                                           | `DefinitionRequest`   | FC-05, HC-07, HC-09                                                                          |
-| `loadPlugins` (definer, verifier)                         | both requests         | CFG-02, CFG-03, VER-12                                                                       |
-| `registerFunction` (definer, verifier)                    | both requests         | FI-\*, VER-01, VER-16, ERR-14                                                                |
-| `availableContractDescriptions`                           | `VerificationRequest` | VER-13                                                                                       |
-| prepare, run and close verification, with result          | `VerificationRequest` | VER-03, VER-08, VER-11                                                                       |
-| state handler callback                                    | `ContractResponse`    | HS-\*, VER-05, ERR-11                                                                        |
-| trigger callback                                          | `ContractResponse`    | FC, HC, VER-04, VER-07                                                                       |
-| registered function callback                              | `ContractResponse`    | FI, VER-01                                                                                   |
-| log callback                                              | `ContractResponse`    | LOG-01, LOG-02, LOG-05                                                                       |
-| print match error, message error and test title callbacks | `ContractResponse`    | LOG-03, LOG-04                                                                               |
-| every matcher, interaction and state                      | DSL declarations      | SURF-\*                                                                                      |
-| `ContractCaseConfigurationError` and error codes          | errors                | CFG-01, CFG-06, CFG-12, ERR-\*, VER-09, VER-16                                               |
-| `ContractCaseExpectationsNotMet`                          | errors                | ERR-02, ERR-04, ERR-06…09                                                                    |
-| `FunctionCompletedExceptionally` (+ `errorInternals`)     | errors                | FC-07, FC-08, VER-04                                                                         |
-| user-facing stack trace                                   | errors                | ERR-01…05                                                                                    |
-| `ContractCaseCoreError`                                   | errors                | **none.** A core crash can't be triggered on purpose yet. Needs a test hook in the connector |
+### Configuration, operations, callbacks and errors
+
+| Feature                                                   | Source                | Cases                                                                                                |
+| --------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `providerName`, `consumerName`                            | config                | every suite. CORE-CFG-06, CORE-FILE-09                                                               |
+| `logLevel`                                                | config                | CORE-RPT-01, CORE-RPT-02                                                                             |
+| `contractDir`                                             | config                | CORE-FILE-01, CORE-FILE-06, CORE-FILE-08, CORE-CFG-08                                                |
+| `contractFilename`                                        | config                | CORE-FILE-07                                                                                         |
+| `contractsToWrite`                                        | config                | CORE-FILE-02, CORE-FILE-03                                                                           |
+| `changedContracts`                                        | config                | CORE-FILE-04, CORE-FILE-05                                                                           |
+| `publish`                                                 | config                | BRK-01, BRK-05, BRK-06                                                                               |
+| `brokerBaseUrl`, `brokerCiAccessToken`, `brokerBasicAuth` | config                | BRK-01, BRK-02, BRK-07                                                                               |
+| `autoVersionFrom`                                         | config                | BRK-03                                                                                               |
+| `printResults`                                            | config                | CORE-RPT-03, CORE-RPT-04                                                                             |
+| `throwOnFail`                                             | config                | FN-IV-01, CORE-CFG-05, CORE-CFG-08                                                                   |
+| `stateHandlers` (setup, teardown, returned variables)     | config                | CORE-STATE-\*, HTTP-SD-\*, HTTP-SV-\*, FN-IV-01, FN-IV-03                                            |
+| `triggers` (trigger groups)                               | config                | FN-CV-01, HTTP-CV-01                                                                                 |
+| `trigger` / `testResponse` / `testErrorResponse`          | config                | FN-CD-\*, HTTP-CD-\*, CORE-RPT-06…13                                                                 |
+| `baseUrlUnderTest` (top level)                            | config                | HTTP-SD-16                                                                                           |
+| `mockConfig`                                              | config                | HTTP-SD-\*, HTTP-SV-01, CORE-CFG-06                                                                  |
+| `adviceOverrides`                                         | config                | CORE-CFG-07                                                                                          |
+| per-interaction config                                    | config                | CORE-CFG-06, CORE-STATE-07, CORE-STATE-10                                                            |
+| `testRunId` (generated by the wrapper, never exposed)     | config                | every suite (see [AddingDsl.md](./AddingDsl.md))                                                     |
+| begin and end definition (`endRecord`)                    | `DefinitionRequest`   | CORE-CFG-01…03, CORE-FILE-02, CORE-FILE-03                                                           |
+| `runInteraction` / `runRejectingInteraction`              | `DefinitionRequest`   | FN-CD, FN-ID, HTTP-CD, HTTP-SD                                                                       |
+| `stripMatchers`                                           | `DefinitionRequest`   | FN-CD-05, HTTP-CD-07, HTTP-CD-09, HTTP-CD-13                                                         |
+| `loadPlugins` (definer, verifier)                         | both requests         | CORE-PLG-\*                                                                                          |
+| `registerFunction` (definer, verifier)                    | both requests         | FN-ID-\*, FN-IV-01, FN-IV-02                                                                         |
+| `availableContractDescriptions`                           | `VerificationRequest` | CORE-FILE-08                                                                                         |
+| prepare, run and close verification, with result          | `VerificationRequest` | CORE-CFG-08, CORE-CFG-09, CORE-STATE-14                                                              |
+| state handler callback                                    | `ContractResponse`    | CORE-STATE-\*, HTTP-SD-17, HTTP-SV-02, FN-IV-03                                                      |
+| trigger callback                                          | `ContractResponse`    | FN-CD, HTTP-CD, FN-CV-01, HTTP-CV-01                                                                 |
+| registered function callback                              | `ContractResponse`    | FN-ID, FN-IV-01                                                                                      |
+| log callback                                              | `ContractResponse`    | CORE-RPT-01, CORE-RPT-02, CORE-RPT-05                                                                |
+| print match error, message error and test title callbacks | `ContractResponse`    | CORE-RPT-03, CORE-RPT-04                                                                             |
+| `ContractCaseConfigurationError` and error codes          | errors                | CORE-CFG-01, CORE-FILE-04, CORE-STATE-15…18, CORE-RPT-06…13, CORE-PLG-03, BRK-06, FN-ID-12, FN-IV-02 |
+| `ContractCaseExpectationsNotMet`                          | errors                | CORE-RPT-07, CORE-RPT-09, CORE-RPT-11, FN-ID-09…11                                                   |
+| `FunctionCompletedExceptionally` (+ `errorInternals`)     | errors                | FN-CD-07, FN-CD-08, FN-CV-01                                                                         |
+| user-facing stack trace                                   | errors                | CORE-RPT-06…10                                                                                       |
+| `ContractCaseCoreError`                                   | errors                | **none.** A core crash can't be triggered on purpose yet. Needs a test hook in the connector         |
+
+### Matchers, interactions and states
+
+Every DSL declaration must be used by at least one case, in a suite where
+it's likely to be used. The
+[comparison between languages](#the-same-contracts-in-every-language) then
+proves that every wrapper builds it the same way.
+
+| Construct                                                                                   | Cases                                             |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `anyBoolean`                                                                                | FN-CD-11, HTTP-CD-13                              |
+| `anyInteger`                                                                                | FN-CD-03, FN-CD-13                                |
+| `anyNull`                                                                                   | FN-CD-04, FN-CD-11                                |
+| `anyNumber`                                                                                 | FN-CD-11, FN-CD-12, HTTP-CD-13                    |
+| `anyString`                                                                                 | HTTP-CD-06, HTTP-CD-09, FN-CD-11                  |
+| `arrayContains`                                                                             | FN-CD-04                                          |
+| `arrayEachEntryMatches`                                                                     | HTTP-CD-06                                        |
+| `arrayEachEntryMatchesWithExample`                                                          | FN-CD-12                                          |
+| `arrayLength`                                                                               | FN-CD-12                                          |
+| `arrayStartsWith`                                                                           | FN-CD-12                                          |
+| `objectEachKeyMatches`, `objectEachValueMatches`                                            | FN-CD-13                                          |
+| `stringContaining`                                                                          | FN-CD-10, FN-CD-11                                |
+| `stringPrefix`                                                                              | HTTP-CD-06, HTTP-CD-09, FN-CD-13                  |
+| `stringSuffix`                                                                              | HTTP-CD-06                                        |
+| `stringifiedJson`, `base64Encoded`                                                          | HTTP-CD-14                                        |
+| `uriEncodedString`                                                                          | HTTP-CD-15                                        |
+| `exactlyLike`                                                                               | FN-CD-13                                          |
+| `shapedLike`                                                                                | HTTP-CD-02, FN-CD-08                              |
+| `and`                                                                                       | FN-CD-11, FN-CD-13                                |
+| `namedMatch`                                                                                | HTTP-CD-01, FN-CD-04                              |
+| `referenceMatch`                                                                            | HTTP-CD-02                                        |
+| `withExample`                                                                               | FN-CD-12, FN-CD-13                                |
+| `changeLogLevel`                                                                            | CORE-RPT-05                                       |
+| `stateVariable`                                                                             | HTTP-CD-06…10                                     |
+| `httpRequest`, `httpResponse`                                                               | HTTP-CD-\*, HTTP-SD-\* (through the interactions) |
+| `httpStatusCode` (a list of codes; a single code is the literal status in every other case) | HTTP-CD-04                                        |
+| `bearerTokenHeaderValue`                                                                    | HTTP-CD-11                                        |
+| `basicAuthHeaderValue`                                                                      | HTTP-CD-12                                        |
+| `functionArguments`, `functionNamedArguments`, `functionReturnValue`, `functionThrownError` | FN-CD-\*, FN-ID-\* (through the interactions)     |
+| `willSendHttpRequest`                                                                       | HTTP-CD-\*                                        |
+| `willReceiveHttpRequest`                                                                    | HTTP-SD-\*                                        |
+| `willCallFunction`                                                                          | FN-CD-01…06, FN-CD-11…13                          |
+| `willCallFunctionWithNamedArguments`                                                        | FN-CD-09                                          |
+| `willCallThrowingFunction`                                                                  | FN-CD-07, FN-CD-08                                |
+| `willCallThrowingFunctionWithNamedArguments`                                                | FN-CD-10                                          |
+| `willReceiveFunctionCall`                                                                   | FN-ID-01, FN-ID-02, FN-ID-08                      |
+| `willReceiveNamedArgumentsToFunctionCall`                                                   | FN-ID-03, FN-ID-06                                |
+| `willReceiveFunctionCallAndThrow`                                                           | FN-ID-04, FN-ID-05                                |
+| `willReceiveNamedArgumentsToFunctionCallAndThrow`                                           | FN-ID-07                                          |
+| `inState`                                                                                   | HTTP-CD-01, FN-CD-06                              |
+| `inStateWithVariables`                                                                      | HTTP-CD-06…10                                     |
+
+Variants that are idiom are fine (for example, JS folds
+`arrayEachEntryMatchesWithExample` into an optional `example` argument of
+`arrayEachEntryMatches`), as long as the contract is the same.
 
 ---
 
@@ -502,28 +795,34 @@ connector mapping. Then work through the spec in this order. Each milestone
 builds on the one before.
 
 1. **Plumbing.** Start the connector, then map config and errors. _Done when:_
-   CFG-01 passes, which proves the round trip and the error-code mapping.
-2. **DSL surface.** Generate or write every construct. _Done when:_ SURF-\*
-   passes.
-3. **Function caller.** Definer, triggers, test responses, `stripMatchers`.
-   _Done when:_ FC-\* passes.
-4. **Function implementer.** `registerFunction` on the definer, and the
-   function callback. _Done when:_ FI-\* passes.
-5. **Verification.** Verifier, state handlers, trigger groups, prepared
-   verification. _Done when:_ VER-01…04, VER-08…11 and VER-13…16 pass.
-6. **HTTP.** Build the example client and server fixtures. _Done when:_
-   HC-\*, HS-\*, VER-05…07 and XL-\* pass.
-7. **Configuration and printing.** _Done when:_ CFG-\* and LOG-\* pass.
-8. **Errors.** _Done when:_ ERR-\* passes.
-9. **Plugins and broker.** _Done when:_ CFG-02, CFG-03, VER-12 and BRK-\*
-   pass.
-10. **Documentation.** Add the `example-extract` markers (see
+   CORE-CFG-01 passes, which proves the round trip and the error-code
+   mapping.
+2. **Function plugin, definition.** The DSL for matchers, states and function
+   interactions, the definer, triggers, test responses, `stripMatchers`, and
+   `registerFunction`. _Done when:_ FN-CD-\* and FN-ID-\* pass.
+3. **Function plugin, verification.** The verifier, state handlers and
+   trigger groups. _Done when:_ FN-IV-\* and FN-CV-\* pass.
+4. **HTTP plugin.** Build the example client and server fixtures. _Done
+   when:_ HTTP-CD-\*, HTTP-SD-\*, HTTP-SV-\* and HTTP-CV-\* pass.
+5. **The same contracts.** _Done when:_ every contract the wrapper has
+   written so far equals its
+   [reference contract](#the-same-contracts-in-every-language). Do this
+   before the core suite, because it finds mistakes in the DSL that the
+   cases above can't see.
+6. **Configuration and contract files.** _Done when:_ CORE-CFG-\* and
+   CORE-FILE-\* pass.
+7. **State handlers.** _Done when:_ CORE-STATE-\* passes.
+8. **Reporting.** _Done when:_ CORE-RPT-\* passes.
+9. **Plugin loading.** _Done when:_ CORE-PLG-\* passes.
+10. **Broker.** _Done when:_ BRK-\* passes.
+11. **Documentation.** Add the `example-extract` markers (see
     [Documentation examples](#documentation-examples)), and add the
     language's tab to the docs site.
 
 A wrapper is ready to release when every case in its checklist column is ✅
-(or N/A with an accepted reason). Add the column to the checklist at the
-start of milestone 1, with every case ❌, and update it as you go.
+(or N/A with an accepted reason), and its contracts equal the reference
+contracts. Add the column to the checklist at the start of milestone 1, with
+every case ❌, and update it as you go.
 
 ---
 
@@ -568,33 +867,33 @@ example fails the build:
 
 | Tag                                           | Shows                                          | Fed by               |
 | --------------------------------------------- | ---------------------------------------------- | -------------------- |
-| `_creating-a-contract`                        | definer setup                                  | HC suite setup       |
-| `_defining-an-example`                        | a plain `willSendHttpRequest`                  | HC-09                |
-| `_defining-an-example-config`                 | trigger and test response                      | HC-09                |
-| `_defining-an-example-states`                 | an interaction with states                     | HC-09                |
-| `_defining-states`                            | a list of states                               | HC-07                |
-| `_defining-states-order`                      | the order states run in                        | HC-03                |
-| `_matchers-intro`                             | `anyString` in a body                          | HC-09                |
-| `_matchers-state-no-vars`                     | state without variables                        | HC-07                |
-| `_matchers-state-with-vars`                   | state with variables                           | HC-07                |
-| `_matchers-state-vars-complete`               | a full interaction with state variables        | HC-09                |
-| `_state-variables`                            | `inStateWithVariables`                         | HC-07                |
-| `_state-matchers`                             | `stringPrefix` + `stateVariable` in a path     | HC-09                |
-| `_trigger-http-client`                        | a trigger reading a state variable             | HC-09                |
+| `_creating-a-contract`                        | definer setup                                  | HTTP-CD suite setup  |
+| `_defining-an-example`                        | a plain `willSendHttpRequest`                  | HTTP-CD-09           |
+| `_defining-an-example-config`                 | trigger and test response                      | HTTP-CD-09           |
+| `_defining-an-example-states`                 | an interaction with states                     | HTTP-CD-09           |
+| `_defining-states`                            | a list of states                               | HTTP-CD-07           |
+| `_defining-states-order`                      | the order states run in                        | HTTP-CD-03           |
+| `_matchers-intro`                             | `anyString` in a body                          | HTTP-CD-09           |
+| `_matchers-state-no-vars`                     | state without variables                        | HTTP-CD-07           |
+| `_matchers-state-with-vars`                   | state with variables                           | HTTP-CD-07           |
+| `_matchers-state-vars-complete`               | a full interaction with state variables        | HTTP-CD-09           |
+| `_state-variables`                            | `inStateWithVariables`                         | HTTP-CD-07           |
+| `_state-matchers`                             | `stringPrefix` + `stateVariable` in a path     | HTTP-CD-09           |
+| `_trigger-http-client`                        | a trigger reading a state variable             | HTTP-CD-09           |
 | `_trigger-type`                               | the trigger type                               | – (type declaration) |
-| `_end-record`                                 | `endRecord()`                                  | HC-11                |
-| `_function-caller-define`                     | `willCallFunction`                             | FC-02                |
-| `_function-caller-throwing`                   | `willCallThrowingFunction`                     | FC-07                |
-| `_function-caller-throwing-error-internals`   | `errorInternals`                               | FC-08                |
-| `_function-receiver-define`                   | `willReceiveFunctionCall` + `registerFunction` | FI-02                |
-| `_function-receiver-marshaller`               | marshalling arguments                          | FI-03                |
-| `_function-receiver-throwing`                 | `willReceiveFunctionCallAndThrow`              | FI-04                |
-| `_function-receiver-throwing-error-internals` | throwing with `errorInternals`                 | FI-05                |
-| `_http-server-state-handlers`                 | server state handlers                          | HS suite setup       |
-| `_http-server-config`                         | `baseUrlUnderTest` + state handlers            | HS suite setup       |
-| `_http-server-interactions`                   | `willReceiveHttpRequest`                       | HS-01                |
-| `_verify-register-functions`                  | `registerFunction` on a verifier               | VER-01               |
-| `_verify-register-marshaller`                 | marshalling in a registered function           | VER-01               |
-| `_verify-trigger-groups`                      | trigger groups                                 | VER-07               |
-| `_verify-trigger-state-variables`             | a trigger group reading a state variable       | VER-07               |
-| `_verifying-state-handlers`                   | state handlers at verification                 | VER-05               |
+| `_end-record`                                 | `endRecord()`                                  | CORE-CFG-02          |
+| `_function-caller-define`                     | `willCallFunction`                             | FN-CD-02             |
+| `_function-caller-throwing`                   | `willCallThrowingFunction`                     | FN-CD-07             |
+| `_function-caller-throwing-error-internals`   | `errorInternals`                               | FN-CD-08             |
+| `_function-receiver-define`                   | `willReceiveFunctionCall` + `registerFunction` | FN-ID-02             |
+| `_function-receiver-marshaller`               | marshalling arguments                          | FN-ID-03             |
+| `_function-receiver-throwing`                 | `willReceiveFunctionCallAndThrow`              | FN-ID-04             |
+| `_function-receiver-throwing-error-internals` | throwing with `errorInternals`                 | FN-ID-05             |
+| `_http-server-state-handlers`                 | server state handlers                          | HTTP-SD suite setup  |
+| `_http-server-config`                         | `baseUrlUnderTest` + state handlers            | HTTP-SD suite setup  |
+| `_http-server-interactions`                   | `willReceiveHttpRequest`                       | HTTP-SD-01           |
+| `_verify-register-functions`                  | `registerFunction` on a verifier               | FN-IV-01             |
+| `_verify-register-marshaller`                 | marshalling in a registered function           | FN-IV-01             |
+| `_verify-trigger-groups`                      | trigger groups                                 | HTTP-CV-01           |
+| `_verify-trigger-state-variables`             | a trigger group reading a state variable       | HTTP-CV-01           |
+| `_verifying-state-handlers`                   | state handlers at verification                 | HTTP-SV-01           |
