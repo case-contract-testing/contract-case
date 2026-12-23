@@ -88,19 +88,6 @@ const functions: PluginDslDeclaration = {
       ],
     },
     {
-      name: 'StringStateVariable',
-      type: 'ContextVariable',
-      documentation: `Matches the content of a string variable that comes from a state. This is the same as StateVariable, but it also tells ContractCase that the variable is a string, for use inside matchers that need one. See [state definitions](https://case.contract-testing.io/docs/defining-contracts/http-client/state-definitions) and [state handlers](https://case.contract-testing.io/docs/verifying-contracts/http-server/state-handlers) for more details.`,
-      params: [
-        {
-          name: 'variableName',
-          documentation: 'The name of the variable',
-          type: 'string',
-        },
-      ],
-      constantParams: { resolvesTo: 'string' },
-    },
-    {
       name: 'WithExample',
       type: 'CascadingContext',
       documentation: `Adds an example to the provided matcher. Useful when you have a complicated

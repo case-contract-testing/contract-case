@@ -114,9 +114,21 @@ public class InteractionSetup {
    * Convenience method to get a string state variable set by a state definition or state handler.
    * Equivalent to calling {@code getStateVariable(key, String.class)}
    *
+   * <p>Variables that aren't strings are handled as follows:
+   *
+   * <table>
+   *   <caption>How each type of state variable is returned</caption>
+   *   <tr><th>Type</th><th>Example value</th><th>Result</th></tr>
+   *   <tr><td>String</td><td>{@code "x"}</td><td>{@code "x"}</td></tr>
+   *   <tr><td>Number</td><td>{@code 123}</td><td>{@code "123"}</td></tr>
+   *   <tr><td>Boolean</td><td>{@code true}</td><td>{@code "true"}</td></tr>
+   *   <tr><td>Null</td><td>{@code null}</td><td>{@code null} (not the string {@code "null"})</td></tr>
+   *   <tr><td>Object or array</td><td>{@code {"a": 1}}</td><td>throws {@link ContractCaseConfigurationError}</td></tr>
+   * </table>
+   *
    * @param key the state variable key that was defined in the state handler
-   * @return The value of this state variable
-   * @throws ContractCaseConfigurationError if there is no value for this key
+   * @return The value of this state variable, converted to a string if it is a number or a boolean
+   * @throws ContractCaseConfigurationError if there is no value for this key, or if the value is an object or an array
    */
   public String getStringStateVariable(String key) {
       return this.getStateVariable(key, String.class);

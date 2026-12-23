@@ -303,7 +303,6 @@ declare namespace convenience {
         NamedMatch,
         ReferenceMatch,
         StateVariable,
-        StringStateVariable,
         WithExample
     }
 }
@@ -622,18 +621,6 @@ declare namespace strings {
         StringPrefix,
         StringSuffix
     }
-}
-
-// @public
-class StringStateVariable extends AnyMatcher {
-    // @internal (undocumented)
-    readonly '_case:matcher:resolvesTo': 'string';
-    // @internal (undocumented)
-    readonly '_case:matcher:type': typeof CONTEXT_VARIABLE_TYPE;
-    // @internal (undocumented)
-    readonly '_case:matcher:variableName': string;
-    constructor(name: string);
-    toJSON(): unknown;
 }
 
 // @public
