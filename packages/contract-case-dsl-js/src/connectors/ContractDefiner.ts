@@ -19,6 +19,7 @@ import {
 } from '@contract-case/contract-case-dsl-js-internals';
 import type {
   ContractCaseConfig,
+  ContractCasePrinter,
   ContractWriteSuccess,
   IndividualFailedTestConfig,
   IndividualSuccessTestConfig,
@@ -42,13 +43,24 @@ export class ContractCaseDefiner {
 
   private config: ContractCaseConfig;
 
-  constructor(config: ContractCaseConfig) {
+  private printer: ContractCasePrinter;
+
+  /**
+   * @param config - The configuration for this contract definition
+   * @param printer - Optional. Receives the logs and results from ContractCase.
+   * Defaults to printing them on standard out
+   */
+  constructor(
+    config: ContractCaseConfig,
+    printer: ContractCasePrinter = defaultPrinter,
+  ) {
     this.config = config;
+    this.printer = printer;
     try {
       this.boundaryDefiner = new BoundaryContractDefiner(
         mapConfig({ ...config }),
-        defaultPrinter,
-        defaultPrinter,
+        printer,
+        printer,
         [versionString],
       );
     } catch (e) {
@@ -58,7 +70,7 @@ export class ContractCaseDefiner {
     }
   }
 
-  runInteraction<OtherR, OtherC extends Record<string, string>>(
+  async runInteraction<OtherR, OtherC extends Record<string, string>>(
     definition: ExampleDefinition,
     runConfig: IndividualSuccessTestConfig<OtherR, OtherC> = {},
   ): Promise<unknown> {
@@ -71,7 +83,7 @@ export class ContractCaseDefiner {
       .catch(errorHandler);
   }
 
-  runRejectingInteraction<OtherR, OtherC extends Record<string, string>>(
+  async runRejectingInteraction<OtherR, OtherC extends Record<string, string>>(
     definition: ExampleDefinition,
     runConfig: IndividualFailedTestConfig<OtherR, OtherC> = {},
   ): Promise<unknown> {
@@ -96,8 +108,8 @@ export class ContractCaseDefiner {
   loadPlugins(...pluginNames: string[]): Promise<void> {
     return new BoundaryPluginLoader(
       mapConfig({ ...this.config, testRunId: 'DEFINER_LOAD_PLUGIN' }),
-      defaultPrinter,
-      defaultPrinter,
+      this.printer,
+      this.printer,
       [versionString],
     )
       .loadPlugins(pluginNames)

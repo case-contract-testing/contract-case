@@ -10,6 +10,7 @@ import java.lang.Object;
 import java.lang.String;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import lombok.Builder;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -74,22 +75,44 @@ public class WillCallFunctionWithNamedArguments implements DslInteraction {
   private final FunctionReturnValue returnValue;
 
   /**
+     * Defines an example that executes a registered function with specific arguments
+     * @param functionName The name of the function that will be called
+     * @param invocationName The name for invocation (ie, this combination of arguments). Must be unique to this specific combination of arguments
+     * @param arguments The arguments expected by this function. This should be an array containing the expectations for each parameter
+     * @param returnValue The return value of this function.
+     * @param responseName A human-readable name for this specific return value, if any.
+        
+        Useful for identifying this response in verification trigger groups. 
+        
+        If you provide a responseName, it must only be used by return values that have exactly the same definition. If you don't provide a responseName, it will be generated from the shape of the return value
+     */
+  @Builder
+  public WillCallFunctionWithNamedArguments(
+    @NotNull final String functionName,
+    @NotNull final String invocationName,
+    @NotNull final List<Object> arguments,
+    @Nullable final Object returnValue,
+    @Nullable final String responseName
+  ) {
+    this.type = "_case:MockFunctionExecution";
+    this.functionName = functionName;
+    this.arguments = new FunctionNamedArguments(invocationName, arguments);
+    this.returnValue = new FunctionReturnValue(returnValue, responseName);
+  }
+
+  /**
    * Defines an example that executes a registered function with specific arguments
    * @param functionName The name of the function that will be called
    * @param invocationName The name for invocation (ie, this combination of arguments). Must be unique to this specific combination of arguments
    * @param arguments The arguments expected by this function. This should be an array containing the expectations for each parameter
    * @param returnValue The return value of this function.
    */
-  @Builder
   public WillCallFunctionWithNamedArguments(
     @NotNull final String functionName,
     @NotNull final String invocationName,
     @NotNull final List<Object> arguments,
-    @NotNull final Object returnValue
+    @Nullable final Object returnValue
   ) {
-    this.type = "_case:MockFunctionExecution";
-    this.functionName = functionName;
-    this.arguments = new FunctionNamedArguments(invocationName, arguments);
-    this.returnValue = new FunctionReturnValue(returnValue);
+    this(functionName, invocationName, arguments, returnValue, null);
   }
 }

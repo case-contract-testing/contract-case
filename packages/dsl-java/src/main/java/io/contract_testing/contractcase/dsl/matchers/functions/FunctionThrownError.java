@@ -91,4 +91,12 @@ public class FunctionThrownError implements DslMatcher {
     this.errorInternals = errorInternals;
     this.uniqueName = uniqueName;
   }
+
+  /**
+   * Matches errors thrown from a function execution, for use with a MockFunctionCall / MockFunctionExecution.
+   * @param errorClassName The class name for the expected error (must resolve to a string)
+   */
+  public FunctionThrownError(@NotNull final Object errorClassName) {
+    this(errorClassName, null, null, null);
+  }
 }

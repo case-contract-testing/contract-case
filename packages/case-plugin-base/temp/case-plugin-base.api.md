@@ -413,7 +413,7 @@ export type MatchContextWithoutLookup = Omit<MatchContext, keyof ContractLookupF
 
 // @public
 export type MatcherDslDeclaration = DslObjectDeclaration & {
-    readonly constantParams?: Record<string, string> & {
+    readonly constantParams?: Record<string, string | null> & {
         readonly resolvesTo?: Extract<ParameterType, 'string' | 'boolean' | 'number' | 'integer' | 'null'>;
     };
     readonly contextModifiers?: Record<string, string>;
@@ -502,6 +502,7 @@ export type ParameterDeclaration = {
     readonly documentation: string;
     readonly type: ParameterType;
     readonly optional?: boolean;
+    readonly acceptsNull?: boolean;
     readonly jsonPropertyName?: string;
 };
 

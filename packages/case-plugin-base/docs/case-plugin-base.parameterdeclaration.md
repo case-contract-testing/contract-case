@@ -14,6 +14,7 @@ export type ParameterDeclaration = {
     readonly documentation: string;
     readonly type: ParameterType;
     readonly optional?: boolean;
+    readonly acceptsNull?: boolean;
     readonly jsonPropertyName?: string;
 };
 ```

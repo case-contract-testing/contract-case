@@ -11,15 +11,18 @@ import {
   mapSuccessWithAny,
   mapInvokeableFunction,
   mapContractVerificationHandles,
+  mapVerificationResult,
   errorHandler,
   errorReporter,
   ContractCaseConfigurationError,
   versionString,
 } from '@contract-case/contract-case-dsl-js-internals';
 import type {
+  ContractCasePrinter,
   ContractCaseVerifierConfig,
   ContractDescription,
   VerificationHandle,
+  VerificationResult,
   VerificationTestHandle,
 } from '@contract-case/contract-case-dsl-js-internals';
 
@@ -30,9 +33,12 @@ export class ContractVerifier {
 
   private invokeableFunctions: Record<string, BoundaryInvokableFunction>;
 
-  private printer: typeof defaultPrinter;
+  private printer: ContractCasePrinter;
 
-  constructor(config: ContractCaseVerifierConfig, printer = defaultPrinter) {
+  constructor(
+    config: ContractCaseVerifierConfig,
+    printer: ContractCasePrinter = defaultPrinter,
+  ) {
     this.config = config;
     this.invokeableFunctions = {};
     this.printer = printer;
@@ -159,9 +165,18 @@ export class ContractVerifier {
     }
   }
 
-  async closePreparedVerification(contractIndex: number): Promise<void> {
+  /**
+   * Finishes the verification of one contract, after all its prepared tests have
+   * been run. This publishes the verification results, if appropriate.
+   *
+   * @param contractIndex - The `contractIndex` from the contract's `VerificationHandle`
+   * @returns the result of verifying this contract
+   */
+  async closePreparedVerification(
+    contractIndex: number,
+  ): Promise<VerificationResult> {
     try {
-      mapSuccessWithAny(
+      return mapVerificationResult(
         await this.boundaryVerifier.closePreparedVerification(contractIndex),
       );
     } catch (e) {

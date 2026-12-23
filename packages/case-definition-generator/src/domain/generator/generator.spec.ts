@@ -1,3 +1,4 @@
+import core from '../../entities/core';
 import { LanguageGenerator } from '../types';
 import { javaGenerator } from './java/javaGenerator';
 import { tsGenerator } from './ts/tsGenerator';
@@ -103,6 +104,12 @@ describe.each([
                   },
                 },
                 {
+                  name: 'someNullable',
+                  documentation: 'illustrates required values that may be null',
+                  acceptsNull: true,
+                  type: 'AnyCaseMatcherOrData',
+                },
+                {
                   name: 'someOptional',
                   documentation: 'illustrates optional values',
                   optional: true,
@@ -111,12 +118,28 @@ describe.each([
               ],
               constantParams: {
                 someConstant: 'someValue',
+                someNull: null,
               },
               contextModifiers: {
                 overallContextModifier: 'newContextValue',
               },
             },
             'tests',
+            '_case',
+          )
+        )[0]?.content,
+      ).toMatchSnapshot();
+    });
+
+    it('generates a state with variables as expected', async () => {
+      const declaration = core.states?.find(
+        ({ name }) => name === 'InStateWithVariables',
+      );
+      expect(
+        (
+          await generator.generateDslCode(
+            { ...declaration!, kind: 'state' },
+            'core',
             '_case',
           )
         )[0]?.content,

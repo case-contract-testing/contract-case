@@ -35,7 +35,7 @@ public class StringifiedJson implements DslMatcher {
    * The object to stringify. May also contain matchers
    */
   @Getter
-  @JsonProperty("_case:matcher:object")
+  @JsonProperty("_case:matcher:child")
   private final Object object;
 
   /**

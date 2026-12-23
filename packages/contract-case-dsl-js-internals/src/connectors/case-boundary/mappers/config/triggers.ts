@@ -1,7 +1,8 @@
+import { inspect } from 'node:util';
+
 import {
   BoundaryResult,
   BoundarySuccess,
-  BoundaryFailure,
   ITriggerFunction,
   BoundarySetupInfo,
 } from '@contract-case/case-connector/cjs';
@@ -16,6 +17,8 @@ import {
   FunctionCompletedExceptionally,
 } from '../../../../entities/index.js';
 import { mapSuccessWithAny } from '../boundaryResultToJs.js';
+import { isAssertionError } from './isAssertionError.js';
+import { makeTriggerFailure, makeVerifyFailure } from './triggerFailures.js';
 
 const mapSetup = <C extends Record<string, string>>(
   setup: BoundarySetupInfo,
@@ -88,47 +91,51 @@ const mapSetup = <C extends Record<string, string>>(
   },
 });
 
+/**
+ * Calls the trigger so that errors thrown synchronously are treated the same
+ * way as rejected promises
+ */
+const callTrigger = <R, C extends Record<string, string>>(
+  trigger: Trigger<R, C>,
+  setup: InteractionSetup<C>,
+): Promise<R> => Promise.resolve().then(() => trigger(setup));
+
+const mapTestResult = (
+  test: () => Promise<unknown> | void,
+): Promise<BoundaryResult> =>
+  Promise.resolve()
+    .then(test)
+    .then(() => new BoundarySuccess(), makeVerifyFailure);
+
+/**
+ * Combines a trigger that is expected to fail with the function that tests its
+ * error.
+ *
+ * An assertion failure in the trigger isn't passed to the `testErrorFunction`,
+ * because it's a failure of the user's test, and not the error that the code
+ * under test produced.
+ */
 export const mapFailingTrigger =
   <R, C extends Record<string, string>>(
     trigger: Trigger<R, C>,
     testErrorFunction: TestErrorResponseFunction<C>,
   ) =>
   (setup: BoundarySetupInfo): Promise<BoundaryResult> =>
-    trigger(mapSetup(setup))
-      .then<BoundaryResult, BoundaryResult>(
-        () => {
-          // TODO correct this return type
-          throw new Error('TRIGGER SHOULD HAVE RETURNED AN ERROR');
-        },
-        (e) =>
-          Promise.resolve()
-            .then(async () => {
-              await testErrorFunction(e, mapSetup(setup));
-            })
-            .then(
-              () => new BoundarySuccess(),
-              (err) =>
-                new BoundaryFailure(
-                  err.name,
-                  err.message,
-                  err.stack ?? 'no-stack',
-                  // TODO: Properly propagate stack traces
-                  err.stack ?? 'no-stack',
-                  err.contractCaseErrorCode ?? 'UNDOCUMENTED',
-                ),
-            ),
-      )
-      .catch<BoundaryResult>(
-        (e) =>
-          new BoundaryFailure(
-            e.name,
-            e.message,
-            e.stack ?? 'no-stack',
-            // TODO: Properly propagate stack traces
-            e.stack ?? 'no-stack',
-            e.contractCaseErrorCode ?? 'UNDOCUMENTED',
+    callTrigger(trigger, mapSetup<C>(setup)).then<
+      BoundaryResult,
+      BoundaryResult
+    >(
+      (data) =>
+        makeTriggerFailure(
+          new Error(
+            `Expected the trigger to throw an error, but it returned successfully. The result was: ${inspect(data)}`,
           ),
-      );
+        ),
+      (error) =>
+        isAssertionError(error)
+          ? makeTriggerFailure(error)
+          : mapTestResult(() => testErrorFunction(error, mapSetup<C>(setup))),
+    );
 
 export const mapSuccessTrigger =
   <R, C extends Record<string, string>>(
@@ -136,29 +143,14 @@ export const mapSuccessTrigger =
     testResponseFunction: TestResponseFunction<R, C>,
   ) =>
   (setup: BoundarySetupInfo): Promise<BoundaryResult> =>
-    trigger(mapSetup(setup))
-      .then<BoundaryResult, BoundaryResult>(
-        async (data) => {
-          // TODO correct this return type
-          await testResponseFunction(data, mapSetup(setup));
-          return new BoundarySuccess();
-        },
-        (e) => {
-          // TODO correct this return type
-          throw new Error(`TRIGGER FAILED: ${e.message}`);
-        },
-      )
-      .catch<BoundaryResult>(
-        (e) =>
-          new BoundaryFailure(
-            e.name,
-            e.message,
-            e.stack ?? 'no-stack',
-            // TODO: Properly propagate stack traces
-            e.stack ?? 'no-stack',
-            e.contractCaseErrorCode ?? 'UNDOCUMENTED',
-          ),
-      );
+    callTrigger(trigger, mapSetup<C>(setup)).then<
+      BoundaryResult,
+      BoundaryResult
+    >(
+      (data) =>
+        mapTestResult(() => testResponseFunction(data, mapSetup<C>(setup))),
+      makeTriggerFailure,
+    );
 
 export const mapTriggers = (
   triggers: TriggerGroups,

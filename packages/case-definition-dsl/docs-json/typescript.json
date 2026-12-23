@@ -1595,7 +1595,8 @@
               },
               "variadic": false,
               "docs": {
-                "summary": "- A object where the keys are variable names, mapped to any data or matcher objects."
+                "summary": "- A object where the keys are variable names, mapped to any data or matcher objects.",
+                "remarks": "Any value that isn't a matcher is matched by type, so a state handler may return a different value of the\nsame type."
               }
             }
           ],
@@ -2101,6 +2102,51 @@
         "docs": {
           "summary": "Matches any string that begins with the given constant string prefix, and ends with a matchable suffix.",
           "remarks": "At match time, the actual string is checked for the constant prefix, and then\nthe rest of the string is passed to the suffix matcher..\n\nThe suffix matcher must be expecting a string.\n\nSee also {@link matchers.strings.StringSuffix StringSuffix}"
+        }
+      },
+      {
+        "initializer": {
+          "fqn": "@contract-case/case-definition-dsl.matchers.convenience.StringStateVariable.Initializer",
+          "displayName": "Initializer",
+          "id": "@contract-case/case-definition-dsl.matchers.convenience.StringStateVariable.Initializer",
+          "parameters": [
+            {
+              "fqn": "@contract-case/case-definition-dsl.matchers.convenience.StringStateVariable.Initializer.parameter.name",
+              "displayName": "name",
+              "id": "@contract-case/case-definition-dsl.matchers.convenience.StringStateVariable.Initializer.parameter.name",
+              "type": {
+                "formattingPattern": "string"
+              },
+              "variadic": false,
+              "docs": {
+                "summary": "- The name of the variable."
+              }
+            }
+          ],
+          "usage": "import { matchers } from '@contract-case/case-definition-dsl'\n\nnew matchers.convenience.StringStateVariable(name: string)"
+        },
+        "interfaces": [],
+        "instanceMethods": [
+          {
+            "fqn": "@contract-case/case-definition-dsl.matchers.convenience.StringStateVariable.toJSON",
+            "displayName": "toJSON",
+            "id": "@contract-case/case-definition-dsl.matchers.convenience.StringStateVariable.toJSON",
+            "parameters": [],
+            "docs": {
+              "summary": "For non-TypeScript implementations (see `AnyMatcher.toJSON`)."
+            },
+            "usage": "public toJSON(): any"
+          }
+        ],
+        "staticMethods": [],
+        "constants": [],
+        "properties": [],
+        "fqn": "@contract-case/case-definition-dsl.matchers.convenience.StringStateVariable",
+        "displayName": "StringStateVariable",
+        "id": "@contract-case/case-definition-dsl.matchers.convenience.StringStateVariable",
+        "docs": {
+          "summary": "Matches the content of a string variable that comes from a state.",
+          "remarks": "This is the\nsame as `StateVariable`, but it also tells ContractCase that the variable is\na string, for use inside matchers that need one. See {@link https://case.contract-testing.io/docs/defining-contracts/http-client/state-definitions state} * definitions}\nand {@link https://case.contract-testing.io/docs/verifying-contracts/http-server/state-handlers state handlers} for\nmore details."
         }
       },
       {

@@ -111,4 +111,18 @@ public class WillCallThrowingFunction implements DslInteraction {
       responseName
     );
   }
+
+  /**
+   * Defines an example that throws an error from a registered function with specific arguments
+   * @param functionName The name of the function that will be called
+   * @param arguments The arguments expected by this function. This should be an array containing the expectations for each parameter
+   * @param errorClassName The class name for the expected error (must resolve to a string)
+   */
+  public WillCallThrowingFunction(
+    @NotNull final String functionName,
+    @NotNull final List<Object> arguments,
+    @NotNull final Object errorClassName
+  ) {
+    this(functionName, arguments, errorClassName, null, null, null);
+  }
 }

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.contract_testing.contractcase.dsl.ContractCaseDsl;
 import io.contract_testing.contractcase.dsl.DslMatcher;
 import jakarta.annotation.Generated;
+import java.lang.Object;
 import java.lang.String;
 import lombok.Builder;
 import lombok.Getter;
@@ -26,6 +27,13 @@ public class AnyNull implements DslMatcher {
   @Getter
   @JsonProperty("_case:matcher:type")
   private final String type;
+
+  /**
+   * Constant parameter example
+   */
+  @Getter
+  @JsonProperty("_case:matcher:example")
+  private final Object example = null;
 
   /**
    * Constant parameter resolvesTo

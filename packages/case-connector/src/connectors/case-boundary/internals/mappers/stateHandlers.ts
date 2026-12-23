@@ -46,8 +46,7 @@ const mapHandlerClass = (
         case RESULT_SUCCESS:
           return;
         case RESULT_FAILURE:
-          failureToJsError(result);
-          break;
+          throw failureToJsError(result);
         case RESULT_SUCCESS_HAS_MAP_PAYLOAD:
           throw new CaseCoreError(
             `Teardown function is not supposed to return SuccessWithMap`,
