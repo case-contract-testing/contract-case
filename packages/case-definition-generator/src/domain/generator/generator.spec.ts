@@ -1,4 +1,3 @@
-import core from '../../entities/core';
 import { LanguageGenerator } from '../types';
 import { javaGenerator } from './java/javaGenerator';
 import { tsGenerator } from './ts/tsGenerator';
@@ -125,21 +124,6 @@ describe.each([
               },
             },
             'tests',
-            '_case',
-          )
-        )[0]?.content,
-      ).toMatchSnapshot();
-    });
-
-    it('generates a state with variables as expected', async () => {
-      const declaration = core.states?.find(
-        ({ name }) => name === 'InStateWithVariables',
-      );
-      expect(
-        (
-          await generator.generateDslCode(
-            { ...declaration!, kind: 'state' },
-            'core',
             '_case',
           )
         )[0]?.content,

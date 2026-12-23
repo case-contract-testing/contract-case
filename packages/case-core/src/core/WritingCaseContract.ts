@@ -35,7 +35,11 @@ import {
   CaseContractDescription,
   SETUP_VARIABLE_STATE,
 } from '../entities/types';
-import { CaseFailedAssertionError, exampleToNames } from '../entities';
+import {
+  CaseFailedAssertionError,
+  exampleToNames,
+  matchVariablesByType,
+} from '../entities';
 
 /**
  * Does definition (ie, writing) for exactly one contract, between
@@ -75,7 +79,7 @@ export class WritingCaseContract extends BaseCaseContract {
 
   executeTest<T extends AnyMockDescriptorType, R>(
     {
-      states = [],
+      states: statesFromDsl = [],
       mockDescription,
       trigger,
       testResponse,
@@ -87,6 +91,7 @@ export class WritingCaseContract extends BaseCaseContract {
     }: TestInvoker<T, R>,
     runConfig: CaseConfig,
   ): Promise<unknown> {
+    const states = statesFromDsl.map(matchVariablesByType);
     const thisIndex = this.testIndex;
     this.testIndex += 1;
 

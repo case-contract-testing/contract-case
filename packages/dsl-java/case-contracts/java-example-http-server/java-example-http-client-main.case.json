@@ -7,16 +7,16 @@
   "metadata": {
     "_case": {
       "version": "0.31.4",
-      "hash": "77d141acb0315cf3e47adb64ac5187a15b45faecb400109e30c4d1c458810a58"
+      "hash": "dcf5d1ddb0d8b1ed92ad89c058065e5b6a871a04b80345cd43cd8e8fe430f293"
     }
   },
   "matcherLookup": {
     "variable:default:userId::test[0]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
-        "_case:context:matchBy": "type",
+        "_case:matcher:type": "_case:CascadingContext",
         "_case:matcher:child": "123",
-        "_case:matcher:type": "_case:CascadingContext"
+        "_case:context:matchBy": "type"
       },
       "_case:context:matchBy": "type"
     },
@@ -84,9 +84,9 @@
     "variable:default:userId::test[4]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
-        "_case:context:matchBy": "type",
+        "_case:matcher:type": "_case:CascadingContext",
         "_case:matcher:child": "123",
-        "_case:matcher:type": "_case:CascadingContext"
+        "_case:context:matchBy": "type"
       },
       "_case:context:matchBy": "type"
     },
@@ -120,9 +120,9 @@
     "variable:default:userId::test[5]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
-        "_case:context:matchBy": "type",
+        "_case:matcher:type": "_case:CascadingContext",
         "_case:matcher:child": "123",
-        "_case:matcher:type": "_case:CascadingContext"
+        "_case:context:matchBy": "type"
       },
       "_case:context:matchBy": "type"
     },
@@ -143,9 +143,9 @@
           "stateName": "A user exists",
           "variables": {
             "userId": {
-              "_case:context:matchBy": "type",
+              "_case:matcher:type": "_case:CascadingContext",
               "_case:matcher:child": "123",
-              "_case:matcher:type": "_case:CascadingContext"
+              "_case:context:matchBy": "type"
             }
           }
         }
@@ -343,9 +343,9 @@
           "stateName": "A user exists",
           "variables": {
             "userId": {
-              "_case:context:matchBy": "type",
+              "_case:matcher:type": "_case:CascadingContext",
               "_case:matcher:child": "123",
-              "_case:matcher:type": "_case:CascadingContext"
+              "_case:context:matchBy": "type"
             }
           }
         }
@@ -413,9 +413,9 @@
           "stateName": "No users exist",
           "variables": {
             "userId": {
-              "_case:context:matchBy": "type",
+              "_case:matcher:type": "_case:CascadingContext",
               "_case:matcher:child": "123",
-              "_case:matcher:type": "_case:CascadingContext"
+              "_case:context:matchBy": "type"
             }
           }
         }

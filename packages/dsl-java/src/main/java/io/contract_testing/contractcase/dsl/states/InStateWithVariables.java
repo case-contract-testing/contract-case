@@ -56,6 +56,6 @@ example run.
   ) {
     this.type = "_case:StateWithVariables";
     this.stateName = stateName;
-    this.variables = StateVariables.matchedByType(variables);
+    this.variables = variables;
   }
 }
