@@ -8,6 +8,7 @@ import io.contract_testing.contractcase.configuration.ContractCaseConfig;
 import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationError;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class NoInteractionsDefineTest {
@@ -24,6 +25,7 @@ class NoInteractionsDefineTest {
   }
 
   @Test
+  @DisplayName("[CORE-CFG-01] writing an empty contract fails with NO_INTERACTIONS_DEFINED")
   void writingAnEmptyContractFailsWithNoInteractionsDefined() {
     assertThatThrownBy(() -> emptyContract().endRecord())
         .isInstanceOf(ContractCaseConfigurationError.class)

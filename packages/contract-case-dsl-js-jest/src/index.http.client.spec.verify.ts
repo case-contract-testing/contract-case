@@ -2,11 +2,13 @@ import * as http from 'node:http';
 
 import start from './__tests__/server/connectors/http/index.js';
 import { baseService } from './__tests__/server/domain/baseService.js';
+import { userRepo } from './__tests__/server/domain/users/defaultUserRepository.js';
 import { Dependencies } from './__tests__/server/domain/types.js';
 import { User } from './__tests__/server/entities/responses.js';
 import { verifyContract } from './boundaries/jest/jest.js';
 import { StateHandlers } from './index.js';
 
+// [HTTP-SV-01] state handlers against a real server
 describe('Server verification', () => {
   // SERVER SETUP BOILERPLATE
   // REPLACE WITH YOUR OWN SETUP CODE
@@ -21,7 +23,7 @@ describe('Server verification', () => {
       etag: () => mockHealthEtag,
     },
     baseService,
-    userRepository: { get: (id) => mockGetUser(id) },
+    userRepository: { ...userRepo, get: (id) => mockGetUser(id) },
   };
   // END SERVER SETUP
 
@@ -70,6 +72,7 @@ describe('Server verification', () => {
             return {
               userId,
               name: 'John',
+              tags: ['admin'],
             };
           return undefined;
         };

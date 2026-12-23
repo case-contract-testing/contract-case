@@ -1,6 +1,6 @@
 import { verifyContract } from './boundaries/jest/jest.js';
 
-describe('verification with a loaded plugin', () => {
+describe('[CORE-PLG-02] verification with a loaded plugin', () => {
   verifyContract(
     {
       providerName: 'plugin fixture provider',

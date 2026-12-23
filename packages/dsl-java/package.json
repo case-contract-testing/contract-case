@@ -36,6 +36,10 @@
     "@contract-case/case-definition-dsl": "0.31.4"
   },
   "nx": {
+    "implicitDependencies": [
+      "@contract-case/cli",
+      "@contract-case/contract-case-jest"
+    ],
     "tasksRunnerOptions": {
       "default": {
         "runner": "nx/tasks-runners/default",

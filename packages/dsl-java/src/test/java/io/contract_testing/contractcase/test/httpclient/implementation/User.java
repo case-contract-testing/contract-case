@@ -9,6 +9,14 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 @JsonSerialize
-public record User(@JsonProperty("userId") String userId, @JsonProperty String name, @JsonProperty List<String> tags) {
+public record User(
+    @JsonProperty("userId") String userId,
+    @JsonProperty("name") String name,
+    @JsonProperty("tags") List<String> tags,
+    @JsonProperty("active") Boolean active,
+    @JsonProperty("score") Double score) {
 
+  public User(String userId, String name, List<String> tags) {
+    this(userId, name, tags, null, null);
+  }
 }

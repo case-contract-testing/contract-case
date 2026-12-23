@@ -23,14 +23,15 @@ import io.contract_testing.contractcase.test.httpclient.implementation.YourApiCl
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 public class FailingExampleTest {
 
   private static final ContractDefiner contract = new ContractDefiner(
       ContractCaseConfig.ContractCaseConfigBuilder.aContractCaseConfig()
-          .consumerName("Java Example HTTP Client")
-          .providerName("Java Example HTTP Server")
+          .consumerName("failing example consumer")
+          .providerName("failing example provider")
           .publish(PublishType.NEVER)
           .logLevel(LogLevel.NONE)
           .printResults(false)
@@ -50,7 +51,9 @@ public class FailingExampleTest {
   };
 
   @Test
+  @DisplayName("[CORE-RPT-06 to CORE-RPT-11] failing triggers and test responses")
   public void failingTrigger() {
+    // [CORE-RPT-06]
     // exception in runInteraction trigger should return configuration error
     assertThatThrownBy(() -> {
       contract.runInteraction(
@@ -69,7 +72,7 @@ public class FailingExampleTest {
                       .build())
                   .build()),
           IndividualSuccessTestConfigBuilder.<String>builder()
-              .withProviderName("Java Example HTTP Server")
+              .withProviderName("failing example provider")
               .withTrigger(triggerFails)
               .withTestResponse((status, setupInfo) -> {
                 assertThat(status).isEqualTo("up");
@@ -78,7 +81,7 @@ public class FailingExampleTest {
       assertThat(((HasUserFacingStackTrace) e).userFacingStackTrace())
           .contains("FailingExampleTest.java");
     });
-    ;
+    // [CORE-RPT-07]
     // exception in throwing interaction trigger should fail with verify error, as
     // the
     // trigger's failure is passed to the verify method, which should fail the
@@ -99,7 +102,7 @@ public class FailingExampleTest {
                       .build())
                   .build()),
           IndividualFailedTestConfigBuilder.<String>builder()
-              .withProviderName("Java Example HTTP Server")
+              .withProviderName("failing example provider")
               .withTrigger(triggerFails)
               .withTestErrorResponse((exception, setupInfo) -> {
                 assertThat(exception.getMessage()).isEqualTo("The server is not ready");
@@ -110,6 +113,7 @@ public class FailingExampleTest {
               .contains("FailingExampleTest.java");
         });
 
+    // [CORE-RPT-08]
     // Assertion error in failure trigger should fail the test with configuration
     // error
     assertThatThrownBy(() -> {
@@ -128,7 +132,7 @@ public class FailingExampleTest {
                       .build())
                   .build()),
           IndividualFailedTestConfigBuilder.<String>builder()
-              .withProviderName("Java Example HTTP Server")
+              .withProviderName("failing example provider")
               .withTrigger((interactionSetup) -> {
                 // This assertion is expected to fail
                 assertThat(interactionSetup.toString()).isEqualTo("This is meant to fail");
@@ -143,6 +147,8 @@ public class FailingExampleTest {
               .contains("FailingExampleTest.java");
         });
 
+    // [CORE-RPT-09]
+    // A failing assertion in the test response should fail with a verify error
     assertThatThrownBy(() -> {
       contract.runInteraction(
           new InteractionDefinition<>(
@@ -160,7 +166,7 @@ public class FailingExampleTest {
                       .build())
                   .build()),
           IndividualSuccessTestConfigBuilder.<String>builder()
-              .withProviderName("Java Example HTTP Server")
+              .withProviderName("failing example provider")
               .withTrigger(getHealth)
               .withTestResponse((data, setupInfo) -> {
                 assertThat(data).isEqualTo("It doesn't equal this");
@@ -171,6 +177,7 @@ public class FailingExampleTest {
               .contains("FailingExampleTest.java");
         });
 
+    // [CORE-RPT-10]
     // Assertion error in success trigger should fail with configuration error
     assertThatThrownBy(() -> {
       contract.runInteraction(
@@ -189,7 +196,7 @@ public class FailingExampleTest {
                       .build())
                   .build()),
           IndividualSuccessTestConfigBuilder.<String>builder()
-              .withProviderName("Java Example HTTP Server")
+              .withProviderName("failing example provider")
               .withTrigger((interactionSetup) -> {
                 throw new AssertionError("This is meant to fail");
               })
@@ -202,6 +209,7 @@ public class FailingExampleTest {
               .contains("FailingExampleTest.java");
         });
 
+    // [CORE-RPT-11]
     // Recording contract should throw an error
     assertThatThrownBy(contract::endRecord).
 

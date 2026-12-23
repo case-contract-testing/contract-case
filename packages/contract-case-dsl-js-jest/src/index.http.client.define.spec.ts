@@ -7,6 +7,8 @@ import { UserNotFoundConsumerError } from './__tests__/client/entities/errors.js
 import {
   inState,
   httpStatus,
+  namedMatch,
+  referenceMatch,
   shapedLike,
   stateVariable,
   stringPrefix,
@@ -14,6 +16,15 @@ import {
   HttpRequestConfig,
   defineContract,
   anyString,
+  stringSuffix,
+  arrayEachEntryMatches,
+  basicAuth,
+  bearerToken,
+  anyBoolean,
+  anyNumber,
+  encodedStringBase64,
+  stringifiedJson,
+  uriEncodedString,
 } from './index.js';
 
 const contractDetails = {
@@ -27,6 +38,10 @@ describe('e2e http consumer driven', () => {
       ...contractDetails,
     },
     (contract) => {
+      // The names of these interactions include the keys of each object. Java's
+      // connector always sorts them, so they're in alphabetical order here too.
+      // The interactions run in the order of their IDs, so that every language
+      // writes the same contract.
       describe('health get', () => {
         const sendHealthRequest = (config: HttpRequestConfig) =>
           api(config.mock.baseUrl).health();
@@ -34,16 +49,16 @@ describe('e2e http consumer driven', () => {
           const state = inState('Server is up');
 
           describe('health endpoint', () => {
-            it('behaves as expected', () =>
+            it('[HTTP-CD-01] health check (named request)', () =>
               contract.runInteraction(
                 {
                   states: [state],
                   definition: willSendHttpRequest({
-                    request: {
+                    request: namedMatch('Get health', {
                       method: 'GET',
                       path: '/health',
                       headers: { accept: 'application/json' },
-                    },
+                    }),
                     response: { status: 200, body: { status: 'up' } },
                   }),
                 },
@@ -56,16 +71,14 @@ describe('e2e http consumer driven', () => {
                 },
               ));
 
+            // This refers to the request that was named by HTTP-CD-01
             describe('arbitrary status response string', () => {
-              it('behaves as expected', () =>
+              it('[HTTP-CD-02] any status (reference to named request)', () =>
                 contract.runInteraction(
                   {
                     states: [state],
                     definition: willSendHttpRequest({
-                      request: {
-                        method: 'GET',
-                        path: '/health',
-                      },
+                      request: referenceMatch('Get health'),
                       response: {
                         status: 200,
                         body: shapedLike({ status: 'whatever' }),
@@ -86,7 +99,7 @@ describe('e2e http consumer driven', () => {
                 config: HttpRequestConfig,
               ) => api(config.mock.baseUrl).healthIfNoneMatch('"abc123"');
 
-              it('verifies a 304 Not Modified response', () =>
+              it('[HTTP-CD-03] not modified (two ordered states)', () =>
                 contract.runInteraction(
                   {
                     states: [state, inState('With an active etag of abc123')],
@@ -115,7 +128,7 @@ describe('e2e http consumer driven', () => {
         describe('When the server is down', () => {
           const state = inState('Server is down');
           describe('No body server response', () => {
-            it('calls server health', () =>
+            it('[HTTP-CD-04] down, any error status', () =>
               contract.runRejectingInteraction(
                 {
                   states: [state],
@@ -137,7 +150,7 @@ describe('e2e http consumer driven', () => {
           });
 
           describe('specific server response', () => {
-            it('calls server health', async () =>
+            it('[HTTP-CD-05] down, specific response', async () =>
               contract.runRejectingInteraction(
                 {
                   states: [state],
@@ -160,6 +173,43 @@ describe('e2e http consumer driven', () => {
         });
       });
       describe('User', () => {
+        describe('Tags', () => {
+          describe('when the user exists', () => {
+            it('[HTTP-CD-06] array in a response', () =>
+              contract.runInteraction(
+                {
+                  states: [
+                    inState('Server is up'),
+                    inState('A user exists', { userId: '123' }),
+                  ],
+                  definition: willSendHttpRequest({
+                    request: {
+                      method: 'GET',
+                      path: stringPrefix(
+                        '/users/',
+                        stringSuffix(stateVariable('userId'), '/tags'),
+                      ),
+                    },
+                    response: {
+                      status: 200,
+                      body: {
+                        tags: arrayEachEntryMatches(anyString('someTag')),
+                      },
+                    },
+                  }),
+                },
+                {
+                  trigger: (setup: HttpRequestConfig) =>
+                    api(setup.mock.baseUrl).getUserTags(
+                      setup.getStateVariable('userId'),
+                    ),
+                  testResponse: (tags) => {
+                    expect(tags).toEqual(['someTag']);
+                  },
+                },
+              ));
+          });
+        });
         describe('With query variables', () => {
           const sendUserRequest = (setup: HttpRequestConfig) =>
             api(setup.mock.baseUrl).getUserByQuery(
@@ -168,7 +218,7 @@ describe('e2e http consumer driven', () => {
           describe('when the user exists', () => {
             const responseBody = { userId: stateVariable('userId') };
 
-            it('returns an existing user', async () =>
+            it('[HTTP-CD-07] user by query: exists', async () =>
               contract.runInteraction(
                 {
                   states: [
@@ -199,7 +249,7 @@ describe('e2e http consumer driven', () => {
               ));
           });
           describe("when the user doesn't exist", () => {
-            it('returns a user not found error', () =>
+            it('[HTTP-CD-08] user by query: not found', () =>
               contract.runRejectingInteraction(
                 {
                   states: [
@@ -233,11 +283,11 @@ describe('e2e http consumer driven', () => {
             );
           describe('when the user exists', () => {
             const responseBody = {
-              userId: stateVariable('userId'),
               name: anyString('john smith'),
+              userId: stateVariable('userId'),
             };
 
-            it('returns an existing user', async () =>
+            it('[HTTP-CD-09] user by path: exists', async () =>
               contract.runInteraction(
                 {
                   states: [
@@ -268,7 +318,7 @@ describe('e2e http consumer driven', () => {
               ));
           });
           describe("when the user doesn't exist", () => {
-            it('returns a user not found error', () =>
+            it('[HTTP-CD-10] user by path: not found', () =>
               contract.runRejectingInteraction(
                 {
                   states: [
@@ -295,7 +345,160 @@ describe('e2e http consumer driven', () => {
           });
         });
       });
+      describe('Health with credentials', () => {
+        const state = inState('Server is up');
+
+        describe('with a bearer token', () => {
+          it('[HTTP-CD-11] bearer token header', () =>
+            contract.runInteraction(
+              {
+                states: [state],
+                definition: willSendHttpRequest({
+                  request: {
+                    method: 'GET',
+                    path: '/health',
+                    headers: {
+                      authorization: bearerToken(anyString('token')),
+                    },
+                  },
+                  response: { status: 200, body: { status: 'up' } },
+                }),
+              },
+              {
+                trigger: (config: HttpRequestConfig) =>
+                  api(config.mock.baseUrl, 'token').health(),
+                testResponse: (health) => {
+                  expect(health).toEqual('up');
+                },
+              },
+            ));
+        });
+
+        describe('with a username and password', () => {
+          it('[HTTP-CD-12] basic auth header', () =>
+            contract.runInteraction(
+              {
+                states: [state],
+                definition: willSendHttpRequest({
+                  request: {
+                    method: 'GET',
+                    path: '/health',
+                    headers: {
+                      authorization: basicAuth(
+                        anyString('user'),
+                        anyString('pass'),
+                      ),
+                    },
+                  },
+                  response: { status: 200, body: { status: 'up' } },
+                }),
+              },
+              {
+                trigger: (config: HttpRequestConfig) =>
+                  api(config.mock.baseUrl, {
+                    username: 'user',
+                    password: 'pass',
+                  }).health(),
+                testResponse: (health) => {
+                  expect(health).toEqual('up');
+                },
+              },
+            ));
+        });
+      });
+      describe('Creating a user', () => {
+        const createdUser = {
+          active: anyBoolean(true),
+          name: anyString('john smith'),
+          score: anyNumber(0.5),
+          userId: anyString('123'),
+        };
+
+        it('[HTTP-CD-13] request with a body', () =>
+          contract.runInteraction(
+            {
+              states: [inState('Server is up')],
+              definition: willSendHttpRequest({
+                request: {
+                  method: 'POST',
+                  path: '/users',
+                  headers: { 'content-type': 'application/json' },
+                  body: { name: anyString('john smith') },
+                },
+                response: { status: 201, body: createdUser },
+              }),
+            },
+            {
+              trigger: (setup: HttpRequestConfig) =>
+                api(setup.mock.baseUrl).createUser({ name: 'john smith' }),
+              testResponse: (user) => {
+                expect(user).toEqual(contract.stripMatchers(createdUser));
+              },
+            },
+          ));
+
+        it('[HTTP-CD-14] encoded values in a body', () =>
+          contract.runInteraction(
+            {
+              states: [inState('Server is up')],
+              definition: willSendHttpRequest({
+                request: {
+                  method: 'POST',
+                  path: '/users',
+                  body: {
+                    avatar: encodedStringBase64(anyString('picture')),
+                    name: anyString('john smith'),
+                    preferences: stringifiedJson({
+                      theme: anyString('dark'),
+                    }),
+                  },
+                },
+                response: { status: 201, body: createdUser },
+              }),
+            },
+            {
+              trigger: (setup: HttpRequestConfig) =>
+                api(setup.mock.baseUrl).createUser({
+                  name: 'john smith',
+                  avatar: 'picture',
+                  preferences: { theme: 'dark' },
+                }),
+              testResponse: (user) => {
+                expect(user).toEqual(contract.stripMatchers(createdUser));
+              },
+            },
+          ));
+      });
+      describe('With an ID that needs URI encoding', () => {
+        it('[HTTP-CD-15] URI-encoded path segment', () =>
+          contract.runRejectingInteraction(
+            {
+              states: [
+                inState('Server is up'),
+                inState('No users exist', { userId: '123' }),
+              ],
+              definition: willSendHttpRequest({
+                request: {
+                  method: 'GET',
+                  path: stringPrefix(
+                    '/users/',
+                    uriEncodedString(anyString('john smith')),
+                  ),
+                },
+                response: { status: 404 },
+              }),
+            },
+            {
+              trigger: (setup: HttpRequestConfig) =>
+                api(setup.mock.baseUrl).getUserByPath('john smith'),
+              testErrorResponse: (e) => {
+                expect(e).toBeInstanceOf(UserNotFoundConsumerError);
+              },
+            },
+          ));
+      });
     },
+    // [CORE-CFG-02] contract-written result
     (details) => {
       // It's kind of annoying to test this inside a harness, so we
       // do it here. This just asserts that the details object contains

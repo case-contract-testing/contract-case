@@ -1,9 +1,13 @@
 /* eslint-disable jest/expect-expect */
 import {
+  anyInteger,
   defineContract,
   shapedLike,
+  stringContaining,
   willReceiveFunctionCall,
   willReceiveFunctionCallAndThrow,
+  willReceiveNamedArgumentsToFunctionCall,
+  willReceiveNamedArgumentsToFunctionCallAndThrow,
 } from './index.js';
 
 import { CustomError } from './__tests__/fixtures/CustomError.js';
@@ -27,7 +31,7 @@ describe('function receiver', () => {
           contract.registerFunction(NO_ARG_FUNCTION_HANDLE, () => {});
         });
 
-        it('succeeds', () =>
+        it('[FN-ID-01] function with no arguments', () =>
           contract.runInteraction({
             definition: willReceiveFunctionCall({
               arguments: [],
@@ -47,12 +51,31 @@ describe('function receiver', () => {
           );
         });
 
-        it('succeeds', () =>
+        it('[FN-ID-02] function with literal arguments', () =>
           contract.runInteraction({
             definition: willReceiveFunctionCall({
               arguments: ['example', 2],
               returnValue: 'example2',
               functionName: FUNCTION_WITH_ARG_HANDLE,
+            }),
+          }));
+      });
+      describe('function with a matcher argument', () => {
+        const PAGE_NUMBERS_HANDLE = 'PAGE NUMBERS';
+        beforeAll(() => {
+          contract.registerFunction(
+            PAGE_NUMBERS_HANDLE,
+            (n: number) => `${n} pages`,
+          );
+        });
+
+        it('[FN-ID-03] matcher argument, invocation name', () =>
+          contract.runInteraction({
+            definition: willReceiveNamedArgumentsToFunctionCall({
+              invocationName: 'page message',
+              arguments: [anyInteger(2)],
+              returnValue: '2 pages',
+              functionName: PAGE_NUMBERS_HANDLE,
             }),
           }));
       });
@@ -64,7 +87,7 @@ describe('function receiver', () => {
           });
         });
 
-        it('succeeds', () =>
+        it('[FN-ID-04] function that throws', () =>
           contract.runInteraction({
             definition: willReceiveFunctionCallAndThrow({
               arguments: [],
@@ -82,7 +105,7 @@ describe('function receiver', () => {
           });
         });
 
-        it('succeeds', () =>
+        it('[FN-ID-05] function that throws error internals', () =>
           contract.runInteraction({
             definition: willReceiveFunctionCallAndThrow({
               arguments: [],
@@ -93,6 +116,71 @@ describe('function receiver', () => {
               functionName: THROWING_WITH_INTERNALS_HANDLE,
             }),
           }));
+      });
+      describe('named invocation', () => {
+        const NAMED_ARGS_HANDLE = 'NAMED ARGS FUNCTION';
+        const NAMED_ARGS_THROWING_HANDLE = 'NAMED ARGS THROWING FUNCTION';
+        beforeAll(() => {
+          contract.registerFunction(
+            NAMED_ARGS_HANDLE,
+            ({ name, count }: { name: string; count: number }) =>
+              `${name}${count}`,
+          );
+          contract.registerFunction(NAMED_ARGS_THROWING_HANDLE, () => {
+            throw new CustomError('something went wrong');
+          });
+        });
+
+        it('[FN-ID-06] returns successfully', () =>
+          contract.runInteraction({
+            definition: willReceiveNamedArgumentsToFunctionCall({
+              invocationName: 'named args with name and count',
+              arguments: [{ name: 'example', count: anyInteger(2) }],
+              returnValue: 'example2',
+              functionName: NAMED_ARGS_HANDLE,
+            }),
+          }));
+
+        it('[FN-ID-07] throws', () =>
+          contract.runInteraction({
+            definition: willReceiveNamedArgumentsToFunctionCallAndThrow({
+              invocationName: 'named args with name',
+              arguments: [{ name: 'example' }],
+              errorClassName: 'CustomError',
+              message: stringContaining('went wrong', 'something went wrong'),
+              functionName: NAMED_ARGS_THROWING_HANDLE,
+            }),
+          }));
+      });
+      describe('registered function arities', () => {
+        // [FN-ID-08] In JS, registered functions are variadic: registerFunction
+        // takes a single (...args) => any signature rather than one overload
+        // per arity. So this covers 0 to 3 arguments, each echoing its
+        // arguments joined with commas.
+        const arities: Array<{ handle: string; args: string[] }> = [
+          { handle: 'ARITY 0 FUNCTION', args: [] },
+          { handle: 'ARITY 1 FUNCTION', args: ['a'] },
+          { handle: 'ARITY 2 FUNCTION', args: ['a', 'b'] },
+          { handle: 'ARITY 3 FUNCTION', args: ['a', 'b', 'c'] },
+        ];
+        beforeAll(() => {
+          arities.forEach(({ handle }) => {
+            contract.registerFunction(handle, (...args: unknown[]) =>
+              args.join(','),
+            );
+          });
+        });
+
+        arities.forEach(({ handle, args }) => {
+          it(`[FN-ID-08] registered function with ${args.length} arguments`, () =>
+            contract.runInteraction({
+              definition: willReceiveFunctionCall({
+                arguments: args,
+                returnValue: args.join(','),
+                functionName: handle,
+              }),
+            }));
+        });
       });
     },
   );

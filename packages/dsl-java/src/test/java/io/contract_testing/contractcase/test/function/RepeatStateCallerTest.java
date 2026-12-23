@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 public class RepeatStateCallerTest {
@@ -32,8 +33,8 @@ public class RepeatStateCallerTest {
     // ContractCaseConnector.setNodeJsPath("/Users/home/.nvm/versions/node/v22.4.1/bin/node");
     contract = new ContractDefiner(
         ContractCaseConfigBuilder.aContractCaseConfig()
-            .consumerName("Java Repeated State Caller Example")
-            .providerName("Java Repeated State Implementer Example")
+            .consumerName("repeated state caller")
+            .providerName("repeated state implementer")
             .publish(PublishType.NEVER)
             // .logLevel(LogLevel.MAINTAINER_DEBUG)
             // .changedContracts(ChangedContractsBehaviour.OVERWRITE)
@@ -49,7 +50,8 @@ public class RepeatStateCallerTest {
   }
 
   @Test
-  public void writeTenStates() {
+  @DisplayName("[CORE-STATE-12] many states don't interfere (definer)")
+  public void writeManyStates() {
     for (int i = 0; i < 23; i++) {
       final var value = i;
       contract.runInteraction(

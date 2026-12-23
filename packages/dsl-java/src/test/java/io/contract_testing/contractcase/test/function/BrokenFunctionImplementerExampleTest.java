@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.function.Function;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -53,6 +54,7 @@ public class BrokenFunctionImplementerExampleTest {
    * fails.
    */
   @Test
+  @DisplayName("[FN-ID-09, FN-ID-10, FN-ID-11, CORE-CFG-03] functions that break their contract")
   public void testNoArgFunction() {
     contract.registerFunction("NoArgFunction", () -> {
       return null;
@@ -64,6 +66,7 @@ public class BrokenFunctionImplementerExampleTest {
 
     contract.registerFunction("PageNumbers", convertJsonArgs((Integer num) -> num + " pages"));
 
+    // [FN-ID-09]
     // When you call a function that you say should return successfully
     // and it fails, we should get an ExpectationsNotMet
     assertThrows(
@@ -76,6 +79,7 @@ public class BrokenFunctionImplementerExampleTest {
                 .functionName("throwingFunction")
                 .build())));
 
+    // [FN-ID-10]
     // When you call a function that you say should throw, but it returns
     // successfully, we should get an ExpectationsNotMet
     assertThrows(
@@ -88,10 +92,12 @@ public class BrokenFunctionImplementerExampleTest {
                 .functionName("NoArgFunction")
                 .build())));
 
+    // [FN-ID-11]
     // When you call end record,
     // it should throw an exception
     assertThrows(ContractCaseExpectationsNotMet.class, contract::endRecord);
 
+    // [CORE-CFG-03]
     // When you try to set more interactions after calling endRecord, it should
     // fail with a configuration error
     assertThrows(ContractCaseConfigurationError.class,
