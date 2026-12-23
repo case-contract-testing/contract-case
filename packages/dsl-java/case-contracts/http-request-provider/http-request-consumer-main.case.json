@@ -7,7 +7,7 @@
   "metadata": {
     "_case": {
       "version": "case-internal-tests",
-      "hash": "c601c07e9a5b85b7a16fb3dce6a10f4f797c8963e94ca683358159b9f2d6f596"
+      "hash": "4c1c56f5584b1fc3160b6f95d71f1a5a9fa74ddeaa361b4de9d413a506f591e4"
     }
   },
   "matcherLookup": {
@@ -75,9 +75,9 @@
     "variable:default:userId::test[5]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
-        "_case:context:matchBy": "type",
+        "_case:matcher:type": "_case:CascadingContext",
         "_case:matcher:child": "123",
-        "_case:matcher:type": "_case:CascadingContext"
+        "_case:context:matchBy": "type"
       },
       "_case:context:matchBy": "type"
     },
@@ -117,9 +117,9 @@
     "variable:default:userId::test[6]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
-        "_case:context:matchBy": "type",
+        "_case:matcher:type": "_case:CascadingContext",
         "_case:matcher:child": "123",
-        "_case:matcher:type": "_case:CascadingContext"
+        "_case:context:matchBy": "type"
       },
       "_case:context:matchBy": "type"
     },
@@ -147,9 +147,9 @@
     "variable:default:userId::test[7]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
-        "_case:context:matchBy": "type",
+        "_case:matcher:type": "_case:CascadingContext",
         "_case:matcher:child": "123",
-        "_case:matcher:type": "_case:CascadingContext"
+        "_case:context:matchBy": "type"
       },
       "_case:context:matchBy": "type"
     },
@@ -160,9 +160,9 @@
     "variable:default:userId::test[8]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
-        "_case:context:matchBy": "type",
+        "_case:matcher:type": "_case:CascadingContext",
         "_case:matcher:child": "123",
-        "_case:matcher:type": "_case:CascadingContext"
+        "_case:context:matchBy": "type"
       },
       "_case:context:matchBy": "type"
     },
@@ -182,9 +182,9 @@
     "variable:default:userId::test[9]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
-        "_case:context:matchBy": "type",
+        "_case:matcher:type": "_case:CascadingContext",
         "_case:matcher:child": "123",
-        "_case:matcher:type": "_case:CascadingContext"
+        "_case:context:matchBy": "type"
       },
       "_case:context:matchBy": "type"
     },
@@ -328,9 +328,9 @@
     "variable:default:userId::test[14]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
-        "_case:context:matchBy": "type",
+        "_case:matcher:type": "_case:CascadingContext",
         "_case:matcher:child": "123",
-        "_case:matcher:type": "_case:CascadingContext"
+        "_case:context:matchBy": "type"
       },
       "_case:context:matchBy": "type"
     },
@@ -602,9 +602,9 @@
           "stateName": "A user exists",
           "variables": {
             "userId": {
-              "_case:context:matchBy": "type",
+              "_case:matcher:type": "_case:CascadingContext",
               "_case:matcher:child": "123",
-              "_case:matcher:type": "_case:CascadingContext"
+              "_case:context:matchBy": "type"
             }
           }
         }
@@ -678,9 +678,9 @@
           "stateName": "A user exists",
           "variables": {
             "userId": {
-              "_case:context:matchBy": "type",
+              "_case:matcher:type": "_case:CascadingContext",
               "_case:matcher:child": "123",
-              "_case:matcher:type": "_case:CascadingContext"
+              "_case:context:matchBy": "type"
             }
           }
         }
@@ -742,9 +742,9 @@
           "stateName": "No users exist",
           "variables": {
             "userId": {
-              "_case:context:matchBy": "type",
+              "_case:matcher:type": "_case:CascadingContext",
               "_case:matcher:child": "123",
-              "_case:matcher:type": "_case:CascadingContext"
+              "_case:context:matchBy": "type"
             }
           }
         }
@@ -800,9 +800,9 @@
           "stateName": "A user exists",
           "variables": {
             "userId": {
-              "_case:context:matchBy": "type",
+              "_case:matcher:type": "_case:CascadingContext",
               "_case:matcher:child": "123",
-              "_case:matcher:type": "_case:CascadingContext"
+              "_case:context:matchBy": "type"
             }
           }
         }
@@ -866,9 +866,9 @@
           "stateName": "No users exist",
           "variables": {
             "userId": {
-              "_case:context:matchBy": "type",
+              "_case:matcher:type": "_case:CascadingContext",
               "_case:matcher:child": "123",
-              "_case:matcher:type": "_case:CascadingContext"
+              "_case:context:matchBy": "type"
             }
           }
         }
@@ -1222,9 +1222,9 @@
           "stateName": "No users exist",
           "variables": {
             "userId": {
-              "_case:context:matchBy": "type",
+              "_case:matcher:type": "_case:CascadingContext",
               "_case:matcher:child": "123",
-              "_case:matcher:type": "_case:CascadingContext"
+              "_case:context:matchBy": "type"
             }
           }
         }

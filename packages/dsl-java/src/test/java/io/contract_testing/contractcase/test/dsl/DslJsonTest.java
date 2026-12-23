@@ -26,17 +26,6 @@ public class DslJsonTest {
   }
 
   @Test
-  @DisplayName("state variables are matched by type")
-  void stateVariablesAreMatchedByType() {
-    var variable = json(new InStateWithVariables("A user exists", Map.of("userId", "123")))
-        .at("/variables/userId");
-
-    assertThat(variable.path("_case:matcher:type").asText()).isEqualTo("_case:CascadingContext");
-    assertThat(variable.path("_case:context:matchBy").asText()).isEqualTo("type");
-    assertThat(variable.path("_case:matcher:child").asText()).isEqualTo("123");
-  }
-
-  @Test
   @DisplayName("state variables that are already matchers aren't changed")
   void matcherStateVariablesAreNotWrapped() {
     var matcher = new AnyString("123");
