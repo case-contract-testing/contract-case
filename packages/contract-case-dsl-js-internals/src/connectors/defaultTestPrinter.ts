@@ -157,7 +157,13 @@ const defaultLogPrinter: ILogPrinter = {
   },
 };
 
-export const defaultPrinter = {
+/**
+ * Prints ContractCase's logs and results. Provide your own to the
+ * `ContractCaseDefiner` or `ContractVerifier` to change where they go.
+ */
+export type ContractCasePrinter = ILogPrinter & IResultPrinter;
+
+export const defaultPrinter: ContractCasePrinter = {
   ...defaultResultPrinter,
   ...defaultLogPrinter,
 };

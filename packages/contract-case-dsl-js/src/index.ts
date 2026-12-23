@@ -18,6 +18,7 @@ export * as States from './boundaries/dsl/States/index.js';
 // Re-export entity types from connector-js
 export type {
   ContractCaseConfig,
+  ContractCasePrinter,
   ContractCaseVerifierConfig,
   IndividualSuccessTestConfig,
   IndividualFailedTestConfig,
@@ -32,6 +33,7 @@ export type {
   VerificationTestHandle,
   ContractMetadata,
   VerificationHandle,
+  VerificationResult,
   InteractionSetup,
   Trigger,
   TestResponseFunction,

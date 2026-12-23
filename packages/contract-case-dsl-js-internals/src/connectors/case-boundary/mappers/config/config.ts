@@ -44,12 +44,12 @@ export const mapSuccessConfig = <R, C extends Record<string, string>>({
   ...config
 }: ContractCaseConfig &
   IndividualSuccessTestConfig<R, C>): ContractCaseBoundaryConfig => {
-  if (trigger && testResponse === undefined) {
+  if (trigger && !testResponse) {
     throw new ContractCaseConfigurationError(
       'If specifying a trigger function, you must also specify a testResponse function',
       undefined,
       undefined,
-      'INVALID_CONFIG',
+      'MISSING_TEST_FUNCTION',
     );
   }
 
@@ -78,13 +78,23 @@ export const mapFailingConfig = <R, C extends Record<string, string>>({
   testErrorResponse,
   ...config
 }: ContractCaseConfig &
-  IndividualFailedTestConfig<R, C>): ContractCaseBoundaryConfig => ({
-  ...mapConfig(config),
-  ...(trigger && testErrorResponse
-    ? {
-        triggerAndTest: {
-          trigger: mapFailingTrigger<R, C>(trigger, testErrorResponse),
-        },
-      }
-    : {}),
-});
+  IndividualFailedTestConfig<R, C>): ContractCaseBoundaryConfig => {
+  if (trigger && !testErrorResponse) {
+    throw new ContractCaseConfigurationError(
+      'If specifying a trigger function, you must also specify a testErrorResponse function',
+      undefined,
+      undefined,
+      'MISSING_TEST_FUNCTION',
+    );
+  }
+  return {
+    ...mapConfig(config),
+    ...(trigger && testErrorResponse
+      ? {
+          triggerAndTest: {
+            trigger: mapFailingTrigger<R, C>(trigger, testErrorResponse),
+          },
+        }
+      : {}),
+  };
+};
