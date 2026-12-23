@@ -32,12 +32,11 @@ export class InStateWithVariables extends AnyState {
    */
   constructor(stateName: string, variables: Record<string, AnyMatcherOrData>) {
     super(SETUP_VARIABLE_STATE, stateName);
-    this.variables = Object.entries(variables).reduce(
-      (acc, [name, value]) => ({
-        ...acc,
-        [name]: isMatcher(value) ? value : new ShapedLike(value),
-      }),
-      {},
+    this.variables = Object.fromEntries(
+      Object.entries(variables).map(([name, value]) => [
+        name,
+        isMatcher(value) ? value : new ShapedLike(value),
+      ]),
     );
   }
 }
