@@ -1,10 +1,6 @@
 import { SETUP_VARIABLE_STATE } from '@contract-case/case-plugin-dsl-types';
 import { AnyState } from './AnyState';
 import { AnyMatcherOrData } from '../types';
-import { ShapedLike } from '../matchers/modifiers';
-
-const isMatcher = (value: AnyMatcherOrData): boolean =>
-  typeof value === 'object' && value !== null && '_case:matcher:type' in value;
 
 /**
  * A state descriptor for configuring an example that needs to run in a
@@ -32,11 +28,6 @@ export class InStateWithVariables extends AnyState {
    */
   constructor(stateName: string, variables: Record<string, AnyMatcherOrData>) {
     super(SETUP_VARIABLE_STATE, stateName);
-    this.variables = Object.fromEntries(
-      Object.entries(variables).map(([name, value]) => [
-        name,
-        isMatcher(value) ? value : new ShapedLike(value),
-      ]),
-    );
+    this.variables = variables;
   }
 }

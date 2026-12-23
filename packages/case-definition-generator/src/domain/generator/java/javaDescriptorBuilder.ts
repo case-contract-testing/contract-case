@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import {
   isPassToMatcher,
-  ParameterDeclaration,
+  MatcherDslDeclaration,
 } from '@contract-case/case-plugin-base';
 import {
   JavaDescriptor,
@@ -88,23 +88,6 @@ const createFieldDescriptors = (
 ];
 
 /**
- * The type of a state object that has variables. The core engine only knows
- * one of these, and always reads the variables from the same property.
- */
-const STATE_WITH_VARIABLES = {
-  type: 'StateWithVariables',
-  variablesProperty: 'variables',
-};
-
-const isStateVariables = (
-  definition: InternalObjectDeclaration,
-  param: ParameterDeclaration,
-): boolean =>
-  definition.kind === 'state' &&
-  definition.type === STATE_WITH_VARIABLES.type &&
-  param.jsonPropertyName === STATE_WITH_VARIABLES.variablesProperty;
-
-/**
  * Creates constructor descriptors for all the constructors that need to be generated.
  *
  * @param definition - The matcher definition
@@ -112,7 +95,7 @@ const isStateVariables = (
  * @returns Array of constructor descriptors
  */
 const createConstructorDescriptors = (
-  definition: InternalObjectDeclaration,
+  definition: MatcherDslDeclaration,
   namespace: string,
 ): JavaConstructorDescriptor[] => {
   const constructors: JavaConstructorDescriptor[] = [];
@@ -124,11 +107,7 @@ const createConstructorDescriptors = (
     .filter((p) => !('initialValue' in p));
   const typeValue = `${namespace}:${definition.type}`;
 
-  const allParams = [...requiredParams, ...optionalParams].map((param) =>
-    isStateVariables(definition, param)
-      ? { ...param, isStateVariables: true }
-      : param,
-  );
+  const allParams = [...requiredParams, ...optionalParams];
   const base = {
     parameters: allParams,
     documentation: convertMarkdownToJavadoc(definition.documentation),

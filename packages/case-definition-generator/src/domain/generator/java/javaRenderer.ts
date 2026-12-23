@@ -16,6 +16,7 @@ import {
   isPassToMatcher,
   isTypeContainer,
   MatcherReference,
+  ParameterDeclaration,
   ParameterType,
   PassToMatcher,
 } from '@contract-case/case-plugin-base';
@@ -23,7 +24,6 @@ import {
   JavaDescriptor,
   JavaFieldDescriptor,
   JavaConstructorDescriptor,
-  JavaParameterDescriptor,
 } from './types';
 
 import { UnreachableError } from '../../../entities/errors/unreachableError';
@@ -296,7 +296,7 @@ const createConstantField = (
  * @returns Parameter AST node
  */
 const createParameter = (
-  param: JavaParameterDescriptor,
+  param: ParameterDeclaration,
   packageName: string,
 ): Parameter => {
   if (isPassToMatcher(param.type)) {
@@ -381,11 +381,7 @@ const createConstructor = (
   const references: ClassReference[] = [];
   bodyStatements.push(`this.type = "${constructorDescriptor.typeValue}";`);
   constructorDescriptor.parameters.forEach((param) => {
-    if (param.isStateVariables) {
-      bodyStatements.push(
-        `this.${param.name} = StateVariables.matchedByType(${param.name});`,
-      );
-    } else if (!isPassToMatcher(param.type)) {
+    if (!isPassToMatcher(param.type)) {
       bodyStatements.push(`this.${param.name} = ${param.name};`);
     } else {
       references.push(toClassReference(param.type.matcherReference));
