@@ -68,15 +68,6 @@ Matches the content of a variable that comes from a state. See [state definition
 </td></tr>
 <tr><td>
 
-[StringStateVariable](./case-definition-dsl.matchers.convenience.stringstatevariable.md)
-
-</td><td>
-
-Matches the content of a string variable that comes from a state. This is the same as `StateVariable`<!-- -->, but it also tells ContractCase that the variable is a string, for use inside matchers that need one. See [state definitions](https://case.contract-testing.io/docs/defining-contracts/http-client/state-definitions) and [state handlers](https://case.contract-testing.io/docs/verifying-contracts/http-server/state-handlers) for more details.
-
-</td></tr>
-<tr><td>
-
 [WithExample](./case-definition-dsl.matchers.convenience.withexample.md)
 
 </td><td>

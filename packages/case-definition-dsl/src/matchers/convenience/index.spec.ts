@@ -11,7 +11,6 @@ import {
   NamedMatch,
   ReferenceMatch,
   StateVariable,
-  StringStateVariable,
   WithExample,
 } from '.';
 import { AnyString } from '../strings';
@@ -37,18 +36,6 @@ describe('convenience matchers', () => {
     expect(JSON.parse(JSON.stringify(new StateVariable('someName')))).toEqual({
       '_case:matcher:type': CONTEXT_VARIABLE_TYPE,
       '_case:matcher:variableName': 'someName',
-    });
-  });
-
-  it('string state variable matcher serialises', () => {
-    const matcher: CoreContextVariableMatcher = new StringStateVariable(
-      'someName',
-    );
-
-    expect(JSON.parse(JSON.stringify(matcher))).toEqual({
-      '_case:matcher:type': CONTEXT_VARIABLE_TYPE,
-      '_case:matcher:variableName': 'someName',
-      '_case:matcher:resolvesTo': 'string',
     });
   });
 
