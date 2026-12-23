@@ -36,7 +36,7 @@ example run.`,
         {
           name: 'variables',
           jsonPropertyName: 'variables',
-          documentation: `A object where the keys are variable names, mapped to any data or matcher objects.`,
+          documentation: `A object where the keys are variable names, mapped to any data or matcher objects. Any value that isn't a matcher is matched by type, so a state handler may return a different value of the same type.`,
           type: 'AnyCaseMatcherOrData',
         },
       ],

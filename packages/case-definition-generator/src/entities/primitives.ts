@@ -15,6 +15,9 @@ const primitives: PluginDslDeclaration = {
           type: 'boolean',
         },
       ],
+      constantParams: {
+        resolvesTo: 'boolean',
+      },
       contextModifiers: {
         matchBy: 'type',
       },
@@ -49,6 +52,7 @@ const primitives: PluginDslDeclaration = {
       Use this when you want to make a Trillion Dollar Mistake.`,
       params: [],
       constantParams: {
+        example: null,
         resolvesTo: 'null',
       },
       contextModifiers: {

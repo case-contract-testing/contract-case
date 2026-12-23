@@ -26,6 +26,13 @@ public class AnyBoolean implements DslMatcher {
   private final String type;
 
   /**
+   * Constant parameter resolvesTo
+   */
+  @Getter
+  @JsonProperty("_case:matcher:resolvesTo")
+  private final String resolvesTo = "boolean";
+
+  /**
    * An example boolean to use during contract definition
    */
   @Getter

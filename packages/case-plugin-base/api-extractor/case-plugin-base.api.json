@@ -4772,7 +4772,7 @@
             },
             {
               "kind": "Content",
-              "text": "<string, string> & {\n        readonly resolvesTo?: "
+              "text": "<string, string | null> & {\n        readonly resolvesTo?: "
             },
             {
               "kind": "Reference",
@@ -6050,7 +6050,7 @@
             },
             {
               "kind": "Content",
-              "text": ";\n    readonly optional?: boolean;\n    readonly jsonPropertyName?: string;\n}"
+              "text": ";\n    readonly optional?: boolean;\n    readonly acceptsNull?: boolean;\n    readonly jsonPropertyName?: string;\n}"
             },
             {
               "kind": "Content",

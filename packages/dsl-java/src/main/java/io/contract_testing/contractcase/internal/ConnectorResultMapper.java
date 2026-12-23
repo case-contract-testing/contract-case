@@ -135,13 +135,7 @@ public class ConnectorResultMapper {
   }
 
   public static List<ContractDescription> mapListAvailableContracts(ConnectorResult result) {
-    final var availableContracts = mapSuccessWithAny(result);
-    // TODO UNIMPLEMENTED implement this
-    System.out.println(((ConnectorSuccessWithAny) result).getPayload());
-    throw new ContractCaseCoreError(
-        "The parsing of the available contracts object hasn't yet been implemented. Object was: "
-            + availableContracts
-            + ((ConnectorSuccessWithAny) result).getPayload());
-
+    return mapSuccessWithAny(result, new TypeReference<>() {
+    });
   }
 }

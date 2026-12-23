@@ -26,7 +26,22 @@ export type JavaFieldDescriptor = {
    * shouldn't be used in the constructor. Additionally, it should be
    * initialised to the value specified here.
    */
-  initialValue?: string | RecursiveRecord;
+  initialValue?: string | null | RecursiveRecord;
+};
+
+/**
+ * Describes a constructor parameter in Java
+ */
+export type JavaParameterDescriptor = ParameterDeclaration & {
+  /**
+   * If true, this parameter is the map of variables for a state. Each variable
+   * that isn't already a matcher must be matched by type, so that a state
+   * handler can return a different value from the one in the contract.
+   *
+   * The wrapping is done by the hand-written `StateVariables` class, which is
+   * in the same package as the generated states.
+   */
+  isStateVariables?: boolean;
 };
 
 /**
@@ -34,13 +49,19 @@ export type JavaFieldDescriptor = {
  */
 export type JavaConstructorDescriptor = {
   /** Parameters for this constructor */
-  parameters: ParameterDeclaration[];
+  parameters: JavaParameterDescriptor[];
   /** Documentation for the constructor */
   documentation: string;
   /** The type value to assign (e.g., "_case:ArrayEachEntryLike") */
   typeValue: string;
   /** Optional parameters that should be set to null in this constructor */
   optionalParamsToSetNull: ParameterDeclaration[];
+  /**
+   * If true, this is a convenience constructor that only takes the required
+   * parameters. It calls the constructor that takes every parameter, passing
+   * null for the optional ones.
+   */
+  requiredParamsOnly: boolean;
 };
 
 /**

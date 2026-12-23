@@ -45,6 +45,18 @@ const returnValue: ParameterDeclaration = {
         name: 'returnValue',
         documentation: 'The return value of this function.',
         type: 'AnyCaseMatcherOrData',
+        acceptsNull: true,
+      },
+      {
+        name: 'responseName',
+        jsonPropertyName: '_case:matcher:uniqueName',
+        documentation: `A human-readable name for this specific return value, if any.
+        
+        Useful for identifying this response in verification trigger groups. 
+        
+        If you provide a responseName, it must only be used by return values that have exactly the same definition. If you don't provide a responseName, it will be generated from the shape of the return value`,
+        optional: true,
+        type: 'string',
       },
     ],
     matcherReference: {
@@ -188,6 +200,15 @@ export const dsl: PluginDslDeclaration = {
           jsonPropertyName: 'success',
           documentation: 'The return value of this function',
           type: 'AnyCaseMatcherOrData',
+          acceptsNull: true,
+        },
+        {
+          name: 'uniqueName',
+          jsonPropertyName: '_case:matcher:uniqueName',
+          documentation:
+            'A unique name for this return value, if any. Useful for identifying this response in verification trigger groups',
+          optional: true,
+          type: 'string',
         },
       ],
     },

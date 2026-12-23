@@ -50,7 +50,7 @@ Record&lt;string, AnyMatcherOrData&gt;
 
 </td><td>
 
-A object where the keys are variable names, mapped to any data or matcher objects.
+A object where the keys are variable names, mapped to any data or matcher objects. Any value that isn't a matcher is matched by type, so a state handler may return a different value of the same type.
 
 </td></tr>
 </tbody></table>

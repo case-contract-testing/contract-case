@@ -116,4 +116,18 @@ Case insensitive. Note that DELETE, GET and HEAD requests should not have bodies
     this.headers = headers;
     this.body = body;
   }
+
+  /**
+     * Matches an HTTP request.
+     * @param method The HTTP method to match.
+
+A string or string matcher that matches the method used for this example (eg `"GET"` or `"POST"`). 
+           
+Case insensitive. Note that DELETE, GET and HEAD requests should not have bodies - see the HTTP RFCs for details.
+          
+     * @param path The path to match. Provide a string or string matcher that matches the path of this example. Note that any query parameters must be in the query, not in the path.
+     */
+  public HttpRequest(@NotNull final Object method, @NotNull final Object path) {
+    this(method, path, null, null, null);
+  }
 }

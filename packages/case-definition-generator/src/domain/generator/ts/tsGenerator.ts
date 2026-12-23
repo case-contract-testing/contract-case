@@ -63,6 +63,11 @@ const defineObject = (obj: object): ObjectLiteralElementLike[] =>
     throw new CaseCoreError(`Unknown type in defineObject: ${typeof value}`);
   });
 
+const createConstantValue = (value: string | null) =>
+  value === null
+    ? ts.factory.createNull()
+    : ts.factory.createStringLiteral(value);
+
 const additionalProperties = (
   definition: InternalObjectDeclaration,
 ): ts.ObjectLiteralElementLike[] => {
@@ -75,7 +80,7 @@ const additionalProperties = (
           ? Object.entries(definition.constantParams).map(([key, value]) =>
               createPropertyAssignment(
                 stringPropertyName(key, definition),
-                () => ts.factory.createStringLiteral(value),
+                () => createConstantValue(value),
               ),
             )
           : []),
@@ -190,9 +195,7 @@ function additionalPropertyTypes(
           ? Object.entries(definition.constantParams).map(([key, value]) =>
               createPropertySignature(
                 stringPropertyName(key, definition),
-                ts.factory.createLiteralTypeNode(
-                  ts.factory.createStringLiteral(value),
-                ),
+                ts.factory.createLiteralTypeNode(createConstantValue(value)),
               ),
             )
           : []),

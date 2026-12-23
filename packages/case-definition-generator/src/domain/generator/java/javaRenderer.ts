@@ -16,7 +16,6 @@ import {
   isPassToMatcher,
   isTypeContainer,
   MatcherReference,
-  ParameterDeclaration,
   ParameterType,
   PassToMatcher,
 } from '@contract-case/case-plugin-base';
@@ -24,6 +23,7 @@ import {
   JavaDescriptor,
   JavaFieldDescriptor,
   JavaConstructorDescriptor,
+  JavaParameterDescriptor,
 } from './types';
 
 import { UnreachableError } from '../../../entities/errors/unreachableError';
@@ -129,7 +129,10 @@ interface RecursiveRecord {
  * @param initialValue - The string or recursive record to convert
  * @returns The Java code string
  */
-function toJavaCode(initialValue: string | RecursiveRecord): string {
+function toJavaCode(initialValue: string | null | RecursiveRecord): string {
+  if (initialValue === null) {
+    return 'null';
+  }
   if (typeof initialValue === 'string') {
     return JSON.stringify(initialValue);
   }
@@ -210,11 +213,12 @@ const createField = (
     javadoc: fieldDescriptor.documentation,
     final_: true,
     annotations,
-    ...(fieldDescriptor.initialValue
+    ...(fieldDescriptor.initialValue !== undefined
       ? {
           initializer: new CodeBlock({
             code: toJavaCode(fieldDescriptor.initialValue),
             references:
+              fieldDescriptor.initialValue !== null &&
               typeof fieldDescriptor.initialValue !== 'string'
                 ? [
                     new ClassReference({
@@ -292,7 +296,7 @@ const createConstantField = (
  * @returns Parameter AST node
  */
 const createParameter = (
-  param: ParameterDeclaration,
+  param: JavaParameterDescriptor,
   packageName: string,
 ): Parameter => {
   if (isPassToMatcher(param.type)) {
@@ -308,26 +312,56 @@ const createParameter = (
   return new Parameter({
     final_: true,
     name: param.name,
-    annotations: param.optional
-      ? [
-          new Annotation({
-            reference: new ClassReference({
-              name: 'Nullable',
-              packageName: 'javax.annotation',
+    annotations:
+      param.optional || param.acceptsNull
+        ? [
+            new Annotation({
+              reference: new ClassReference({
+                name: 'Nullable',
+                packageName: 'javax.annotation',
+              }),
             }),
-          }),
-        ]
-      : [
-          new Annotation({
-            reference: new ClassReference({
-              name: 'NotNull',
-              packageName: 'org.jetbrains.annotations',
+          ]
+        : [
+            new Annotation({
+              reference: new ClassReference({
+                name: 'NotNull',
+                packageName: 'org.jetbrains.annotations',
+              }),
             }),
-          }),
-        ],
+          ],
     docs: param.documentation,
     type: javaType,
   });
+};
+
+/**
+ * Creates the constructor that only takes the required parameters, and calls
+ * the constructor that takes all of them.
+ *
+ * @param constructorDescriptor - Constructor descriptor containing all constructor information
+ * @param packageName - The current package name, used for class references
+ * @param javadoc - Javadoc for the constructor
+ * @returns Method AST node configured as a constructor
+ */
+const createRequiredParamsConstructor = (
+  constructorDescriptor: JavaConstructorDescriptor,
+  packageName: string,
+  javadoc: string,
+): Class.Constructor => {
+  const params = constructorDescriptor.parameters.flatMap((param) =>
+    isPassToMatcher(param.type) ? param.type.exposedParams : [param],
+  );
+  return {
+    access: Access.Public,
+    javadoc,
+    parameters: params
+      .filter((param) => !param.optional)
+      .map((param) => createParameter(param, packageName)),
+    body: new CodeBlock({
+      code: `this(${params.map((param) => (param.optional ? 'null' : param.name)).join(', ')});`,
+    }),
+  };
 };
 
 /**
@@ -347,7 +381,11 @@ const createConstructor = (
   const references: ClassReference[] = [];
   bodyStatements.push(`this.type = "${constructorDescriptor.typeValue}";`);
   constructorDescriptor.parameters.forEach((param) => {
-    if (!isPassToMatcher(param.type)) {
+    if (param.isStateVariables) {
+      bodyStatements.push(
+        `this.${param.name} = StateVariables.matchedByType(${param.name});`,
+      );
+    } else if (!isPassToMatcher(param.type)) {
       bodyStatements.push(`this.${param.name} = ${param.name};`);
     } else {
       references.push(toClassReference(param.type.matcherReference));
@@ -467,7 +505,11 @@ export function renderJavaClass(descriptor: JavaDescriptor): Promise<string> {
 
   // Add constructors using addConstructor method
   descriptor.constructors.forEach((constructorDescriptor) => {
-    const constructor = createConstructor(
+    const constructor = (
+      constructorDescriptor.requiredParamsOnly
+        ? createRequiredParamsConstructor
+        : createConstructor
+    )(
       constructorDescriptor,
       descriptor.packageName,
       descriptor.classDocumentation,

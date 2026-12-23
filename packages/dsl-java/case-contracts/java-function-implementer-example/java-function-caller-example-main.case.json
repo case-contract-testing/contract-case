@@ -6,8 +6,8 @@
   },
   "metadata": {
     "_case": {
-      "version": "0.31.0",
-      "hash": "83a888e6e4ebeb749624d03b2cd7a4bc9199c5a608ff1102f8b92e984cad59c9"
+      "version": "0.31.4",
+      "hash": "283dcdda1d7be67b4381c64dca5a418fba7e50a5c30957405a427eae89534cae"
     }
   },
   "matcherLookup": {
@@ -28,6 +28,7 @@
     },
     "matcher:void": {
       "_case:context:matchBy": "type",
+      "_case:matcher:example": null,
       "_case:matcher:resolvesTo": "null",
       "_case:matcher:type": "_case:MatchNull"
     },
@@ -36,6 +37,7 @@
       "success": {
         "_case:matcher:child": {
           "_case:context:matchBy": "type",
+          "_case:matcher:example": null,
           "_case:matcher:resolvesTo": "null",
           "_case:matcher:type": "_case:MatchNull"
         },
@@ -218,6 +220,7 @@
             "success": {
               "_case:matcher:child": {
                 "_case:context:matchBy": "type",
+                "_case:matcher:example": null,
                 "_case:matcher:resolvesTo": "null",
                 "_case:matcher:type": "_case:MatchNull"
               },
@@ -486,6 +489,7 @@
             "success": {
               "_case:matcher:child": {
                 "_case:context:matchBy": "type",
+                "_case:matcher:example": null,
                 "_case:matcher:resolvesTo": "null",
                 "_case:matcher:type": "_case:MatchNull"
               },

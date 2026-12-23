@@ -12,7 +12,7 @@ Note that more than one Matcher DSL can point to the same matcher implementation
 
 ```typescript
 export type MatcherDslDeclaration = DslObjectDeclaration & {
-    readonly constantParams?: Record<string, string> & {
+    readonly constantParams?: Record<string, string | null> & {
         readonly resolvesTo?: Extract<ParameterType, 'string' | 'boolean' | 'number' | 'integer' | 'null'>;
     };
     readonly contextModifiers?: Record<string, string>;

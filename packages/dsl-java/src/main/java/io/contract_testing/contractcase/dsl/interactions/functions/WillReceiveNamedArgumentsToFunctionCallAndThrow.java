@@ -115,4 +115,28 @@ public class WillReceiveNamedArgumentsToFunctionCallAndThrow
       responseName
     );
   }
+
+  /**
+   * Defines an example that throws an error from a registered function with specific arguments
+   * @param functionName The name of the function that will be called
+   * @param invocationName The name for invocation (ie, this combination of arguments). Must be unique to this specific combination of arguments
+   * @param arguments The arguments expected by this function. This should be an array containing the expectations for each parameter
+   * @param errorClassName The class name for the expected error (must resolve to a string)
+   */
+  public WillReceiveNamedArgumentsToFunctionCallAndThrow(
+    @NotNull final String functionName,
+    @NotNull final String invocationName,
+    @NotNull final List<Object> arguments,
+    @NotNull final Object errorClassName
+  ) {
+    this(
+      functionName,
+      invocationName,
+      arguments,
+      errorClassName,
+      null,
+      null,
+      null
+    );
+  }
 }

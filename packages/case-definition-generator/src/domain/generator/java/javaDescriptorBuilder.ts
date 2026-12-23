@@ -1,5 +1,8 @@
 import * as path from 'node:path';
-import { MatcherDslDeclaration } from '@contract-case/case-plugin-base';
+import {
+  isPassToMatcher,
+  ParameterDeclaration,
+} from '@contract-case/case-plugin-base';
 import {
   JavaDescriptor,
   JavaFieldDescriptor,
@@ -51,7 +54,7 @@ const createFieldDescriptors = (
     ? Object.entries(definition.constantParams).map(
         ([name, value]): JavaFieldDescriptor => ({
           name,
-          type: 'string',
+          type: value === null ? 'null' : 'string',
           documentation: `Constant parameter ${name}`,
           jsonPropertyName: `_case:matcher:${name}`,
           optional: false,
@@ -85,6 +88,23 @@ const createFieldDescriptors = (
 ];
 
 /**
+ * The type of a state object that has variables. The core engine only knows
+ * one of these, and always reads the variables from the same property.
+ */
+const STATE_WITH_VARIABLES = {
+  type: 'StateWithVariables',
+  variablesProperty: 'variables',
+};
+
+const isStateVariables = (
+  definition: InternalObjectDeclaration,
+  param: ParameterDeclaration,
+): boolean =>
+  definition.kind === 'state' &&
+  definition.type === STATE_WITH_VARIABLES.type &&
+  param.jsonPropertyName === STATE_WITH_VARIABLES.variablesProperty;
+
+/**
  * Creates constructor descriptors for all the constructors that need to be generated.
  *
  * @param definition - The matcher definition
@@ -92,7 +112,7 @@ const createFieldDescriptors = (
  * @returns Array of constructor descriptors
  */
 const createConstructorDescriptors = (
-  definition: MatcherDslDeclaration,
+  definition: InternalObjectDeclaration,
   namespace: string,
 ): JavaConstructorDescriptor[] => {
   const constructors: JavaConstructorDescriptor[] = [];
@@ -104,23 +124,31 @@ const createConstructorDescriptors = (
     .filter((p) => !('initialValue' in p));
   const typeValue = `${namespace}:${definition.type}`;
 
-  /*
-  // First constructor (required params only)
-  constructors.push({
-    parameters: requiredParams,
-    documentation: convertMarkdownToJavadoc(definition.documentation),
-    typeValue,
-    optionalParamsToSetNull: optionalParams,
-  });
-  */
-
-  // Second constructor (all params) if there are optional params
-  constructors.push({
-    parameters: [...requiredParams, ...optionalParams],
+  const allParams = [...requiredParams, ...optionalParams].map((param) =>
+    isStateVariables(definition, param)
+      ? { ...param, isStateVariables: true }
+      : param,
+  );
+  const base = {
+    parameters: allParams,
     documentation: convertMarkdownToJavadoc(definition.documentation),
     typeValue,
     optionalParamsToSetNull: [],
-  });
+  };
+
+  constructors.push({ ...base, requiredParamsOnly: false });
+
+  // Without this, adding an optional parameter to a declaration would break
+  // code that calls the constructor directly
+  const exposedParams = allParams.flatMap((param) =>
+    isPassToMatcher(param.type) ? param.type.exposedParams : [param],
+  );
+  if (
+    exposedParams.some((param) => param.optional) &&
+    exposedParams.some((param) => !param.optional)
+  ) {
+    constructors.push({ ...base, requiredParamsOnly: true });
+  }
 
   return constructors;
 };
