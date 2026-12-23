@@ -30,6 +30,56 @@ const resolveFromWorkingDirectory = (moduleName: string): string | null => {
 };
 
 /**
+ * Whether this error means that `require()` couldn't load the module because
+ * of its syntax or module type (as opposed to eg a module that wasn't found, or
+ * that threw during loading).
+ *
+ * This checks properties rather than using `instanceof`, because these errors
+ * can come from a different realm.
+ */
+const isModuleFormatError = (e: unknown): boolean =>
+  e != null &&
+  typeof e === 'object' &&
+  (('name' in e && e.name === 'SyntaxError') ||
+    ('code' in e && e.code === 'ERR_REQUIRE_ESM'));
+
+/**
+ * Loads a module with `require()`, for test environments that can't do a
+ * dynamic `import()`.
+ *
+ * In Jest, `createRequire` from `node:module` is Jest's own implementation. We
+ * use it first, so that the plugin shares the test's module registry. However,
+ * it can't load ES modules, so for those we need to use the real one from Node.
+ *
+ * @param specifier - the resolved path (or name) of the module
+ * @returns the module's contents
+ */
+const requireFromWorkingDirectory = (specifier: string): unknown => {
+  const requireFrom = join(process.cwd(), 'noop.js');
+  try {
+    return createRequire(requireFrom)(specifier);
+  } catch (e) {
+    // Before Node 22.3, there's no way to get the real createRequire
+    if (
+      !isModuleFormatError(e) ||
+      typeof process.getBuiltinModule !== 'function'
+    ) {
+      throw e;
+    }
+    try {
+      return process.getBuiltinModule('node:module').createRequire(requireFrom)(
+        specifier,
+      );
+    } catch (nodeError) {
+      // If Node can't load it either (because it's a real syntax error, or
+      // because Node is older than 22.12 and can't require() an ES module) then
+      // the first error is the relevant one. Otherwise, Node got further.
+      throw isModuleFormatError(nodeError) ? e : nodeError;
+    }
+  }
+};
+
+/**
  * Loads a plugin module by name, returning whatever the module exports.
  *
  * Module names are validated before loading: they must be bare node package
@@ -91,7 +141,7 @@ export const loadPluginModuleContents = (
           (e.code === 'ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING' ||
             `${e.message}`.includes('--experimental-vm-modules'))
         ) {
-          return createRequire(join(process.cwd(), 'noop.js'))(
+          return requireFromWorkingDirectory(
             resolvedPath != null ? resolvedPath : moduleName,
           );
         }
