@@ -743,50 +743,50 @@ it's likely to be used. The
 [comparison between languages](#the-same-contracts-in-every-language) then
 proves that every wrapper builds it the same way.
 
-| Construct                                                                                   | Cases                                                                                                      |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `anyBoolean`                                                                                | FN-CD-11, HTTP-CD-13                                                                                       |
-| `anyInteger`                                                                                | FN-CD-03, FN-CD-13                                                                                         |
-| `anyNull`                                                                                   | FN-CD-04, FN-CD-11                                                                                         |
-| `anyNumber`                                                                                 | FN-CD-11, FN-CD-12, HTTP-CD-13                                                                             |
-| `anyString`                                                                                 | HTTP-CD-06, HTTP-CD-09, FN-CD-11                                                                           |
-| `arrayContains`                                                                             | FN-CD-04                                                                                                   |
-| `arrayEachEntryMatches`                                                                     | HTTP-CD-06                                                                                                 |
-| `arrayEachEntryMatchesWithExample`                                                          | FN-CD-12                                                                                                   |
-| `arrayLength`                                                                               | FN-CD-12                                                                                                   |
-| `arrayStartsWith`                                                                           | FN-CD-12                                                                                                   |
-| `objectEachKeyMatches`, `objectEachValueMatches`                                            | FN-CD-13                                                                                                   |
-| `stringContaining`                                                                          | FN-CD-10, FN-CD-11                                                                                         |
-| `stringPrefix`                                                                              | HTTP-CD-06, HTTP-CD-09, FN-CD-13                                                                           |
-| `stringSuffix`                                                                              | HTTP-CD-06                                                                                                 |
-| `stringifiedJson`, `base64Encoded`                                                          | HTTP-CD-14                                                                                                 |
-| `uriEncodedString`                                                                          | HTTP-CD-15                                                                                                 |
-| `exactlyLike`                                                                               | FN-CD-13                                                                                                   |
-| `shapedLike`                                                                                | HTTP-CD-02, FN-CD-08                                                                                       |
-| `and`                                                                                       | FN-CD-11, FN-CD-13                                                                                         |
-| `namedMatch`                                                                                | HTTP-CD-01, FN-CD-04                                                                                       |
-| `referenceMatch`                                                                            | HTTP-CD-02                                                                                                 |
-| `withExample`                                                                               | FN-CD-12, FN-CD-13                                                                                         |
-| `changeLogLevel`                                                                            | CORE-RPT-05                                                                                                |
-| `stateVariable`                                                                             | HTTP-CD-06…10                                                                                              |
-| `stringStateVariable`                                                                       | unit tests in each wrapper only (it writes the same contract as `stateVariable`, plus what it resolves to) |
-| `httpRequest`, `httpResponse`                                                               | HTTP-CD-\*, HTTP-SD-\* (through the interactions)                                                          |
-| `httpStatusCode` (a list of codes; a single code is the literal status in every other case) | HTTP-CD-04                                                                                                 |
-| `bearerTokenHeaderValue`                                                                    | HTTP-CD-11                                                                                                 |
-| `basicAuthHeaderValue`                                                                      | HTTP-CD-12                                                                                                 |
-| `functionArguments`, `functionNamedArguments`, `functionReturnValue`, `functionThrownError` | FN-CD-\*, FN-ID-\* (through the interactions)                                                              |
-| `willSendHttpRequest`                                                                       | HTTP-CD-\*                                                                                                 |
-| `willReceiveHttpRequest`                                                                    | HTTP-SD-\*                                                                                                 |
-| `willCallFunction`                                                                          | FN-CD-01…06, FN-CD-11…13                                                                                   |
-| `willCallFunctionWithNamedArguments`                                                        | FN-CD-09                                                                                                   |
-| `willCallThrowingFunction`                                                                  | FN-CD-07, FN-CD-08                                                                                         |
-| `willCallThrowingFunctionWithNamedArguments`                                                | FN-CD-10                                                                                                   |
-| `willReceiveFunctionCall`                                                                   | FN-ID-01, FN-ID-02, FN-ID-08                                                                               |
-| `willReceiveNamedArgumentsToFunctionCall`                                                   | FN-ID-03, FN-ID-06                                                                                         |
-| `willReceiveFunctionCallAndThrow`                                                           | FN-ID-04, FN-ID-05                                                                                         |
-| `willReceiveNamedArgumentsToFunctionCallAndThrow`                                           | FN-ID-07                                                                                                   |
-| `inState`                                                                                   | HTTP-CD-01, FN-CD-06                                                                                       |
-| `inStateWithVariables`                                                                      | HTTP-CD-06…10                                                                                              |
+| Construct                                                                                   | Cases                                                         |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `anyBoolean`                                                                                | FN-CD-11, HTTP-CD-13                                          |
+| `anyInteger`                                                                                | FN-CD-03, FN-CD-13                                            |
+| `anyNull`                                                                                   | FN-CD-04, FN-CD-11                                            |
+| `anyNumber`                                                                                 | FN-CD-11, FN-CD-12, HTTP-CD-13                                |
+| `anyString`                                                                                 | HTTP-CD-06, HTTP-CD-09, FN-CD-11                              |
+| `arrayContains`                                                                             | FN-CD-04                                                      |
+| `arrayEachEntryMatches`                                                                     | HTTP-CD-06                                                    |
+| `arrayEachEntryMatchesWithExample`                                                          | FN-CD-12                                                      |
+| `arrayLength`                                                                               | FN-CD-12                                                      |
+| `arrayStartsWith`                                                                           | FN-CD-12                                                      |
+| `objectEachKeyMatches`, `objectEachValueMatches`                                            | FN-CD-13                                                      |
+| `stringContaining`                                                                          | FN-CD-10, FN-CD-11                                            |
+| `stringPrefix`                                                                              | HTTP-CD-06, HTTP-CD-09, FN-CD-13                              |
+| `stringSuffix`                                                                              | HTTP-CD-06                                                    |
+| `stringifiedJson`, `base64Encoded`                                                          | HTTP-CD-14                                                    |
+| `uriEncodedString`                                                                          | HTTP-CD-15                                                    |
+| `exactlyLike`                                                                               | FN-CD-13                                                      |
+| `shapedLike`                                                                                | HTTP-CD-02, FN-CD-08                                          |
+| `and`                                                                                       | FN-CD-11, FN-CD-13                                            |
+| `namedMatch`                                                                                | HTTP-CD-01, FN-CD-04                                          |
+| `referenceMatch`                                                                            | HTTP-CD-02                                                    |
+| `withExample`                                                                               | FN-CD-12, FN-CD-13                                            |
+| `changeLogLevel`                                                                            | CORE-RPT-05                                                   |
+| `stateVariable`                                                                             | HTTP-CD-06…10                                                 |
+| `stringStateVariable`                                                                       | JS only, no case (it matches the same way as `stateVariable`) |
+| `httpRequest`, `httpResponse`                                                               | HTTP-CD-\*, HTTP-SD-\* (through the interactions)             |
+| `httpStatusCode` (a list of codes; a single code is the literal status in every other case) | HTTP-CD-04                                                    |
+| `bearerTokenHeaderValue`                                                                    | HTTP-CD-11                                                    |
+| `basicAuthHeaderValue`                                                                      | HTTP-CD-12                                                    |
+| `functionArguments`, `functionNamedArguments`, `functionReturnValue`, `functionThrownError` | FN-CD-\*, FN-ID-\* (through the interactions)                 |
+| `willSendHttpRequest`                                                                       | HTTP-CD-\*                                                    |
+| `willReceiveHttpRequest`                                                                    | HTTP-SD-\*                                                    |
+| `willCallFunction`                                                                          | FN-CD-01…06, FN-CD-11…13                                      |
+| `willCallFunctionWithNamedArguments`                                                        | FN-CD-09                                                      |
+| `willCallThrowingFunction`                                                                  | FN-CD-07, FN-CD-08                                            |
+| `willCallThrowingFunctionWithNamedArguments`                                                | FN-CD-10                                                      |
+| `willReceiveFunctionCall`                                                                   | FN-ID-01, FN-ID-02, FN-ID-08                                  |
+| `willReceiveNamedArgumentsToFunctionCall`                                                   | FN-ID-03, FN-ID-06                                            |
+| `willReceiveFunctionCallAndThrow`                                                           | FN-ID-04, FN-ID-05                                            |
+| `willReceiveNamedArgumentsToFunctionCallAndThrow`                                           | FN-ID-07                                                      |
+| `inState`                                                                                   | HTTP-CD-01, FN-CD-06                                          |
+| `inStateWithVariables`                                                                      | HTTP-CD-06…10                                                 |
 
 Variants that are idiom are fine (for example, JS folds
 `arrayEachEntryMatchesWithExample` into an optional `example` argument of
