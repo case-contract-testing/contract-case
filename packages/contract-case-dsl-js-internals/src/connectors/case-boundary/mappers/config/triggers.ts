@@ -1,5 +1,3 @@
-import { inspect } from 'node:util';
-
 import {
   BoundaryResult,
   BoundarySuccess,
@@ -17,8 +15,11 @@ import {
   FunctionCompletedExceptionally,
 } from '../../../../entities/index.js';
 import { mapSuccessWithAny } from '../boundaryResultToJs.js';
-import { isAssertionError } from './isAssertionError.js';
-import { makeTriggerFailure, makeVerifyFailure } from './triggerFailures.js';
+import {
+  makeTriggerFailure,
+  makeUnexpectedSuccessFailure,
+  makeVerifyFailure,
+} from './triggerFailures.js';
 
 const mapSetup = <C extends Record<string, string>>(
   setup: BoundarySetupInfo,
@@ -110,10 +111,6 @@ const mapTestResult = (
 /**
  * Combines a trigger that is expected to fail with the function that tests its
  * error.
- *
- * An assertion failure in the trigger isn't passed to the `testErrorFunction`,
- * because it's a failure of the user's test, and not the error that the code
- * under test produced.
  */
 export const mapFailingTrigger =
   <R, C extends Record<string, string>>(
@@ -124,17 +121,8 @@ export const mapFailingTrigger =
     callTrigger(trigger, mapSetup<C>(setup)).then<
       BoundaryResult,
       BoundaryResult
-    >(
-      (data) =>
-        makeTriggerFailure(
-          new Error(
-            `Expected the trigger to throw an error, but it returned successfully. The result was: ${inspect(data)}`,
-          ),
-        ),
-      (error) =>
-        isAssertionError(error)
-          ? makeTriggerFailure(error)
-          : mapTestResult(() => testErrorFunction(error, mapSetup<C>(setup))),
+    >(makeUnexpectedSuccessFailure, (error) =>
+      mapTestResult(() => testErrorFunction(error, mapSetup<C>(setup))),
     );
 
 export const mapSuccessTrigger =
