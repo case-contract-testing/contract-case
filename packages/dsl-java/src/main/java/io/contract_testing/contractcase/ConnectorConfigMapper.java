@@ -11,9 +11,6 @@ import org.jetbrains.annotations.NotNull;
 
 class ConnectorConfigMapper {
 
-  // The connector takes a trigger and its test response as a single function, so the core never
-  // sees a trigger without one. That's why the core's error codes for this are raised here.
-
   static <T> ContractCaseConnectorConfig mapSuccessExample(
       final IndividualSuccessTestConfig<T> config,
       final String testRunId) {
@@ -23,6 +20,8 @@ class ConnectorConfigMapper {
       if (config.testResponse != null) {
         builder.triggerAndTest(BoundaryTriggerMapper.map(config.trigger, config.testResponse));
       } else {
+        // The connector takes a trigger and its testResponse as a single function, so the core
+        // never sees a trigger without one. That's why the core's error code is raised here.
         throw new ContractCaseConfigurationError(
             "Must specify `testResponse` if you are specifying a `trigger`",
             "MISSING_TEST_FUNCTION"
@@ -49,6 +48,8 @@ class ConnectorConfigMapper {
       if (config.testErrorResponse != null) {
         builder.triggerAndTest(BoundaryTriggerMapper.map(config.trigger, config.testErrorResponse));
       } else {
+        // The connector takes a trigger and its testErrorResponse as a single function, so the core
+        // never sees a trigger without one. That's why the core's error code is raised here.
         throw new ContractCaseConfigurationError(
             "Must specify `testErrorResponse` if you are specifying a `trigger`",
             "MISSING_TEST_FUNCTION"
