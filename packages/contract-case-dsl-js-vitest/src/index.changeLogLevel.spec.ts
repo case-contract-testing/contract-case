@@ -74,10 +74,13 @@ describe('[CORE-RPT-05] changeLogLevel', () => {
 
     expect(printer.logs).not.toEqual([]);
     // The wrapped matcher is the first argument, so its location is the
-    // arguments' location, then [0]. The arguments' own location can end with
-    // :and[0], so we need to look at the ] before it too.
+    // arguments' location, then [0], then the location that changeLogLevel adds.
+    // The arguments' own location can end with :and[0], so we need to look at
+    // the ] before the [0] too.
     expect(
-      printer.logs.filter(({ location }) => !location.endsWith('][0]')),
+      printer.logs.filter(
+        ({ location }) => !location.endsWith('][0]:cascadingContext'),
+      ),
     ).toEqual([]);
   });
 

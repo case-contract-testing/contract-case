@@ -71,9 +71,6 @@ const updateFunctions = (context: MatchContext) => {
  * and you set `_case:context:matchBy: 'type'` on a matcher, the matcher will receive
  * context for matching with `_case:context:matchBy: 'type'` instead of `'exact'`.
  *
- * If the matcher changes the log level, the returned context's logger uses the
- * new level. The context passed in (and so any sibling matcher) is unaffected.
- *
  * @internal
  *
  * @param caseNode - any descriptor
@@ -83,19 +80,10 @@ const updateFunctions = (context: MatchContext) => {
 export const foldIntoContext = (
   caseNode: AnyCaseMatcher | AnyMockDescriptor,
   context: MatchContext,
-): MatchContext => {
-  const nextContext = {
-    ...context,
-    ...contextProperties(caseNode),
-  };
-  // The logger and the lookup functions hold on to the context that they were
-  // made with, so they need to be made again if this node changes the log level.
-  // This runs for every node, so we don't remake them unless we have to.
-  return nextContext['_case:currentRun:context:logLevel'] !==
-    context['_case:currentRun:context:logLevel']
-    ? updateFunctions(nextContext)
-    : nextContext;
-};
+): MatchContext => ({
+  ...context,
+  ...contextProperties(caseNode),
+});
 
 let exampleId = 0;
 

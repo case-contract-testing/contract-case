@@ -90,8 +90,10 @@ public class ChangeLogLevelTest {
     printer.awaitUntil("a log", () -> !printer.logs().isEmpty());
     printer.settle();
     // The wrapped matcher is the first argument, so its location is the arguments' location, then
-    // [0]. The arguments' own location can end with :and[0], so we need to look at the ] before it.
-    assertThat(printer.locations).allSatisfy((location) -> assertThat(location).endsWith("][0]"));
+    // [0], then the location that changeLogLevel adds. The arguments' own location can end with
+    // :and[0], so we need to look at the ] before the [0] too.
+    assertThat(printer.locations).allSatisfy(
+        (location) -> assertThat(location).endsWith("][0]:cascadingContext"));
   }
 
   @Test

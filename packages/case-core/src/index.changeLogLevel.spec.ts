@@ -3,6 +3,7 @@ import { AnyCaseMatcherOrData } from '@contract-case/case-plugin-dsl-types';
 import {
   CASCADING_CONTEXT_MATCHER_TYPE,
   CoreCascadingMatcher,
+  STRING_MATCHER_TYPE,
 } from '@contract-case/case-entities-internal';
 
 import { WritingCaseContract } from './core';
@@ -21,6 +22,7 @@ const changeLogLevel = (
 
 describe('changeLogLevel', () => {
   let logLocations: string[];
+  let logMessages: string[];
 
   const checkWithLogLevel = async (
     logLevel: LogLevel,
@@ -33,8 +35,9 @@ describe('changeLogLevel', () => {
         providerName: 'test changeLogLevel provider',
       },
       writerDependencies({
-        log: (_level, _timestamp, _version, _typeString, location) => {
+        log: (_level, _timestamp, _version, _typeString, location, message) => {
           logLocations.push(location);
+          logMessages.push(message);
           return Promise.resolve();
         },
         printMatchError: () => Promise.resolve(),
@@ -45,11 +48,13 @@ describe('changeLogLevel', () => {
       ['tests'],
     );
     logLocations = [];
+    logMessages = [];
     await contract.checkMatch(matcher, actual);
   };
 
   beforeEach(() => {
     logLocations = [];
+    logMessages = [];
   });
 
   it('logs only the matchers below it', async () => {
@@ -76,6 +81,29 @@ describe('changeLogLevel', () => {
     expect(
       logLocations.filter((location) => location.includes('before')),
     ).not.toEqual([]);
+    expect(
+      logLocations.filter((location) => location.includes('after')),
+    ).not.toEqual([]);
+  });
+
+  it('can silence a direct child that is not a structure', async () => {
+    const messagesFromStringMatcher = () =>
+      logMessages.filter((message) => message.includes(STRING_MATCHER_TYPE));
+
+    // Confirm that the string matcher does log when it isn't silenced
+    await checkWithLogLevel(
+      'deepMaintainerDebug',
+      { loud: 'a' },
+      { loud: 'a' },
+    );
+    expect(messagesFromStringMatcher()).not.toEqual([]);
+
+    await checkWithLogLevel(
+      'deepMaintainerDebug',
+      { before: 1, quiet: changeLogLevel('none', 'a'), after: 2 },
+      { before: 1, quiet: 'a', after: 2 },
+    );
+    expect(messagesFromStringMatcher()).toEqual([]);
     expect(
       logLocations.filter((location) => location.includes('after')),
     ).not.toEqual([]);
