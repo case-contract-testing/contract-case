@@ -12,13 +12,13 @@ describe('defining a contract with no interactions', () => {
       providerName: 'empty contract provider',
     });
 
-  it('fails to write the contract with a NO_INTERACTIONS_DEFINED error code', async () => {
+  it('[CORE-CFG-01] fails to write the contract with a NO_INTERACTIONS_DEFINED error code', async () => {
     await expect(makeDefiner().endRecord()).rejects.toMatchObject({
       contractCaseErrorCode: ErrorCodes.configuration.NO_INTERACTIONS_DEFINED,
     });
   });
 
-  it('fails with a ContractCaseConfigurationError', async () => {
+  it('[CORE-CFG-01] fails with a ContractCaseConfigurationError', async () => {
     await expect(makeDefiner().endRecord()).rejects.toMatchObject({
       name: 'ContractCaseConfigurationError',
     });

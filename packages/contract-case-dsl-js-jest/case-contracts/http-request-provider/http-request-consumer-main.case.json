@@ -7,7 +7,7 @@
   "metadata": {
     "_case": {
       "version": "case-internal-tests",
-      "hash": "8e6213abbb7cfc5460d338b160a62fbfcd17c09bdc0eb7b996485ee683132ef4"
+      "hash": "62dd650d6ec15af5d512299fa25ba936d78301ae63cf0c3ee29d369810d13443"
     }
   },
   "matcherLookup": {
@@ -83,6 +83,48 @@
       },
       "_case:context:matchBy": "type"
     },
+    "matcher:an http \"GET\" request to \"/users/{{userId}}/tags\" without a body": {
+      "method": "GET",
+      "path": {
+        "_case:matcher:type": "_case:StringPrefix",
+        "_case:matcher:prefix": "/users/",
+        "_case:matcher:suffix": {
+          "_case:matcher:type": "_case:StringSuffix",
+          "_case:matcher:prefix": {
+            "_case:matcher:type": "_case:ContextVariable",
+            "_case:matcher:variableName": "userId"
+          },
+          "_case:matcher:suffix": "/tags",
+          "_case:matcher:resolvesTo": "string"
+        },
+        "_case:matcher:resolvesTo": "string"
+      },
+      "_case:matcher:type": "_case:HttpRequestMatcher"
+    },
+    "matcher:returns a (200) response with body an object shaped like {tags: an array where each entry matches <any string>}": {
+      "status": 200,
+      "body": {
+        "tags": {
+          "_case:matcher:type": "_case:ArrayEachEntryLike",
+          "_case:matcher:matcher": {
+            "_case:matcher:type": "_case:MatchString",
+            "_case:matcher:example": "someTag",
+            "_case:matcher:resolvesTo": "string",
+            "_case:context:matchBy": "type"
+          }
+        }
+      },
+      "_case:matcher:type": "_case:HttpResponseMatcher"
+    },
+    "variable:default:userId::test[6]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "123",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
     "matcher:an http \"GET\" request to \"/users\"?id={{userId}} without a body": {
       "method": "GET",
       "path": "/users",
@@ -104,7 +146,7 @@
       },
       "_case:matcher:type": "_case:HttpResponseMatcher"
     },
-    "variable:default:userId::test[6]": {
+    "variable:default:userId::test[7]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
         "_case:matcher:type": "_case:CascadingContext",
@@ -117,7 +159,7 @@
       "status": 404,
       "_case:matcher:type": "_case:HttpResponseMatcher"
     },
-    "variable:default:userId::test[7]": {
+    "variable:default:userId::test[8]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
         "_case:matcher:type": "_case:CascadingContext",
@@ -139,7 +181,7 @@
       },
       "_case:matcher:type": "_case:HttpRequestMatcher"
     },
-    "variable:default:userId::test[8]": {
+    "variable:default:userId::test[9]": {
       "_case:matcher:type": "_case:CascadingContext",
       "_case:matcher:child": {
         "_case:matcher:type": "_case:CascadingContext",
@@ -154,6 +196,162 @@
         "_case:matcher:type": "_case:StringPrefix",
         "_case:matcher:prefix": "/users/",
         "_case:matcher:suffix": "123",
+        "_case:matcher:resolvesTo": "string"
+      },
+      "_case:matcher:type": "_case:HttpRequestMatcher"
+    },
+    "matcher:an http \"GET\" request to \"/health\" with the following headers an object shaped like {authorization: \"Bearer <any string>\"} without a body": {
+      "method": "GET",
+      "path": "/health",
+      "headers": {
+        "authorization": {
+          "_case:matcher:type": "_case:StringPrefix",
+          "_case:matcher:prefix": "Bearer ",
+          "_case:matcher:suffix": {
+            "_case:matcher:type": "_case:MatchString",
+            "_case:matcher:example": "token",
+            "_case:matcher:resolvesTo": "string",
+            "_case:context:matchBy": "type"
+          },
+          "_case:matcher:resolvesTo": "string"
+        }
+      },
+      "_case:matcher:type": "_case:HttpRequestMatcher"
+    },
+    "matcher:an http \"GET\" request to \"/health\" with the following headers an object shaped like {authorization: \"Basic http basic auth with username='<any string>' and password=<any string>\"} without a body": {
+      "method": "GET",
+      "path": "/health",
+      "headers": {
+        "authorization": {
+          "_case:matcher:type": "_case:StringPrefix",
+          "_case:matcher:prefix": "Basic ",
+          "_case:matcher:suffix": {
+            "_case:matcher:type": "_case:HttpBasicAuth",
+            "_case:matcher:username": {
+              "_case:matcher:type": "_case:MatchString",
+              "_case:matcher:example": "user",
+              "_case:matcher:resolvesTo": "string",
+              "_case:context:matchBy": "type"
+            },
+            "_case:matcher:password": {
+              "_case:matcher:type": "_case:MatchString",
+              "_case:matcher:example": "pass",
+              "_case:matcher:resolvesTo": "string",
+              "_case:context:matchBy": "type"
+            },
+            "_case:matcher:resolvesTo": "string"
+          },
+          "_case:matcher:resolvesTo": "string"
+        }
+      },
+      "_case:matcher:type": "_case:HttpRequestMatcher"
+    },
+    "matcher:an http \"POST\" request to \"/users\" with the following headers an object shaped like {content-type: \"application/json\"} and body an object shaped like {name: <any string>}": {
+      "method": "POST",
+      "path": "/users",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "john smith",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        }
+      },
+      "_case:matcher:type": "_case:HttpRequestMatcher"
+    },
+    "matcher:returns a (201) response with body an object shaped like {active: <any boolean>,name: <any string>,score: <any number>,userId: <any string>}": {
+      "status": 201,
+      "body": {
+        "active": {
+          "_case:matcher:type": "_case:MatchBoolean",
+          "_case:matcher:example": true,
+          "_case:context:matchBy": "type",
+          "_case:matcher:resolvesTo": "boolean"
+        },
+        "name": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "john smith",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        },
+        "score": {
+          "_case:matcher:type": "_case:MatchNumber",
+          "_case:matcher:example": 0.5,
+          "_case:matcher:resolvesTo": "number",
+          "_case:context:matchBy": "type"
+        },
+        "userId": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "123",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        }
+      },
+      "_case:matcher:type": "_case:HttpResponseMatcher"
+    },
+    "matcher:an http \"POST\" request to \"/users\" and body an object shaped like {avatar: base64 encoded string '<any string>',name: <any string>,preferences: json stringified 'an object shaped like {theme: <any string>}'}": {
+      "method": "POST",
+      "path": "/users",
+      "body": {
+        "avatar": {
+          "_case:matcher:type": "_case:Base64Encoded",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:MatchString",
+            "_case:matcher:example": "picture",
+            "_case:matcher:resolvesTo": "string",
+            "_case:context:matchBy": "type"
+          },
+          "_case:matcher:resolvesTo": "string"
+        },
+        "name": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "john smith",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        },
+        "preferences": {
+          "_case:matcher:type": "_case:JsonEncoded",
+          "_case:matcher:child": {
+            "theme": {
+              "_case:matcher:type": "_case:MatchString",
+              "_case:matcher:example": "dark",
+              "_case:matcher:resolvesTo": "string",
+              "_case:context:matchBy": "type"
+            }
+          },
+          "_case:matcher:resolvesTo": "string"
+        }
+      },
+      "_case:matcher:type": "_case:HttpRequestMatcher"
+    },
+    "variable:default:userId::test[14]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "123",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "matcher:an http \"GET\" request to \"/users/uriEncoded string '<any string>'\" without a body": {
+      "method": "GET",
+      "path": {
+        "_case:matcher:type": "_case:StringPrefix",
+        "_case:matcher:prefix": "/users/",
+        "_case:matcher:suffix": {
+          "_case:matcher:type": "_case:UrlEncodedString",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:MatchString",
+            "_case:matcher:example": "john smith",
+            "_case:matcher:resolvesTo": "string",
+            "_case:context:matchBy": "type"
+          },
+          "_case:matcher:accepts": "string",
+          "_case:matcher:resolvesTo": "string"
+        },
         "_case:matcher:resolvesTo": "string"
       },
       "_case:matcher:type": "_case:HttpRequestMatcher"
@@ -431,6 +629,82 @@
         },
         "request": {
           "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"GET\" request to \"/users/{{userId}}/tags\" without a body",
+          "_case:matcher:child": {
+            "method": "GET",
+            "path": {
+              "_case:matcher:type": "_case:StringPrefix",
+              "_case:matcher:prefix": "/users/",
+              "_case:matcher:suffix": {
+                "_case:matcher:type": "_case:StringSuffix",
+                "_case:matcher:prefix": {
+                  "_case:matcher:type": "_case:ContextVariable",
+                  "_case:matcher:variableName": "userId"
+                },
+                "_case:matcher:suffix": "/tags",
+                "_case:matcher:resolvesTo": "string"
+              },
+              "_case:matcher:resolvesTo": "string"
+            },
+            "_case:matcher:type": "_case:HttpRequestMatcher"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (200) response with body an object shaped like {tags: an array where each entry matches <any string>}",
+          "_case:matcher:child": {
+            "status": 200,
+            "body": {
+              "tags": {
+                "_case:matcher:type": "_case:ArrayEachEntryLike",
+                "_case:matcher:matcher": {
+                  "_case:matcher:type": "_case:MatchString",
+                  "_case:matcher:example": "someTag",
+                  "_case:matcher:resolvesTo": "string",
+                  "_case:context:matchBy": "type"
+                }
+              }
+            },
+            "_case:matcher:type": "_case:HttpResponseMatcher"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "Server is up"
+        },
+        {
+          "_case:state:type": "_case:StateWithVariables",
+          "stateName": "A user exists",
+          "variables": {
+            "userId": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "123",
+              "_case:context:matchBy": "type"
+            }
+          }
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpClient",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockHttpServer",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockHttpClient",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
           "_case:matcher:uniqueName": "an http \"GET\" request to \"/users\"?id={{userId}} without a body",
           "_case:matcher:child": {
             "method": "GET",
@@ -626,6 +900,372 @@
               "_case:matcher:type": "_case:StringPrefix",
               "_case:matcher:prefix": "/users/",
               "_case:matcher:suffix": "123",
+              "_case:matcher:resolvesTo": "string"
+            },
+            "_case:matcher:type": "_case:HttpRequestMatcher"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (404) response without a body",
+          "_case:matcher:child": {
+            "status": 404,
+            "_case:matcher:type": "_case:HttpResponseMatcher"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "Server is up"
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpClient",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockHttpServer",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockHttpClient",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"GET\" request to \"/health\" with the following headers an object shaped like {authorization: \"Bearer <any string>\"} without a body",
+          "_case:matcher:child": {
+            "method": "GET",
+            "path": "/health",
+            "headers": {
+              "authorization": {
+                "_case:matcher:type": "_case:StringPrefix",
+                "_case:matcher:prefix": "Bearer ",
+                "_case:matcher:suffix": {
+                  "_case:matcher:type": "_case:MatchString",
+                  "_case:matcher:example": "token",
+                  "_case:matcher:resolvesTo": "string",
+                  "_case:context:matchBy": "type"
+                },
+                "_case:matcher:resolvesTo": "string"
+              }
+            },
+            "_case:matcher:type": "_case:HttpRequestMatcher"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (200) response with body an object shaped like {status: \"up\"}",
+          "_case:matcher:child": {
+            "status": 200,
+            "body": {
+              "status": "up"
+            },
+            "_case:matcher:type": "_case:HttpResponseMatcher"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "Server is up"
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpClient",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockHttpServer",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockHttpClient",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"GET\" request to \"/health\" with the following headers an object shaped like {authorization: \"Basic http basic auth with username='<any string>' and password=<any string>\"} without a body",
+          "_case:matcher:child": {
+            "method": "GET",
+            "path": "/health",
+            "headers": {
+              "authorization": {
+                "_case:matcher:type": "_case:StringPrefix",
+                "_case:matcher:prefix": "Basic ",
+                "_case:matcher:suffix": {
+                  "_case:matcher:type": "_case:HttpBasicAuth",
+                  "_case:matcher:username": {
+                    "_case:matcher:type": "_case:MatchString",
+                    "_case:matcher:example": "user",
+                    "_case:matcher:resolvesTo": "string",
+                    "_case:context:matchBy": "type"
+                  },
+                  "_case:matcher:password": {
+                    "_case:matcher:type": "_case:MatchString",
+                    "_case:matcher:example": "pass",
+                    "_case:matcher:resolvesTo": "string",
+                    "_case:context:matchBy": "type"
+                  },
+                  "_case:matcher:resolvesTo": "string"
+                },
+                "_case:matcher:resolvesTo": "string"
+              }
+            },
+            "_case:matcher:type": "_case:HttpRequestMatcher"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (200) response with body an object shaped like {status: \"up\"}",
+          "_case:matcher:child": {
+            "status": 200,
+            "body": {
+              "status": "up"
+            },
+            "_case:matcher:type": "_case:HttpResponseMatcher"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "Server is up"
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpClient",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockHttpServer",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockHttpClient",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"POST\" request to \"/users\" with the following headers an object shaped like {content-type: \"application/json\"} and body an object shaped like {name: <any string>}",
+          "_case:matcher:child": {
+            "method": "POST",
+            "path": "/users",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "name": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "john smith",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              }
+            },
+            "_case:matcher:type": "_case:HttpRequestMatcher"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (201) response with body an object shaped like {active: <any boolean>,name: <any string>,score: <any number>,userId: <any string>}",
+          "_case:matcher:child": {
+            "status": 201,
+            "body": {
+              "active": {
+                "_case:matcher:type": "_case:MatchBoolean",
+                "_case:matcher:example": true,
+                "_case:context:matchBy": "type",
+                "_case:matcher:resolvesTo": "boolean"
+              },
+              "name": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "john smith",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              },
+              "score": {
+                "_case:matcher:type": "_case:MatchNumber",
+                "_case:matcher:example": 0.5,
+                "_case:matcher:resolvesTo": "number",
+                "_case:context:matchBy": "type"
+              },
+              "userId": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "123",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              }
+            },
+            "_case:matcher:type": "_case:HttpResponseMatcher"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "Server is up"
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpClient",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockHttpServer",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockHttpClient",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"POST\" request to \"/users\" and body an object shaped like {avatar: base64 encoded string '<any string>',name: <any string>,preferences: json stringified 'an object shaped like {theme: <any string>}'}",
+          "_case:matcher:child": {
+            "method": "POST",
+            "path": "/users",
+            "body": {
+              "avatar": {
+                "_case:matcher:type": "_case:Base64Encoded",
+                "_case:matcher:child": {
+                  "_case:matcher:type": "_case:MatchString",
+                  "_case:matcher:example": "picture",
+                  "_case:matcher:resolvesTo": "string",
+                  "_case:context:matchBy": "type"
+                },
+                "_case:matcher:resolvesTo": "string"
+              },
+              "name": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "john smith",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              },
+              "preferences": {
+                "_case:matcher:type": "_case:JsonEncoded",
+                "_case:matcher:child": {
+                  "theme": {
+                    "_case:matcher:type": "_case:MatchString",
+                    "_case:matcher:example": "dark",
+                    "_case:matcher:resolvesTo": "string",
+                    "_case:context:matchBy": "type"
+                  }
+                },
+                "_case:matcher:resolvesTo": "string"
+              }
+            },
+            "_case:matcher:type": "_case:HttpRequestMatcher"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (201) response with body an object shaped like {active: <any boolean>,name: <any string>,score: <any number>,userId: <any string>}",
+          "_case:matcher:child": {
+            "status": 201,
+            "body": {
+              "active": {
+                "_case:matcher:type": "_case:MatchBoolean",
+                "_case:matcher:example": true,
+                "_case:context:matchBy": "type",
+                "_case:matcher:resolvesTo": "boolean"
+              },
+              "name": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "john smith",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              },
+              "score": {
+                "_case:matcher:type": "_case:MatchNumber",
+                "_case:matcher:example": 0.5,
+                "_case:matcher:resolvesTo": "number",
+                "_case:context:matchBy": "type"
+              },
+              "userId": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "123",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              }
+            },
+            "_case:matcher:type": "_case:HttpResponseMatcher"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "Server is up"
+        },
+        {
+          "_case:state:type": "_case:StateWithVariables",
+          "stateName": "No users exist",
+          "variables": {
+            "userId": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "123",
+              "_case:context:matchBy": "type"
+            }
+          }
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpClient",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockHttpServer",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "write": {
+            "type": "_case:MockHttpClient",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"GET\" request to \"/users/uriEncoded string '<any string>'\" without a body",
+          "_case:matcher:child": {
+            "method": "GET",
+            "path": {
+              "_case:matcher:type": "_case:StringPrefix",
+              "_case:matcher:prefix": "/users/",
+              "_case:matcher:suffix": {
+                "_case:matcher:type": "_case:UrlEncodedString",
+                "_case:matcher:child": {
+                  "_case:matcher:type": "_case:MatchString",
+                  "_case:matcher:example": "john smith",
+                  "_case:matcher:resolvesTo": "string",
+                  "_case:context:matchBy": "type"
+                },
+                "_case:matcher:accepts": "string",
+                "_case:matcher:resolvesTo": "string"
+              },
               "_case:matcher:resolvesTo": "string"
             },
             "_case:matcher:type": "_case:HttpRequestMatcher"

@@ -1,4 +1,5 @@
 import {
+  ContractCaseDefiner,
   willCallFunction,
   FunctionExecutorConfig,
   defineContract,
@@ -45,4 +46,57 @@ describe('definition with a loaded plugin', () => {
       });
     },
   );
+});
+
+describe('the ways of packaging a plugin', () => {
+  // These never call endRecord(), so they don't write a contract
+  const makeDefiner = () =>
+    new ContractCaseDefiner({
+      consumerName: 'plugin packaging consumer',
+      providerName: 'plugin packaging provider',
+      testRunId:
+        process.env['JEST_WORKER_ID'] || 'JEST_WORKER_ID_WAS_UNDEFINED',
+      publish: 'NEVER',
+      printResults: false,
+    });
+
+  // The default export is CORE-PLG-01
+  ['module-exports', 'esm-default', 'named-exports'].forEach((entryPoint) => {
+    it(`[CORE-PLG-04] loads a plugin packaged as ${entryPoint}`, async () => {
+      const contract = makeDefiner();
+      await contract.loadPlugins(
+        `@contract-case/test-plugin-fixture/${entryPoint}`,
+      );
+
+      const returnValues: unknown[] = [];
+      await contract.runInteraction(
+        {
+          definition: willCallFunction({
+            arguments: [],
+            returnValue: {
+              '_case:matcher:type': `test-fixture:${entryPoint}:Matcher`,
+            },
+            functionName: 'returnsPluginMatchedValue',
+          }),
+        },
+        {
+          trigger: async (setup: FunctionExecutorConfig) =>
+            setup.getFunction(setup.mock.functionHandle)(),
+          testResponse: (returnValue) => {
+            returnValues.push(returnValue);
+          },
+        },
+      );
+      expect(returnValues).toEqual([`stripped-by-${entryPoint}`]);
+    });
+  });
+
+  it("[CORE-PLG-05] fails to load a package that isn't a plugin", async () => {
+    const packageName = '@contract-case/test-plugin-fixture/not-a-plugin';
+    await expect(makeDefiner().loadPlugins(packageName)).rejects.toMatchObject({
+      name: 'ContractCaseConfigurationError',
+      contractCaseErrorCode: 'INVALID_PLUGIN_MODULE',
+      message: expect.stringContaining(packageName),
+    });
+  });
 });

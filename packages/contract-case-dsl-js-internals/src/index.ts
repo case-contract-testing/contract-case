@@ -13,6 +13,7 @@ export {
 export { makeBoundaryFailure } from './connectors/case-boundary/mappers/jsErrorToBoundary.js';
 export { mapInvokeableFunction } from './connectors/case-boundary/mappers/invokeableFunction.js';
 export { mapContractVerificationHandles } from './connectors/case-boundary/mappers/verificationHandles.js';
+export { mapVerificationResult } from './connectors/case-boundary/mappers/verificationResult.js';
 export {
   mapConfig,
   mapSuccessConfig,
@@ -24,6 +25,7 @@ export {
   defaultPrinter,
   crashPrinter,
 } from './connectors/defaultTestPrinter.js';
+export type { ContractCasePrinter } from './connectors/defaultTestPrinter.js';
 export { errorHandler, errorReporter } from './connectors/handler.js';
 
 // Entity types (shared between internal and user-facing code)

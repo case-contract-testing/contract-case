@@ -1,31 +1,26 @@
 package io.contract_testing.contractcase.test.function.verification;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
-import io.contract_testing.contractcase.configuration.InvokableFunctions.InvokableFunction1;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.configuration.StateHandler;
-import java.util.function.Function;
-import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 public class RepeatStateCallerPrepareVerificationTest {
 
-  static final ObjectMapper mapper = new ObjectMapper();
-
   private static final ContractVerifier contract = new ContractVerifier(ContractCaseConfigBuilder.aContractCaseConfig()
-      .consumerName("Java Repeated State Caller Example")
-      .providerName("Java Repeated State Implementer Example")
+      .consumerName("repeated state caller")
+      .providerName("repeated state implementer")
       .publish(PublishType.NEVER)
       .build());
 
   Integer value = 0;
 
   @Test
-  public void testVerify() throws InterruptedException {
+  @DisplayName("[CORE-STATE-14] many states don't interfere (verifier), prepared")
+  public void testVerify() {
     contract.registerFunction("getValue", () -> {
       return "" + value;
     });
@@ -47,30 +42,6 @@ public class RepeatStateCallerPrepareVerificationTest {
       contract.runPreparedTest(test);
     }
     contract.close();
-  }
-
-  private static @NotNull <R> InvokableFunction1<?> convertJsonIntegerArg(Function<Integer, R> functionUnderTest) {
-    return (String a) -> {
-      try {
-        var arg1 = mapper.readValue(a, Integer.class);
-        return mapper.writeValueAsString(functionUnderTest.apply(arg1));
-      } catch (JsonProcessingException e) {
-        throw new RuntimeException("Unable to parse argument");
-      }
-    };
-  }
-
-  @NotNull
-  private static <R, E extends Exception> InvokableFunction1<E> convertJsonStringArgs(
-      InvokableFunction1<E> functionUnderTest) {
-    return (String a) -> {
-      try {
-        var arg1 = mapper.readValue(a, String.class);
-        return mapper.writeValueAsString(functionUnderTest.apply(arg1));
-      } catch (JsonProcessingException e) {
-        throw new RuntimeException("Unable to parse argument");
-      }
-    };
   }
 
   @AfterAll

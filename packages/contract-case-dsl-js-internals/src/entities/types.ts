@@ -60,3 +60,25 @@ export type VerificationHandle = {
   readonly metadata: ContractMetadata;
   readonly testHandles: VerificationTestHandle[];
 };
+
+/** Returned by ContractCase when a prepared verification is closed */
+export type VerificationResult = {
+  /** The path to the contract file that was verified */
+  readonly contractPath: string;
+  /** The names of the consumer and provider for this contract */
+  readonly description: ContractDescription;
+  /** The consumer slug (ie, the consumer part of the filename), normalised
+   * however ContractCase chose to normalise it */
+  readonly consumerSlug: string;
+  /** The provider slug (ie, the provider part of the filepath), normalised
+   * however ContractCase chose to normalise it */
+  readonly providerSlug: string;
+  /** The metadata from this contract */
+  readonly metadata: ContractMetadata;
+  /**
+   * Whether the verification passed (`'COMPATIBLE'`), or failed
+   * (`'INCOMPATIBLE'`). If it failed, the two services can't be safely deployed
+   * against each other.
+   */
+  readonly compatibility: 'COMPATIBLE' | 'INCOMPATIBLE';
+};

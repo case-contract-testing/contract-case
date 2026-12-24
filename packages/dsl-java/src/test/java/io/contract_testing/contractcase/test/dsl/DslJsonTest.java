@@ -1,0 +1,48 @@
+package io.contract_testing.contractcase.test.dsl;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.contract_testing.contractcase.dsl.interactions.functions.WillCallFunction;
+import io.contract_testing.contractcase.dsl.interactions.functions.WillReceiveFunctionCall;
+import io.contract_testing.contractcase.dsl.matchers.strings.AnyString;
+import io.contract_testing.contractcase.dsl.states.InStateWithVariables;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Specific to the Java wrapper: the JSON that DSL objects are written as, where the contracts don't
+ * already cover it.
+ */
+public class DslJsonTest {
+
+  private static final ObjectMapper mapper = new ObjectMapper();
+
+  private static JsonNode json(Object value) {
+    return mapper.valueToTree(value);
+  }
+
+  @Test
+  @DisplayName("state variables that are already matchers aren't changed")
+  void matcherStateVariablesAreNotWrapped() {
+    var matcher = new AnyString("123");
+
+    assertThat(json(new InStateWithVariables("A user exists", Map.of("userId", matcher)))
+        .at("/variables/userId")).isEqualTo(json(matcher));
+  }
+
+  @Test
+  @DisplayName("function interactions accept null return values from the builder and constructor")
+  void nullReturnValues() {
+    assertThat(json(WillCallFunction.builder()
+        .functionName("zeroArgs")
+        .arguments(List.of())
+        .returnValue(null)
+        .build()).at("/response/success").isNull()).isTrue();
+    assertThat(json(new WillReceiveFunctionCall("zeroArgs", List.of(), null))
+        .at("/response/success").isNull()).isTrue();
+  }
+}

@@ -82,6 +82,9 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    // Writes a fixed version into contracts, so that the committed ones don't change with every
+    // release, and can be compared with the contracts from the other wrappers
+    environment 'CASE_MAINTAINER_TESTING_VERSION_OVERRIDE', 'true'
     testLogging {
         showStandardStreams = true
         events("failed", "standard_out", "standard_error")
