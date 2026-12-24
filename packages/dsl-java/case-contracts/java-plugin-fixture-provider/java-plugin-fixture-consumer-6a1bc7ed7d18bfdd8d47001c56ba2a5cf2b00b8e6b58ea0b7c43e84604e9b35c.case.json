@@ -1,37 +1,30 @@
 {
   "contractType": "case::contract",
   "description": {
-    "consumerName": "Write Hash Only",
-    "providerName": "No Provider"
+    "consumerName": "Java Plugin Fixture Consumer",
+    "providerName": "Java Plugin Fixture Provider"
   },
   "metadata": {
     "_case": {
       "version": "0.31.4",
-      "hash": "9a0024f5651eb048f088247abc33ed13e93867410b4f479ab46f84acef9d25f5"
+      "hash": "6a1bc7ed7d18bfdd8d47001c56ba2a5cf2b00b8e6b58ea0b7c43e84604e9b35c"
     }
   },
   "matcherLookup": {
-    "matcher:returns null": {
+    "matcher:returns test fixture default-export": {
       "_case:matcher:type": "_case:FunctionResultMatcher",
       "success": {
-        "_case:context:matchBy": "type",
-        "_case:matcher:resolvesTo": "null",
-        "_case:matcher:type": "_case:MatchNull"
+        "_case:matcher:type": "test-fixture:default-export:Matcher"
       }
     },
-    "matcher:An invocation of NoArgFunction()": {
+    "matcher:An invocation of returnsPluginMatchedValue()": {
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": []
     }
   },
   "examples": [
     {
-      "states": [
-        {
-          "_case:state:type": "_case:NamedState",
-          "stateName": "The map is null"
-        }
-      ],
+      "states": [],
       "mock": {
         "_case:mock:type": "_case:MockFunctionExecution",
         "_case:run:context:setup": {
@@ -46,10 +39,10 @@
             "type": "_case:MockFunctionExecution"
           }
         },
-        "functionName": "NoArgFunction",
+        "functionName": "returnsPluginMatchedValue",
         "request": {
           "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of NoArgFunction()",
+          "_case:matcher:uniqueName": "An invocation of returnsPluginMatchedValue()",
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionArgumentsMatcher",
             "arguments": []
@@ -57,13 +50,11 @@
         },
         "response": {
           "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "returns null",
+          "_case:matcher:uniqueName": "returns test fixture default-export",
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionResultMatcher",
             "success": {
-              "_case:context:matchBy": "type",
-              "_case:matcher:resolvesTo": "null",
-              "_case:matcher:type": "_case:MatchNull"
+              "_case:matcher:type": "test-fixture:default-export:Matcher"
             }
           }
         }

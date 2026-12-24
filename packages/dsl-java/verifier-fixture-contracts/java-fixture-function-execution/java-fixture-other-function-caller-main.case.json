@@ -1,35 +1,28 @@
 {
   "contractType": "case::contract",
   "description": {
-    "consumerName": "Java Plugin Fixture Consumer",
-    "providerName": "Java Plugin Fixture Provider"
+    "consumerName": "Java Fixture Other Function Caller",
+    "providerName": "Java Fixture Function Execution"
   },
   "metadata": {
     "_case": {
-      "version": "0.30.1",
-      "hash": "c3f3a15841928272758ddbbaf78dbc7c6461e634548edbca9cb3cf877fce0730"
+      "version": "0.31.4",
+      "hash": "bee39895c146d2341227f527f6b95e257fe8d798ebc98d78a0fe0b7a6e19c57b"
     }
   },
   "matcherLookup": {
-    "matcher:returns test fixture default-export": {
+    "matcher:returns null": {
       "_case:matcher:type": "_case:FunctionResultMatcher",
-      "success": {
-        "_case:matcher:type": "test-fixture:default-export:Matcher"
-      }
+      "success": null
     },
-    "matcher:An invocation of ReturnsPluginMatchedValue()": {
+    "matcher:An invocation of zeroArgs()": {
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": []
     }
   },
   "examples": [
     {
-      "states": [
-        {
-          "_case:state:type": "_case:NamedState",
-          "stateName": "The plugin fixture is loaded"
-        }
-      ],
+      "states": [],
       "mock": {
         "_case:mock:type": "_case:MockFunctionExecution",
         "_case:run:context:setup": {
@@ -44,10 +37,10 @@
             "type": "_case:MockFunctionExecution"
           }
         },
-        "functionName": "ReturnsPluginMatchedValue",
+        "functionName": "zeroArgs",
         "request": {
           "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of ReturnsPluginMatchedValue()",
+          "_case:matcher:uniqueName": "An invocation of zeroArgs()",
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionArgumentsMatcher",
             "arguments": []
@@ -55,12 +48,10 @@
         },
         "response": {
           "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "returns test fixture default-export",
+          "_case:matcher:uniqueName": "returns null",
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionResultMatcher",
-            "success": {
-              "_case:matcher:type": "test-fixture:default-export:Matcher"
-            }
+            "success": null
           }
         }
       },

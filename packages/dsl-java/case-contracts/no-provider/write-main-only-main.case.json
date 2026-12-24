@@ -6,41 +6,23 @@
   },
   "metadata": {
     "_case": {
-      "version": "0.27.3",
-      "hash": "d6b9a2a9fbcb3179c8c0fe02931cab2399257ecab9f3b5fe58e1fa1f5f503a56"
+      "version": "0.31.4",
+      "hash": "cc69f9bcd6fe321340394a56e3a338db80eb0b9b97b06bad0ed8d5d36e4c660f"
     }
   },
   "matcherLookup": {
-    "matcher:void": {
-      "_case:context:matchBy": "type",
-      "_case:matcher:resolvesTo": "null",
-      "_case:matcher:type": "_case:MatchNull"
-    },
     "matcher:returns null": {
       "_case:matcher:type": "_case:FunctionResultMatcher",
-      "success": {
-        "_case:matcher:child": {
-          "_case:context:matchBy": "type",
-          "_case:matcher:resolvesTo": "null",
-          "_case:matcher:type": "_case:MatchNull"
-        },
-        "_case:matcher:type": "_case:Lookup",
-        "_case:matcher:uniqueName": "void"
-      }
+      "success": null
     },
-    "matcher:An invocation of NoArgFunction()": {
+    "matcher:An invocation of zeroArgs()": {
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": []
     }
   },
   "examples": [
     {
-      "states": [
-        {
-          "_case:state:type": "_case:NamedState",
-          "stateName": "The map is null"
-        }
-      ],
+      "states": [],
       "mock": {
         "_case:mock:type": "_case:MockFunctionExecution",
         "_case:run:context:setup": {
@@ -55,10 +37,10 @@
             "type": "_case:MockFunctionExecution"
           }
         },
-        "functionName": "NoArgFunction",
+        "functionName": "zeroArgs",
         "request": {
           "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of NoArgFunction()",
+          "_case:matcher:uniqueName": "An invocation of zeroArgs()",
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionArgumentsMatcher",
             "arguments": []
@@ -69,15 +51,7 @@
           "_case:matcher:uniqueName": "returns null",
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionResultMatcher",
-            "success": {
-              "_case:matcher:child": {
-                "_case:context:matchBy": "type",
-                "_case:matcher:resolvesTo": "null",
-                "_case:matcher:type": "_case:MatchNull"
-              },
-              "_case:matcher:type": "_case:Lookup",
-              "_case:matcher:uniqueName": "void"
-            }
+            "success": null
           }
         }
       },

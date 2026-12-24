@@ -1,0 +1,233 @@
+package io.contract_testing.contractcase.test.verifierfixture;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.NullNode;
+import io.contract_testing.contractcase.ContractDefiner;
+import io.contract_testing.contractcase.InteractionDefinition;
+import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
+import io.contract_testing.contractcase.configuration.ContractToWrite;
+import io.contract_testing.contractcase.configuration.IndividualSuccessTestConfig.IndividualSuccessTestConfigBuilder;
+import io.contract_testing.contractcase.configuration.PublishType;
+import io.contract_testing.contractcase.dsl.interactions.functions.WillCallFunction;
+import io.contract_testing.contractcase.dsl.interactions.functions.WillReceiveFunctionCall;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Writes the small fixture contracts in <code>verifier-fixture-contracts/</code>, which the
+ * verifier feature tests (VER-14, VER-16, LOG-02 and LOG-04) verify.
+ * <p>
+ * These fixtures are kept separate from the main FC / FI contracts, so that those can change
+ * without breaking the verifier feature tests. The directory holds one function caller contract
+ * (FC-01 and FC-02), a second function caller contract for the same provider with a different
+ * consumer (FC-01 only), and one function implementer contract (FI-01 and FI-02). Only the main
+ * contract files are written, so each contract appears in the directory exactly once.
+ * <p>
+ * To regenerate the fixtures after changing an interaction here, run this test once with the
+ * environment variable <code>CASE_changedContracts=OVERWRITE</code>, and commit the result.
+ */
+public class VerifierFixtureContractsDefineTest {
+
+  public static final String CONTRACT_DIR = "verifier-fixture-contracts";
+
+  public static final String FC_CONSUMER = "Java Fixture Function Caller";
+  public static final String FC_PROVIDER = "Java Fixture Function Execution";
+
+  /**
+   * A second consumer of the function caller fixture's provider, so that filtering by consumer
+   * name can be tested
+   */
+  public static final String OTHER_FC_CONSUMER = "Java Fixture Other Function Caller";
+
+  public static final String FI_CONSUMER = "Java Fixture Function Execution";
+  public static final String FI_PROVIDER = "Java Fixture Function Definer";
+
+  /**
+   * The number of interactions in the function caller fixture contract
+   */
+  public static final int FC_INTERACTION_COUNT = 2;
+
+  private static final ObjectMapper mapper = new ObjectMapper();
+
+  private static final Map<String, String> ADVICE = Map.of(
+      "OVERWRITE_CONTRACTS_NEEDED",
+      "Please re-run this test with the environment variable CASE_changedContracts=OVERWRITE");
+
+  @Nested
+  class FunctionCallerFixture {
+
+    private static ContractDefiner contract;
+
+    @BeforeAll
+    static void before() {
+      contract = new ContractDefiner(
+          ContractCaseConfigBuilder.aContractCaseConfig()
+              .consumerName(FC_CONSUMER)
+              .providerName(FC_PROVIDER)
+              .contractDir(CONTRACT_DIR)
+              .contractsToWrite(List.of(ContractToWrite.MAIN))
+              .publish(PublishType.NEVER)
+              .adviceOverrides(ADVICE)
+              .build());
+    }
+
+    @AfterAll
+    static void after() {
+      contract.endRecord();
+    }
+
+    @Test
+    @DisplayName("[FC-01] function with no arguments (verifier fixture)")
+    public void zeroArgs() {
+      contract.runInteraction(
+          new InteractionDefinition<>(
+              List.of(),
+              WillCallFunction.builder()
+                  .functionName("zeroArgs")
+                  .arguments(List.of())
+                  // The builder rejects a Java null, so use a JSON null literal
+                  .returnValue(NullNode.getInstance())
+                  .build()),
+          IndividualSuccessTestConfigBuilder.<String>builder()
+              .withTrigger((setupInfo) -> parse(
+                  setupInfo.getFunction(setupInfo.getMockSetup("functionHandle"))
+                      .apply(List.of())))
+              .withTestResponse((result, setupInfo) -> assertThat(result).isNull()));
+    }
+
+    @Test
+    @DisplayName("[FC-02] function with literal arguments (verifier fixture)")
+    public void concatenate() {
+      contract.runInteraction(
+          new InteractionDefinition<>(
+              List.of(),
+              WillCallFunction.builder()
+                  .functionName("concatenate")
+                  .arguments(List.of("example", 2))
+                  .returnValue("example2")
+                  .build()),
+          IndividualSuccessTestConfigBuilder.<String>builder()
+              .withTrigger((setupInfo) -> parse(
+                  setupInfo.getFunction(setupInfo.getMockSetup("functionHandle"))
+                      .apply(List.of("\"example\"", "2"))))
+              .withTestResponse((result, setupInfo) -> assertThat(result).isEqualTo("example2")));
+    }
+  }
+
+  @Nested
+  class OtherFunctionCallerFixture {
+
+    private static ContractDefiner contract;
+
+    @BeforeAll
+    static void before() {
+      contract = new ContractDefiner(
+          ContractCaseConfigBuilder.aContractCaseConfig()
+              .consumerName(OTHER_FC_CONSUMER)
+              .providerName(FC_PROVIDER)
+              .contractDir(CONTRACT_DIR)
+              .contractsToWrite(List.of(ContractToWrite.MAIN))
+              .publish(PublishType.NEVER)
+              .adviceOverrides(ADVICE)
+              .build());
+    }
+
+    @AfterAll
+    static void after() {
+      contract.endRecord();
+    }
+
+    @Test
+    @DisplayName("[FC-01] function with no arguments (verifier fixture, other consumer)")
+    public void zeroArgs() {
+      contract.runInteraction(
+          new InteractionDefinition<>(
+              List.of(),
+              WillCallFunction.builder()
+                  .functionName("zeroArgs")
+                  .arguments(List.of())
+                  // The builder rejects a Java null, so use a JSON null literal
+                  .returnValue(NullNode.getInstance())
+                  .build()),
+          IndividualSuccessTestConfigBuilder.<String>builder()
+              .withTrigger((setupInfo) -> parse(
+                  setupInfo.getFunction(setupInfo.getMockSetup("functionHandle"))
+                      .apply(List.of())))
+              .withTestResponse((result, setupInfo) -> assertThat(result).isNull()));
+    }
+  }
+
+  @Nested
+  class FunctionImplementerFixture {
+
+    private static ContractDefiner contract;
+
+    @BeforeAll
+    static void before() {
+      contract = new ContractDefiner(
+          ContractCaseConfigBuilder.aContractCaseConfig()
+              .consumerName(FI_CONSUMER)
+              .providerName(FI_PROVIDER)
+              .contractDir(CONTRACT_DIR)
+              .contractsToWrite(List.of(ContractToWrite.MAIN))
+              .publish(PublishType.NEVER)
+              .adviceOverrides(ADVICE)
+              .build());
+    }
+
+    @AfterAll
+    static void after() {
+      contract.endRecord();
+    }
+
+    @Test
+    @DisplayName("[FI-01] function with no arguments (verifier fixture)")
+    public void noArgFunction() {
+      contract.registerFunction("NO ARG FUNCTION", () -> null);
+      contract.runInteraction(new InteractionDefinition<>(
+          List.of(),
+          WillReceiveFunctionCall.builder()
+              .functionName("NO ARG FUNCTION")
+              .arguments(List.of())
+              // The builder rejects a Java null, so use a JSON null literal
+              .returnValue(NullNode.getInstance())
+              .build()));
+    }
+
+    @Test
+    @DisplayName("[FI-02] function with literal arguments (verifier fixture)")
+    public void hasArgsFunction() {
+      contract.registerFunction("HAS ARGS FUNCTION", (String s, String n) -> {
+        try {
+          return mapper.writeValueAsString(
+              mapper.readValue(s, String.class) + mapper.readValue(n, Integer.class));
+        } catch (JsonProcessingException e) {
+          throw new RuntimeException("Unable to parse arguments", e);
+        }
+      });
+      contract.runInteraction(new InteractionDefinition<>(
+          List.of(),
+          WillReceiveFunctionCall.builder()
+              .functionName("HAS ARGS FUNCTION")
+              .arguments(List.of("example", 2))
+              .returnValue("example2")
+              .build()));
+    }
+  }
+
+  private static String parse(String json) {
+    try {
+      return mapper.readValue(json, String.class);
+    } catch (JsonProcessingException e) {
+      throw new RuntimeException(e);
+    }
+  }
+}

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.NullNode;
 import io.contract_testing.contractcase.ContractDefiner;
 import io.contract_testing.contractcase.InteractionDefinition;
 import io.contract_testing.contractcase.configuration.ChangedContractsBehaviour;
@@ -12,11 +13,10 @@ import io.contract_testing.contractcase.configuration.ContractToWrite;
 import io.contract_testing.contractcase.configuration.IndividualSuccessTestConfig.IndividualSuccessTestConfigBuilder;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.dsl.interactions.functions.WillCallFunction;
-import io.contract_testing.contractcase.dsl.matchers.primitives.AnyNull;
-import io.contract_testing.contractcase.dsl.states.InState;
 import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 public class WriteHashOnlyTest {
@@ -32,31 +32,38 @@ public class WriteHashOnlyTest {
             .publish(PublishType.NEVER)
             .changedContracts(ChangedContractsBehaviour.OVERWRITE)
             .contractsToWrite(List.of(ContractToWrite.HASH))
-            // .logLevel(LogLevel.MAINTAINER_DEBUG)
             .build());
   }
 
   @AfterAll
   static void after() {
-    contract.endRecord();
+    // [CFG-05] contractsToWrite: ['hash'] writes exactly one contract
+    var result = contract.endRecord();
+    assertThat(result.contractPaths()).hasSize(1);
+    assertThat(result.contractPaths().get(0)).endsWith(".case.json").doesNotEndWith("-main.case.json");
   }
 
   @Test
-  public void testNoArgFunction() {
+  @DisplayName("[CFG-05] contractsToWrite: ['hash']")
+  public void testZeroArgs() {
     contract.runInteraction(
         new InteractionDefinition<>(
-            List.of(new InState("The map is null")),
+            List.of(),
             WillCallFunction.builder()
                 .arguments(List.of())
-                .returnValue(new AnyNull())
-                .functionName("NoArgFunction")
-                .build()),
+                // The builder rejects a Java null, so use a JSON null literal
+                .returnValue(NullNode.getInstance())
+                .functionName("zeroArgs")
+                .build()
+        ),
         IndividualSuccessTestConfigBuilder.<String>builder()
-            .withTrigger((setupInfo) -> parse(setupInfo.getFunction(setupInfo.getMockSetup("functionHandle"))
+            .withTrigger((setupInfo) -> parse(setupInfo.getFunction(setupInfo.getMockSetup(
+                    "functionHandle"))
                 .apply(List.of())))
             .withTestResponse((result, setupInfo) -> {
-              assertThat(result).isEqualTo(null);
-            }));
+              assertThat(result).isNull();
+            })
+    );
   }
 
   private String parse(String json) {
