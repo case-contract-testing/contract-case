@@ -15,7 +15,6 @@ import {
   FunctionCompletedExceptionally,
 } from '../../../../entities/index.js';
 import { mapSuccessWithAny } from '../boundaryResultToJs.js';
-import { isAssertionError } from './isAssertionError.js';
 import {
   makeTriggerFailure,
   makeUnexpectedSuccessFailure,
@@ -112,10 +111,6 @@ const mapTestResult = (
 /**
  * Combines a trigger that is expected to fail with the function that tests its
  * error.
- *
- * An assertion failure in the trigger isn't passed to the `testErrorFunction`,
- * because it's a failure of the user's test, and not the error that the code
- * under test produced.
  */
 export const mapFailingTrigger =
   <R, C extends Record<string, string>>(
@@ -127,9 +122,7 @@ export const mapFailingTrigger =
       BoundaryResult,
       BoundaryResult
     >(makeUnexpectedSuccessFailure, (error) =>
-      isAssertionError(error)
-        ? makeTriggerFailure(error)
-        : mapTestResult(() => testErrorFunction(error, mapSetup<C>(setup))),
+      mapTestResult(() => testErrorFunction(error, mapSetup<C>(setup))),
     );
 
 export const mapSuccessTrigger =
