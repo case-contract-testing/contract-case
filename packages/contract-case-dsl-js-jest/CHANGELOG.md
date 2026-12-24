@@ -29,6 +29,27 @@
     * @contract-case/case-example-mock-types bumped from 0.14.0 to 0.15.1
     * @contract-case/cli bumped from 0.1.6 to 0.1.7
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/@contract-case/contract-case-jest-v0.31.4...@contract-case/contract-case-jest-v0.32.0) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **@contract-case/contract-case-jest:** Synchronize ContractCase versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @contract-case/cli bumped from 0.31.4 to 0.32.0
+    * @contract-case/contract-case-dsl-js bumped from 0.31.4 to 0.32.0
+  * devDependencies
+    * @contract-case/case-definition-dsl bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-entities-internal bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-plugin-base bumped from 0.31.4 to 0.32.0
+    * @contract-case/cli bumped from 0.31.4 to 0.32.0
+    * @contract-case/eslint-config-case-maintainer bumped from 0.31.4 to 0.32.0
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/@contract-case/contract-case-jest-v0.31.3...@contract-case/contract-case-jest-v0.31.4) (2026-10-08)
 
 

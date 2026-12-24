@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/@contract-case/case-maintainer-config-v0.31.4...@contract-case/case-maintainer-config-v0.32.0) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **@contract-case/case-maintainer-config:** Synchronize ContractCase versions
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/@contract-case/case-maintainer-config-v0.31.3...@contract-case/case-maintainer-config-v0.31.4) (2026-10-08)
 
 

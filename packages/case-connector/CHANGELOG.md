@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/@contract-case/case-connector-v0.31.4...@contract-case/case-connector-v0.32.0) (2026-12-24)
+
+
+### Bug Fixes
+
+* a failing state teardown is now reported instead of ignored ([#1565](https://github.com/case-contract-testing/contract-case/issues/1565)) ([4480afe](https://github.com/case-contract-testing/contract-case/commit/4480afe8fb215d24e43bbd1504d7d6174d630d76))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @contract-case/case-connector-proto bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-core bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-entities-internal bumped from 0.31.4 to 0.32.0
+  * devDependencies
+    * @contract-case/case-maintainer-config bumped from 0.31.4 to 0.32.0
+    * @contract-case/eslint-config-case-maintainer bumped from 0.31.4 to 0.32.0
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/@contract-case/case-connector-v0.31.3...@contract-case/case-connector-v0.31.4) (2026-10-08)
 
 

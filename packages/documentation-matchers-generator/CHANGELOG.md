@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/@contract-case/documentation-matchers-generator-v0.31.4...@contract-case/documentation-matchers-generator-v0.32.0) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **@contract-case/documentation-matchers-generator:** Synchronize ContractCase versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @contract-case/case-definition-dsl bumped from 0.31.4 to 0.32.0
+  * devDependencies
+    * @contract-case/eslint-config-case-maintainer bumped from 0.31.4 to 0.32.0
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/@contract-case/documentation-matchers-generator-v0.31.3...@contract-case/documentation-matchers-generator-v0.31.4) (2026-10-08)
 
 

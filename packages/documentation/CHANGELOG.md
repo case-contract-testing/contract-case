@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/documentation-v0.31.4...documentation-v0.32.0) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **documentation:** Synchronize ContractCase versions
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/documentation-v0.31.3...documentation-v0.31.4) (2026-10-08)
 
 

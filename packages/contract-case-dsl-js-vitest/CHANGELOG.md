@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/@contract-case/contract-case-vitest-v0.31.4...@contract-case/contract-case-vitest-v0.32.0) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **@contract-case/contract-case-vitest:** Synchronize ContractCase versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @contract-case/contract-case-dsl-js bumped from 0.31.4 to 0.32.0
+  * devDependencies
+    * @contract-case/eslint-config-case-maintainer bumped from 0.31.4 to 0.32.0
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/@contract-case/contract-case-vitest-v0.31.3...@contract-case/contract-case-vitest-v0.31.4) (2026-10-08)
 
 
