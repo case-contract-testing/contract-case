@@ -49,7 +49,7 @@ describe('changeLogLevel', () => {
     );
     logLocations = [];
     logMessages = [];
-    await contract.checkMatch(matcher, actual);
+    return contract.checkMatch(matcher, actual);
   };
 
   beforeEach(() => {
@@ -107,5 +107,36 @@ describe('changeLogLevel', () => {
     expect(
       logLocations.filter((location) => location.includes('after')),
     ).not.toEqual([]);
+  });
+
+  describe("the ':cascadingContext' location in errors", () => {
+    // Matchers only log at deepMaintainerDebug, so we look at the location in
+    // the matching error, which is there at every level.
+    const errorsAtLevel = async (level: LogLevel) =>
+      (
+        await checkWithLogLevel(
+          'none',
+          { wrapped: changeLogLevel(level, 'a') },
+          { wrapped: 'b' },
+        )
+      ).map((error) => error.toString());
+
+    it.each<LogLevel>(['deepMaintainerDebug', 'maintainerDebug'])(
+      'is shown at %s',
+      async (level) => {
+        expect(await errorsAtLevel(level)).toEqual([
+          expect.stringContaining('wrapped:cascadingContext: '),
+        ]);
+      },
+    );
+
+    it.each<LogLevel>(['debug', 'warn', 'error', 'none'])(
+      'is hidden at %s',
+      async (level) => {
+        expect(await errorsAtLevel(level)).toEqual([
+          expect.stringContaining('wrapped: '),
+        ]);
+      },
+    );
   });
 });
