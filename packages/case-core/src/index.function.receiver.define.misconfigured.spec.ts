@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import { interactions } from '@contract-case/case-definition-dsl';
 import { defineContractNoTeardown } from './__tests__/jest/jest';
 import { anyString, anyNumber } from './boundaries';
+import { CaseFailedAssertionError } from './entities';
 
 const contractDetails = {
   consumerName: 'function execution',
@@ -79,6 +80,30 @@ describe('function receiver', () => {
               functionName: NO_ARG_FUNCTION_HANDLE,
             }),
           }));
+      });
+      // A null return value also describes a function that returns nothing, but
+      // it must still be checked
+      describe('function that is expected to return null', () => {
+        const defineReturningNull = (functionName: string, actual: unknown) => {
+          contract.registerFunction(functionName, async () => ({
+            success: JSON.stringify(actual),
+          }));
+          return contract.runInteraction({
+            definition: new interactions.functions.WillReceiveFunctionCall({
+              arguments: [],
+              returnValue: null,
+              functionName,
+            }),
+          });
+        };
+
+        it('succeeds if the function returns null', () =>
+          defineReturningNull('RETURNS NULL', null));
+
+        it('fails if the function returns a value', () =>
+          expect(
+            defineReturningNull('RETURNS A VALUE', 'surprise'),
+          ).rejects.toThrow(CaseFailedAssertionError));
       });
       describe('function with args', () => {
         // This string can be anything you like, as long as it's the same when
