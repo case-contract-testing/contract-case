@@ -5,6 +5,7 @@ import {
   ContractVerifier,
 } from '@contract-case/contract-case-dsl-js';
 import type {
+  ContractCasePrinter,
   ContractMetadata,
   ContractWriteSuccess,
 } from '@contract-case/contract-case-dsl-js';
@@ -30,6 +31,7 @@ const TIMEOUT = 30000;
  * @param setupCallback - The test definitions
  * @param onContractDefineSuccess - An optional callback to call if the contract was written successfully
  * @param timeoutMillis - An optional timeout to set for jest's hooks and tests. Defaults to 30000
+ * @param printer - Optional. Receives the logs and results from ContractCase. Defaults to printing them on standard out
  * @returns
  */
 export const defineContract = (
@@ -39,13 +41,17 @@ export const defineContract = (
     details: ContractWriteSuccess,
   ) => Promise<void> | void = () => {},
   timeoutMillis: number = TIMEOUT,
+  printer?: ContractCasePrinter,
 ): void =>
   describe(`Case contract definition`, () => {
-    const contract = new ContractCaseDefiner({
-      testRunId:
-        process.env['JEST_WORKER_ID'] || 'JEST_WORKER_ID_WAS_UNDEFINED',
-      ...config,
-    });
+    const contract = new ContractCaseDefiner(
+      {
+        testRunId:
+          process.env['JEST_WORKER_ID'] || 'JEST_WORKER_ID_WAS_UNDEFINED',
+        ...config,
+      },
+      printer,
+    );
 
     afterAll(
       () => contract.endRecord().then(onContractDefineSuccess),
@@ -77,6 +83,7 @@ const renderHash = (metadata: ContractMetadata) =>
  * @param verificationCompleteCallback - Optional. Called once the verification is complete. In a future release, this will contain the details
  * of the verification success / failure.
  * @param timeoutMillis - An optional timeout to set for jest's hooks and tests. Defaults to 30000
+ * @param printer - Optional. Receives the logs and results from ContractCase. Defaults to printing them on standard out
  * @returns
  */
 export const verifyContract = (
@@ -84,12 +91,13 @@ export const verifyContract = (
   setupCallback: VerifyCaseJestCallback = () => {},
   verificationComplete = () => {},
   timeoutMillis: number = TIMEOUT,
+  printer?: ContractCasePrinter,
 ): void => {
   if (!config.providerName) {
     throw new Error('Must specify a providerName to verify');
   }
   describe(`Provider verification for ${config.providerName}`, () => {
-    const verifier = new ContractVerifier(config);
+    const verifier = new ContractVerifier(config, printer);
     jest.setTimeout(timeoutMillis);
 
     setupCallback(verifier);
