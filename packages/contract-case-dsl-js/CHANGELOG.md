@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/@contract-case/contract-case-dsl-js-v0.31.4...@contract-case/contract-case-dsl-js-v0.32.0) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **@contract-case/contract-case-dsl-js:** Synchronize ContractCase versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @contract-case/contract-case-dsl-js-internals bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-connector bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-core-plugin-http-dsl bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-definition-dsl bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-entities-internal bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-plugin-base bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-plugin-dsl-types bumped from 0.31.4 to 0.32.0
+  * devDependencies
+    * @contract-case/eslint-config-case-maintainer bumped from 0.31.4 to 0.32.0
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/@contract-case/contract-case-dsl-js-v0.31.3...@contract-case/contract-case-dsl-js-v0.31.4) (2026-10-08)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/@contract-case/eslint-config-case-maintainer-v0.31.4...@contract-case/eslint-config-case-maintainer-v0.32.0) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **@contract-case/eslint-config-case-maintainer:** Synchronize ContractCase versions
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/@contract-case/eslint-config-case-maintainer-v0.31.3...@contract-case/eslint-config-case-maintainer-v0.31.4) (2026-10-08)
 
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/@contract-case/case-entities-internal-v0.31.4...@contract-case/case-entities-internal-v0.32.0) (2026-12-24)
+
+
+### Bug Fixes
+
+* **jest:** ESM plugins can now be loaded under Jest ([#1564](https://github.com/case-contract-testing/contract-case/issues/1564)) ([f6541f3](https://github.com/case-contract-testing/contract-case/commit/f6541f3698e473d8408521cfb23b453a0d4c1119))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @contract-case/case-core-plugin-http-dsl bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-core-plugin-function-dsl bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-plugin-base bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-plugin-dsl-types bumped from 0.31.4 to 0.32.0
+  * devDependencies
+    * @contract-case/case-maintainer-config bumped from 0.31.4 to 0.32.0
+    * @contract-case/eslint-config-case-maintainer bumped from 0.31.4 to 0.32.0
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/@contract-case/case-entities-internal-v0.31.3...@contract-case/case-entities-internal-v0.31.4) (2026-10-08)
 
 
