@@ -7,13 +7,17 @@
   "metadata": {
     "_case": {
       "version": "0.31.4",
-      "hash": "b9e79a7a21c5c21491ad7d8704c623fdc54c5cb31fc2444d3c4a5d6d729f40ff"
+      "hash": "dcf5d1ddb0d8b1ed92ad89c058065e5b6a871a04b80345cd43cd8e8fe430f293"
     }
   },
   "matcherLookup": {
     "variable:default:userId::test[0]": {
       "_case:matcher:type": "_case:CascadingContext",
-      "_case:matcher:child": "123",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "123",
+        "_case:context:matchBy": "type"
+      },
       "_case:context:matchBy": "type"
     },
     "matcher:returns a (200) response with body an object shaped like {name: <any string>,tags: an array where each entry matches <any string>,userId: {{userId}}}": {
@@ -79,7 +83,11 @@
     },
     "variable:default:userId::test[4]": {
       "_case:matcher:type": "_case:CascadingContext",
-      "_case:matcher:child": "123",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "123",
+        "_case:context:matchBy": "type"
+      },
       "_case:context:matchBy": "type"
     },
     "matcher:returns a (200) response with body an object shaped like {name: <any string>,userId: {{userId}}}": {
@@ -111,7 +119,11 @@
     },
     "variable:default:userId::test[5]": {
       "_case:matcher:type": "_case:CascadingContext",
-      "_case:matcher:child": "123",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "123",
+        "_case:context:matchBy": "type"
+      },
       "_case:context:matchBy": "type"
     },
     "matcher:returns a (404) response without a body": {
@@ -130,7 +142,11 @@
           "_case:state:type": "_case:StateWithVariables",
           "stateName": "A user exists",
           "variables": {
-            "userId": "123"
+            "userId": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "123",
+              "_case:context:matchBy": "type"
+            }
           }
         }
       ],
@@ -326,7 +342,11 @@
           "_case:state:type": "_case:StateWithVariables",
           "stateName": "A user exists",
           "variables": {
-            "userId": "123"
+            "userId": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "123",
+              "_case:context:matchBy": "type"
+            }
           }
         }
       ],
@@ -392,7 +412,11 @@
           "_case:state:type": "_case:StateWithVariables",
           "stateName": "No users exist",
           "variables": {
-            "userId": "123"
+            "userId": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "123",
+              "_case:context:matchBy": "type"
+            }
           }
         }
       ],

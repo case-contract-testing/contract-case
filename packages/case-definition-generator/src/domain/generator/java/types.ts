@@ -26,7 +26,7 @@ export type JavaFieldDescriptor = {
    * shouldn't be used in the constructor. Additionally, it should be
    * initialised to the value specified here.
    */
-  initialValue?: string | RecursiveRecord;
+  initialValue?: string | null | RecursiveRecord;
 };
 
 /**
@@ -41,6 +41,12 @@ export type JavaConstructorDescriptor = {
   typeValue: string;
   /** Optional parameters that should be set to null in this constructor */
   optionalParamsToSetNull: ParameterDeclaration[];
+  /**
+   * If true, this is a convenience constructor that only takes the required
+   * parameters. It calls the constructor that takes every parameter, passing
+   * null for the optional ones.
+   */
+  requiredParamsOnly: boolean;
 };
 
 /**

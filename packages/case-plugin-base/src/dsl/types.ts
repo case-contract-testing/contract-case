@@ -215,6 +215,16 @@ export type ParameterDeclaration = {
    * Note: Optional parameters are not supported for pass-to-matcher parameters
    */
   readonly optional?: boolean;
+  /**
+   * If true, `null` is a meaningful value for this parameter, and generated
+   * code must allow it to be set explicitly. Use it for a required parameter
+   * that describes arbitrary data, such as the return value of a function.
+   * Defaults to false.
+   *
+   * This is different from `optional`: the parameter must still be set, and a
+   * `null` is written to the contract.
+   */
+  readonly acceptsNull?: boolean;
   /** If set, will override the generated json property name for this parameter */
   readonly jsonPropertyName?: string;
 };
@@ -270,9 +280,9 @@ export type MatcherDslDeclaration = DslObjectDeclaration & {
    *
    * See the notes about reserved names on {@link ParameterDeclaration}
    *
-   * Currently only strings are supported. If you have a more complex use case, please raise an issue.
+   * Currently only strings and null are supported. If you have a more complex use case, please raise an issue.
    */
-  readonly constantParams?: Record<string, string> & {
+  readonly constantParams?: Record<string, string | null> & {
     /**
      * If specified, sets the `matcher:resolvesTo` value.
      *

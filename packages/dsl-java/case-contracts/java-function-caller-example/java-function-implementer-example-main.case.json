@@ -7,7 +7,7 @@
   "metadata": {
     "_case": {
       "version": "0.31.4",
-      "hash": "2919f556a24296a342a411224dabb36e680457b296e40b15a795fb46118edae8"
+      "hash": "9a05929b3fb288d56de0262a69e27090449ece6946c3f3de092ff354b79f7d46"
     }
   },
   "matcherLookup": {
@@ -23,6 +23,7 @@
       "_case:matcher:type": "_case:FunctionResultMatcher",
       "success": {
         "_case:context:matchBy": "type",
+        "_case:matcher:example": null,
         "_case:matcher:resolvesTo": "null",
         "_case:matcher:type": "_case:MatchNull"
       }
@@ -113,6 +114,7 @@
             "_case:matcher:type": "_case:FunctionResultMatcher",
             "success": {
               "_case:context:matchBy": "type",
+              "_case:matcher:example": null,
               "_case:matcher:resolvesTo": "null",
               "_case:matcher:type": "_case:MatchNull"
             }

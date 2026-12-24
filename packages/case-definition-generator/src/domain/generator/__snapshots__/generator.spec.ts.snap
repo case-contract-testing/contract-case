@@ -14,8 +14,10 @@ export interface MatcherKitchenSink {
   '_case:matcher:type': '_case:KitchenSink';
   '_case:matcher:firstParam': AnyCaseMatcherOrData[];
   '_case:matcher:passThroughExample': MatcherArrayContains;
+  '_case:matcher:someNullable': AnyCaseMatcherOrData;
   '_case:matcher:someOptional'?: string;
   '_case:matcher:someConstant': 'someValue';
+  '_case:matcher:someNull': null;
   '_case:context:overallContextModifier': 'newContextValue';
 }
 /**
@@ -23,19 +25,23 @@ export interface MatcherKitchenSink {
  *
  * @param firstParam - Any number of matchers, each of which must be found inside the array, in any order.
  * @param passThroughExample - Illustrates a passthrough matcher
+ * @param someNullable - illustrates required values that may be null
  * @param someOptional - illustrates optional values
  */
 //
 export const kitchenSink = (
   firstParam: AnyCaseMatcherOrData[],
   matchers: AnyCaseMatcherOrData[],
+  someNullable: AnyCaseMatcherOrData,
   someOptional?: string,
 ): MatcherKitchenSink => ({
   '_case:matcher:type': '_case:KitchenSink' as const,
   '_case:matcher:someConstant': 'someValue',
+  '_case:matcher:someNull': null,
   '_case:context:overallContextModifier': 'newContextValue',
   '_case:matcher:firstParam': firstParam,
   '_case:matcher:passThroughExample': arrayContains(matchers),
+  '_case:matcher:someNullable': someNullable,
   ...(someOptional !== undefined
     ? { '_case:matcher:someOptional': someOptional }
     : {}),
@@ -83,6 +89,13 @@ public class KitchenSink implements DslMatcher {
   private final String someConstant = "someValue";
 
   /**
+   * Constant parameter someNull
+   */
+  @Getter
+  @JsonProperty("_case:matcher:someNull")
+  private final Object someNull = null;
+
+  /**
    * Any number of matchers, each of which must be found inside the array, in any order.
    */
   @Getter
@@ -95,6 +108,13 @@ public class KitchenSink implements DslMatcher {
   @Getter
   @JsonProperty("_case:matcher:passThroughExample")
   private final ArrayContains passThroughExample;
+
+  /**
+   * illustrates required values that may be null
+   */
+  @Getter
+  @JsonProperty("_case:matcher:someNullable")
+  private final Object someNullable;
 
   /**
    * illustrates optional values
@@ -114,18 +134,35 @@ public class KitchenSink implements DslMatcher {
    * Illustrates all the possible features
    * @param firstParam Any number of matchers, each of which must be found inside the array, in any order.
    * @param matchers This is really a parameter of the passthrough
+   * @param someNullable illustrates required values that may be null
    * @param someOptional illustrates optional values
    */
   @Builder
   public KitchenSink(
     @NotNull final List<Object> firstParam,
     @NotNull final List<Object> matchers,
+    @Nullable final Object someNullable,
     @Nullable final String someOptional
   ) {
     this.type = "_case:KitchenSink";
     this.firstParam = firstParam;
     this.passThroughExample = new ArrayContains(matchers);
+    this.someNullable = someNullable;
     this.someOptional = someOptional;
+  }
+
+  /**
+   * Illustrates all the possible features
+   * @param firstParam Any number of matchers, each of which must be found inside the array, in any order.
+   * @param matchers This is really a parameter of the passthrough
+   * @param someNullable illustrates required values that may be null
+   */
+  public KitchenSink(
+    @NotNull final List<Object> firstParam,
+    @NotNull final List<Object> matchers,
+    @Nullable final Object someNullable
+  ) {
+    this(firstParam, matchers, someNullable, null);
   }
 }
 "
@@ -226,6 +263,14 @@ public class ArrayEachEntryMatches implements DslMatcher {
     this.type = "_case:ArrayEachEntryLike";
     this.matcher = matcher;
     this.example = example;
+  }
+
+  /**
+   * Matches an array where each element matches the provided matcher.
+   * @param matcher The matcher to match against each element of the array.
+   */
+  public ArrayEachEntryMatches(@NotNull final Object matcher) {
+    this(matcher, null);
   }
 }
 "

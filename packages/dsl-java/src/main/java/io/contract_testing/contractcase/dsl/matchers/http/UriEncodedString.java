@@ -25,6 +25,13 @@ public class UriEncodedString implements DslMatcher {
   private final String type;
 
   /**
+   * Constant parameter accepts
+   */
+  @Getter
+  @JsonProperty("_case:matcher:accepts")
+  private final String accepts = "string";
+
+  /**
    * Constant parameter resolvesTo
    */
   @Getter

@@ -1,5 +1,8 @@
 import * as path from 'node:path';
-import { MatcherDslDeclaration } from '@contract-case/case-plugin-base';
+import {
+  isPassToMatcher,
+  MatcherDslDeclaration,
+} from '@contract-case/case-plugin-base';
 import {
   JavaDescriptor,
   JavaFieldDescriptor,
@@ -51,7 +54,7 @@ const createFieldDescriptors = (
     ? Object.entries(definition.constantParams).map(
         ([name, value]): JavaFieldDescriptor => ({
           name,
-          type: 'string',
+          type: value === null ? 'null' : 'string',
           documentation: `Constant parameter ${name}`,
           jsonPropertyName: `_case:matcher:${name}`,
           optional: false,
@@ -104,23 +107,27 @@ const createConstructorDescriptors = (
     .filter((p) => !('initialValue' in p));
   const typeValue = `${namespace}:${definition.type}`;
 
-  /*
-  // First constructor (required params only)
-  constructors.push({
-    parameters: requiredParams,
-    documentation: convertMarkdownToJavadoc(definition.documentation),
-    typeValue,
-    optionalParamsToSetNull: optionalParams,
-  });
-  */
-
-  // Second constructor (all params) if there are optional params
-  constructors.push({
-    parameters: [...requiredParams, ...optionalParams],
+  const allParams = [...requiredParams, ...optionalParams];
+  const base = {
+    parameters: allParams,
     documentation: convertMarkdownToJavadoc(definition.documentation),
     typeValue,
     optionalParamsToSetNull: [],
-  });
+  };
+
+  constructors.push({ ...base, requiredParamsOnly: false });
+
+  // Without this, adding an optional parameter to a declaration would break
+  // code that calls the constructor directly
+  const exposedParams = allParams.flatMap((param) =>
+    isPassToMatcher(param.type) ? param.type.exposedParams : [param],
+  );
+  if (
+    exposedParams.some((param) => param.optional) &&
+    exposedParams.some((param) => !param.optional)
+  ) {
+    constructors.push({ ...base, requiredParamsOnly: true });
+  }
 
   return constructors;
 };

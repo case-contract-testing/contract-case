@@ -48,6 +48,7 @@ best combined with a more restrictive string matcher (eg \`StringifiedJson\`).
       params: [
         {
           name: 'object',
+          jsonPropertyName: '_case:matcher:child',
           documentation: 'The object to stringify. May also contain matchers',
           type: 'AnyCaseMatcherOrData',
         },

@@ -103,6 +103,12 @@ describe.each([
                   },
                 },
                 {
+                  name: 'someNullable',
+                  documentation: 'illustrates required values that may be null',
+                  acceptsNull: true,
+                  type: 'AnyCaseMatcherOrData',
+                },
+                {
                   name: 'someOptional',
                   documentation: 'illustrates optional values',
                   optional: true,
@@ -111,6 +117,7 @@ describe.each([
               ],
               constantParams: {
                 someConstant: 'someValue',
+                someNull: null,
               },
               contextModifiers: {
                 overallContextModifier: 'newContextValue',

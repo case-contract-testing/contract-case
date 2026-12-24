@@ -6,13 +6,14 @@
   },
   "metadata": {
     "_case": {
-      "version": "0.27.3",
-      "hash": "d6b9a2a9fbcb3179c8c0fe02931cab2399257ecab9f3b5fe58e1fa1f5f503a56"
+      "version": "0.31.4",
+      "hash": "c6ce0d331de493a3804f643e71049fc47c3cff4138928a4cefec02ba1a3bb4b5"
     }
   },
   "matcherLookup": {
     "matcher:void": {
       "_case:context:matchBy": "type",
+      "_case:matcher:example": null,
       "_case:matcher:resolvesTo": "null",
       "_case:matcher:type": "_case:MatchNull"
     },
@@ -21,6 +22,7 @@
       "success": {
         "_case:matcher:child": {
           "_case:context:matchBy": "type",
+          "_case:matcher:example": null,
           "_case:matcher:resolvesTo": "null",
           "_case:matcher:type": "_case:MatchNull"
         },
@@ -72,6 +74,7 @@
             "success": {
               "_case:matcher:child": {
                 "_case:context:matchBy": "type",
+                "_case:matcher:example": null,
                 "_case:matcher:resolvesTo": "null",
                 "_case:matcher:type": "_case:MatchNull"
               },

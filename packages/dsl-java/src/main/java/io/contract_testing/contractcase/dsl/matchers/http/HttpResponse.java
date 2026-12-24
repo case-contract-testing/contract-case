@@ -73,4 +73,12 @@ If not provided, no header matching is performed
     this.headers = headers;
     this.body = body;
   }
+
+  /**
+   * Matches an HTTP response.
+   * @param status The HTTP status code accepted by this example (Recommended: Use the HttpStatusCode matcher)
+   */
+  public HttpResponse(@NotNull final Object status) {
+    this(status, null, null);
+  }
 }

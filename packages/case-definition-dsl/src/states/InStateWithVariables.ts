@@ -23,6 +23,8 @@ export class InStateWithVariables extends AnyState {
    * example run.
    *
    * @param variables - A object where the keys are variable names, mapped to any data or matcher objects.
+   * Any value that isn't a matcher is matched by type, so a state handler may return a different value of the
+   * same type.
    */
   constructor(stateName: string, variables: Record<string, AnyMatcherOrData>) {
     super(SETUP_VARIABLE_STATE, stateName);

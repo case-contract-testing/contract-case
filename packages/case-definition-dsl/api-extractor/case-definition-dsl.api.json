@@ -6535,7 +6535,7 @@
                 {
                   "kind": "Constructor",
                   "canonicalReference": "@contract-case/case-definition-dsl!states.InStateWithVariables:constructor(1)",
-                  "docComment": "/**\n * A state descriptor for configuring an example that needs to run in a particular named state, and with variables provided by the framework.\n *\n * @param stateName - The name of the state used by this example. This must match one of the state handlers provided in the configuration during the example run.\n *\n * @param variables - A object where the keys are variable names, mapped to any data or matcher objects.\n */\n",
+                  "docComment": "/**\n * A state descriptor for configuring an example that needs to run in a particular named state, and with variables provided by the framework.\n *\n * @param stateName - The name of the state used by this example. This must match one of the state handlers provided in the configuration during the example run.\n *\n * @param variables - A object where the keys are variable names, mapped to any data or matcher objects. Any value that isn't a matcher is matched by type, so a state handler may return a different value of the same type.\n */\n",
                   "excerptTokens": [
                     {
                       "kind": "Content",

@@ -35,7 +35,7 @@ public class InStateWithVariables implements DslState {
   private final String stateName;
 
   /**
-   * A object where the keys are variable names, mapped to any data or matcher objects.
+   * A object where the keys are variable names, mapped to any data or matcher objects. Any value that isn't a matcher is matched by type, so a state handler may return a different value of the same type.
    */
   @Getter
   @JsonProperty("variables")
@@ -47,7 +47,7 @@ public class InStateWithVariables implements DslState {
      * @param stateName The name of the state used by this example. 
 This must match one of the state handlers provided in the configuration during the
 example run.
-     * @param variables A object where the keys are variable names, mapped to any data or matcher objects.
+     * @param variables A object where the keys are variable names, mapped to any data or matcher objects. Any value that isn't a matcher is matched by type, so a state handler may return a different value of the same type.
      */
   @Builder
   public InStateWithVariables(

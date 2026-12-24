@@ -1595,7 +1595,8 @@
               },
               "variadic": false,
               "docs": {
-                "summary": "- A object where the keys are variable names, mapped to any data or matcher objects."
+                "summary": "- A object where the keys are variable names, mapped to any data or matcher objects.",
+                "remarks": "Any value that isn't a matcher is matched by type, so a state handler may return a different value of the\nsame type."
               }
             }
           ],

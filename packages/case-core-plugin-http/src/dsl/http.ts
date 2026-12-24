@@ -223,6 +223,7 @@ If not provided, no header matching is performed`,
         },
       ],
       constantParams: {
+        accepts: 'string',
         resolvesTo: 'string',
       },
     },

@@ -129,7 +129,10 @@ interface RecursiveRecord {
  * @param initialValue - The string or recursive record to convert
  * @returns The Java code string
  */
-function toJavaCode(initialValue: string | RecursiveRecord): string {
+function toJavaCode(initialValue: string | null | RecursiveRecord): string {
+  if (initialValue === null) {
+    return 'null';
+  }
   if (typeof initialValue === 'string') {
     return JSON.stringify(initialValue);
   }
@@ -210,11 +213,12 @@ const createField = (
     javadoc: fieldDescriptor.documentation,
     final_: true,
     annotations,
-    ...(fieldDescriptor.initialValue
+    ...(fieldDescriptor.initialValue !== undefined
       ? {
           initializer: new CodeBlock({
             code: toJavaCode(fieldDescriptor.initialValue),
             references:
+              fieldDescriptor.initialValue !== null &&
               typeof fieldDescriptor.initialValue !== 'string'
                 ? [
                     new ClassReference({
@@ -308,26 +312,56 @@ const createParameter = (
   return new Parameter({
     final_: true,
     name: param.name,
-    annotations: param.optional
-      ? [
-          new Annotation({
-            reference: new ClassReference({
-              name: 'Nullable',
-              packageName: 'javax.annotation',
+    annotations:
+      param.optional || param.acceptsNull
+        ? [
+            new Annotation({
+              reference: new ClassReference({
+                name: 'Nullable',
+                packageName: 'javax.annotation',
+              }),
             }),
-          }),
-        ]
-      : [
-          new Annotation({
-            reference: new ClassReference({
-              name: 'NotNull',
-              packageName: 'org.jetbrains.annotations',
+          ]
+        : [
+            new Annotation({
+              reference: new ClassReference({
+                name: 'NotNull',
+                packageName: 'org.jetbrains.annotations',
+              }),
             }),
-          }),
-        ],
+          ],
     docs: param.documentation,
     type: javaType,
   });
+};
+
+/**
+ * Creates the constructor that only takes the required parameters, and calls
+ * the constructor that takes all of them.
+ *
+ * @param constructorDescriptor - Constructor descriptor containing all constructor information
+ * @param packageName - The current package name, used for class references
+ * @param javadoc - Javadoc for the constructor
+ * @returns Method AST node configured as a constructor
+ */
+const createRequiredParamsConstructor = (
+  constructorDescriptor: JavaConstructorDescriptor,
+  packageName: string,
+  javadoc: string,
+): Class.Constructor => {
+  const params = constructorDescriptor.parameters.flatMap((param) =>
+    isPassToMatcher(param.type) ? param.type.exposedParams : [param],
+  );
+  return {
+    access: Access.Public,
+    javadoc,
+    parameters: params
+      .filter((param) => !param.optional)
+      .map((param) => createParameter(param, packageName)),
+    body: new CodeBlock({
+      code: `this(${params.map((param) => (param.optional ? 'null' : param.name)).join(', ')});`,
+    }),
+  };
 };
 
 /**
@@ -467,7 +501,11 @@ export function renderJavaClass(descriptor: JavaDescriptor): Promise<string> {
 
   // Add constructors using addConstructor method
   descriptor.constructors.forEach((constructorDescriptor) => {
-    const constructor = createConstructor(
+    const constructor = (
+      constructorDescriptor.requiredParamsOnly
+        ? createRequiredParamsConstructor
+        : createConstructor
+    )(
       constructorDescriptor,
       descriptor.packageName,
       descriptor.classDocumentation,
