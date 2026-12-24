@@ -7,27 +7,40 @@
   "metadata": {
     "_case": {
       "version": "0.31.4",
-      "hash": "2919f556a24296a342a411224dabb36e680457b296e40b15a795fb46118edae8"
+      "hash": "04139c88318f5e23be43a017b229c082cbaaab2093d6c5d06a0e365c66df8fe0"
     }
   },
   "matcherLookup": {
-    "matcher:returns \"2 pages\"": {
+    "matcher:throwing a CustomException with message: a string containing \"went wrong\"": {
       "_case:matcher:type": "_case:FunctionResultMatcher",
-      "success": "2 pages"
+      "errorClassName": "CustomException",
+      "message": {
+        "_case:matcher:contains": "went wrong",
+        "_case:matcher:example": "something went wrong",
+        "_case:matcher:resolvesTo": "string",
+        "_case:matcher:type": "_case:StringContains"
+      }
     },
-    "matcher:An invocation of NoArgFunction()": {
+    "matcher:returns \"example2\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "example2"
+    },
+    "matcher:An invocation of HAS ARGS FUNCTION( \"example\", 2 )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "example",
+        2
+      ]
+    },
+    "matcher:An invocation of NO ARG FUNCTION()": {
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": []
     },
     "matcher:returns null": {
       "_case:matcher:type": "_case:FunctionResultMatcher",
-      "success": {
-        "_case:context:matchBy": "type",
-        "_case:matcher:resolvesTo": "null",
-        "_case:matcher:type": "_case:MatchNull"
-      }
+      "success": null
     },
-    "matcher:An invocation of throwingFunction()": {
+    "matcher:An invocation of THROWING FUNCTION()": {
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": []
     },
@@ -35,9 +48,112 @@
       "_case:matcher:type": "_case:FunctionResultMatcher",
       "errorClassName": "CustomException"
     },
-    "matcher:An invocation of throwingFunctionWithErrorInternals()": {
+    "matcher:returns \"2 pages\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "2 pages"
+    },
+    "matcher:An invocation of THROWING FUNCTION WITH ERROR INTERNALS()": {
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": []
+    },
+    "matcher:An invocation of FUNCTION WITH 0 ARGS()": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": []
+    },
+    "matcher:returns \"\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": ""
+    },
+    "matcher:An invocation of FUNCTION WITH 1 ARGS( \"a\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a"
+      ]
+    },
+    "matcher:returns \"a\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a"
+    },
+    "matcher:An invocation of FUNCTION WITH 2 ARGS( \"a\", \"b\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a",
+        "b"
+      ]
+    },
+    "matcher:returns \"a,b\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a,b"
+    },
+    "matcher:An invocation of FUNCTION WITH 3 ARGS( \"a\", \"b\", \"c\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    "matcher:returns \"a,b,c\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a,b,c"
+    },
+    "matcher:An invocation of FUNCTION WITH 4 ARGS( \"a\", \"b\", \"c\", \"d\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "matcher:returns \"a,b,c,d\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a,b,c,d"
+    },
+    "matcher:An invocation of FUNCTION WITH 5 ARGS( \"a\", \"b\", \"c\", \"d\", \"e\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ]
+    },
+    "matcher:returns \"a,b,c,d,e\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a,b,c,d,e"
+    },
+    "matcher:An invocation of FUNCTION WITH 6 ARGS( \"a\", \"b\", \"c\", \"d\", \"e\", \"f\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ]
+    },
+    "matcher:returns \"a,b,c,d,e,f\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a,b,c,d,e,f"
+    },
+    "matcher:An invocation of FUNCTION WITH 7 ARGS( \"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g"
+      ]
+    },
+    "matcher:returns \"a,b,c,d,e,f,g\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "a,b,c,d,e,f,g"
     }
   },
   "examples": [
@@ -57,7 +173,204 @@
             "type": "_case:MockFunctionCaller"
           }
         },
-        "functionName": "PageNumbers",
+        "functionName": "NAMED ARGS THROWING FUNCTION",
+        "request": {
+          "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+          "_case:matcher:uniqueName": "named args with name",
+          "arguments": [
+            {
+              "name": "example"
+            }
+          ]
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "throwing a CustomException with message: a string containing \"went wrong\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "errorClassName": "CustomException",
+            "message": {
+              "_case:matcher:contains": "went wrong",
+              "_case:matcher:example": "something went wrong",
+              "_case:matcher:resolvesTo": "string",
+              "_case:matcher:type": "_case:StringContains"
+            }
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "NAMED ARGS FUNCTION",
+        "request": {
+          "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+          "_case:matcher:uniqueName": "named args with name and count",
+          "arguments": [
+            {
+              "count": {
+                "_case:context:matchBy": "type",
+                "_case:matcher:example": 2,
+                "_case:matcher:resolvesTo": "number",
+                "_case:matcher:type": "_case:Integer"
+              },
+              "name": "example"
+            }
+          ]
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"example2\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "example2"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "HAS ARGS FUNCTION",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of HAS ARGS FUNCTION( \"example\", 2 )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "example",
+              2
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"example2\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "example2"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "NO ARG FUNCTION",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of NO ARG FUNCTION()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns null",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": null
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "THROWING FUNCTION",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of THROWING FUNCTION()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "throwing a CustomException",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "errorClassName": "CustomException"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "PAGE NUMBERS",
         "request": {
           "_case:matcher:type": "_case:FunctionArgumentsMatcher",
           "_case:matcher:uniqueName": "page message",
@@ -97,86 +410,10 @@
             "type": "_case:MockFunctionCaller"
           }
         },
-        "functionName": "NoArgFunction",
+        "functionName": "THROWING FUNCTION WITH ERROR INTERNALS",
         "request": {
           "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of NoArgFunction()",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
-            "arguments": []
-          }
-        },
-        "response": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "returns null",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionResultMatcher",
-            "success": {
-              "_case:context:matchBy": "type",
-              "_case:matcher:resolvesTo": "null",
-              "_case:matcher:type": "_case:MatchNull"
-            }
-          }
-        }
-      },
-      "result": "VERIFIED"
-    },
-    {
-      "states": [],
-      "mock": {
-        "_case:mock:type": "_case:MockFunctionCaller",
-        "_case:run:context:setup": {
-          "read": {
-            "stateVariables": "default",
-            "triggers": "provided",
-            "type": "_case:MockFunctionExecution"
-          },
-          "write": {
-            "stateVariables": "state",
-            "triggers": "generated",
-            "type": "_case:MockFunctionCaller"
-          }
-        },
-        "functionName": "throwingFunction",
-        "request": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of throwingFunction()",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
-            "arguments": []
-          }
-        },
-        "response": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "throwing a CustomException",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionResultMatcher",
-            "errorClassName": "CustomException"
-          }
-        }
-      },
-      "result": "VERIFIED"
-    },
-    {
-      "states": [],
-      "mock": {
-        "_case:mock:type": "_case:MockFunctionCaller",
-        "_case:run:context:setup": {
-          "read": {
-            "stateVariables": "default",
-            "triggers": "provided",
-            "type": "_case:MockFunctionExecution"
-          },
-          "write": {
-            "stateVariables": "state",
-            "triggers": "generated",
-            "type": "_case:MockFunctionCaller"
-          }
-        },
-        "functionName": "throwingFunctionWithErrorInternals",
-        "request": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of throwingFunctionWithErrorInternals()",
+          "_case:matcher:uniqueName": "An invocation of THROWING FUNCTION WITH ERROR INTERNALS()",
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionArgumentsMatcher",
             "arguments": []
@@ -184,8 +421,8 @@
         },
         "response": {
           "_case:matcher:type": "_case:FunctionResultMatcher",
-          "_case:matcher:uniqueName": "throwing a ComplexException with error internals",
-          "errorClassName": "ComplexException",
+          "_case:matcher:uniqueName": "throwing an ErrorWithInternals with error internals",
+          "errorClassName": "ErrorWithInternalsException",
           "errorInternals": {
             "_case:context:matchBy": "type",
             "_case:matcher:child": {
@@ -193,6 +430,329 @@
               "detail": "some detail"
             },
             "_case:matcher:type": "_case:CascadingContext"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "FUNCTION WITH 0 ARGS",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of FUNCTION WITH 0 ARGS()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": ""
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "FUNCTION WITH 1 ARGS",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of FUNCTION WITH 1 ARGS( \"a\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "FUNCTION WITH 2 ARGS",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of FUNCTION WITH 2 ARGS( \"a\", \"b\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a,b\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a,b"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "FUNCTION WITH 3 ARGS",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of FUNCTION WITH 3 ARGS( \"a\", \"b\", \"c\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a,b,c\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a,b,c"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "FUNCTION WITH 4 ARGS",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of FUNCTION WITH 4 ARGS( \"a\", \"b\", \"c\", \"d\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a,b,c,d\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a,b,c,d"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "FUNCTION WITH 5 ARGS",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of FUNCTION WITH 5 ARGS( \"a\", \"b\", \"c\", \"d\", \"e\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a,b,c,d,e\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a,b,c,d,e"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "FUNCTION WITH 6 ARGS",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of FUNCTION WITH 6 ARGS( \"a\", \"b\", \"c\", \"d\", \"e\", \"f\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e",
+              "f"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a,b,c,d,e,f\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a,b,c,d,e,f"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionCaller",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          },
+          "write": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          }
+        },
+        "functionName": "FUNCTION WITH 7 ARGS",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of FUNCTION WITH 7 ARGS( \"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e",
+              "f",
+              "g"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"a,b,c,d,e,f,g\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "a,b,c,d,e,f,g"
           }
         }
       },

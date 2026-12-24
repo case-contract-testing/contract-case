@@ -6,56 +6,45 @@
   },
   "metadata": {
     "_case": {
-      "version": "0.27.3",
-      "hash": "37c1154f303c1605a547487fbdd99a5ce1343ab704a19077fae8da44c5b89d89"
+      "version": "0.31.4",
+      "hash": "8673a9916afdcdfd1fb5da0fde302d8939450e21f87feefa48f9ed1a973f1da9"
     }
   },
   "matcherLookup": {
-    "matcher:returns \"2 pages\"": {
-      "_case:matcher:type": "_case:FunctionResultMatcher",
-      "success": "2 pages"
-    },
-    "matcher:An invocation of PageNumbers( <any integer> )": {
-      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
-      "arguments": [
-        {
-          "_case:context:matchBy": "type",
-          "_case:matcher:example": 2,
-          "_case:matcher:resolvesTo": "number",
-          "_case:matcher:type": "_case:Integer"
-        }
-      ],
-      "functionName": "PageNumbers"
-    },
-    "matcher:void": {
-      "_case:context:matchBy": "type",
-      "_case:matcher:example": null,
-      "_case:matcher:resolvesTo": "null",
-      "_case:matcher:type": "_case:MatchNull"
-    },
-    "matcher:returns null": {
-      "_case:matcher:type": "_case:FunctionResultMatcher",
-      "success": {
-        "_case:matcher:child": {
-          "_case:context:matchBy": "type",
-          "_case:matcher:example": null,
-          "_case:matcher:resolvesTo": "null",
-          "_case:matcher:type": "_case:MatchNull"
-        },
-        "_case:matcher:type": "_case:Lookup",
-        "_case:matcher:uniqueName": "void"
-      }
-    },
-    "matcher:An invocation of NoArgFunction()": {
-      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
-      "arguments": [],
-      "functionName": "NoArgFunction"
-    },
     "matcher:throwing a CustomException": {
       "_case:matcher:type": "_case:FunctionResultMatcher",
       "errorClassName": "CustomException"
     },
-    "matcher:An invocation of throwingFunction( <any integer> )": {
+    "matcher:An invocation of throwsError()": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": []
+    },
+    "matcher:returns \"example2\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "example2"
+    },
+    "matcher:An invocation of concatenate( \"example\", 2 )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "example",
+        2
+      ]
+    },
+    "matcher:throwing a CustomException with message: a string containing \"went wrong\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "errorClassName": "CustomException",
+      "message": {
+        "_case:matcher:contains": "went wrong",
+        "_case:matcher:example": "something went wrong",
+        "_case:matcher:resolvesTo": "string",
+        "_case:matcher:type": "_case:StringContains"
+      }
+    },
+    "matcher:returns \"2 pages\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "2 pages"
+    },
+    "matcher:An invocation of pageNumbers( <any integer> )": {
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": [
         {
@@ -64,8 +53,13 @@
           "_case:matcher:resolvesTo": "number",
           "_case:matcher:type": "_case:Integer"
         }
-      ],
-      "functionName": "throwingFunction"
+      ]
+    },
+    "matcher:An invocation of throwsErrorWithInternals( \"example\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "example"
+      ]
     },
     "matcher:returns an object shaped like {a: an object shaped like {b: <any integer>},c: \"d\"}": {
       "_case:matcher:type": "_case:FunctionResultMatcher",
@@ -90,8 +84,15 @@
           "_case:matcher:resolvesTo": "number",
           "_case:matcher:type": "_case:Integer"
         }
-      ],
-      "functionName": "complexReturn"
+      ]
+    },
+    "matcher:returns null": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": null
+    },
+    "matcher:An invocation of zeroArgs()": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": []
     },
     "matcher:returns \"bar\"": {
       "_case:matcher:type": "_case:FunctionResultMatcher",
@@ -101,18 +102,12 @@
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": [
         "foo"
-      ],
-      "functionName": "keyValueStore"
+      ]
     }
   },
   "examples": [
     {
-      "states": [
-        {
-          "_case:state:type": "_case:NamedState",
-          "stateName": "The map is null"
-        }
-      ],
+      "states": [],
       "mock": {
         "_case:mock:type": "_case:MockFunctionExecution",
         "_case:run:context:setup": {
@@ -127,121 +122,13 @@
             "type": "_case:MockFunctionExecution"
           }
         },
-        "functionName": "PageNumbers",
+        "functionName": "throwsError",
         "request": {
           "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of PageNumbers( <any integer> )",
+          "_case:matcher:uniqueName": "An invocation of throwsError()",
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionArgumentsMatcher",
-            "arguments": [
-              {
-                "_case:context:matchBy": "type",
-                "_case:matcher:example": 2,
-                "_case:matcher:resolvesTo": "number",
-                "_case:matcher:type": "_case:Integer"
-              }
-            ],
-            "functionName": "PageNumbers"
-          }
-        },
-        "response": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "returns \"2 pages\"",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionResultMatcher",
-            "success": "2 pages"
-          }
-        }
-      },
-      "result": "VERIFIED"
-    },
-    {
-      "states": [
-        {
-          "_case:state:type": "_case:NamedState",
-          "stateName": "The map is null"
-        }
-      ],
-      "mock": {
-        "_case:mock:type": "_case:MockFunctionExecution",
-        "_case:run:context:setup": {
-          "read": {
-            "stateVariables": "state",
-            "triggers": "generated",
-            "type": "_case:MockFunctionCaller"
-          },
-          "write": {
-            "stateVariables": "default",
-            "triggers": "provided",
-            "type": "_case:MockFunctionExecution"
-          }
-        },
-        "functionName": "NoArgFunction",
-        "request": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of NoArgFunction()",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
-            "arguments": [],
-            "functionName": "NoArgFunction"
-          }
-        },
-        "response": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "returns null",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionResultMatcher",
-            "success": {
-              "_case:matcher:child": {
-                "_case:context:matchBy": "type",
-                "_case:matcher:example": null,
-                "_case:matcher:resolvesTo": "null",
-                "_case:matcher:type": "_case:MatchNull"
-              },
-              "_case:matcher:type": "_case:Lookup",
-              "_case:matcher:uniqueName": "void"
-            }
-          }
-        }
-      },
-      "result": "VERIFIED"
-    },
-    {
-      "states": [
-        {
-          "_case:state:type": "_case:NamedState",
-          "stateName": "The map is null"
-        }
-      ],
-      "mock": {
-        "_case:mock:type": "_case:MockFunctionExecution",
-        "_case:run:context:setup": {
-          "read": {
-            "stateVariables": "state",
-            "triggers": "generated",
-            "type": "_case:MockFunctionCaller"
-          },
-          "write": {
-            "stateVariables": "default",
-            "triggers": "provided",
-            "type": "_case:MockFunctionExecution"
-          }
-        },
-        "functionName": "throwingFunction",
-        "request": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of throwingFunction( <any integer> )",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
-            "arguments": [
-              {
-                "_case:context:matchBy": "type",
-                "_case:matcher:example": 2,
-                "_case:matcher:resolvesTo": "number",
-                "_case:matcher:type": "_case:Integer"
-              }
-            ],
-            "functionName": "throwingFunction"
+            "arguments": []
           }
         },
         "response": {
@@ -256,12 +143,175 @@
       "result": "VERIFIED"
     },
     {
-      "states": [
-        {
-          "_case:state:type": "_case:NamedState",
-          "stateName": "The map is null"
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          }
+        },
+        "functionName": "concatenate",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of concatenate( \"example\", 2 )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "example",
+              2
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"example2\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "example2"
+          }
         }
-      ],
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          }
+        },
+        "functionName": "namedArgsThrows",
+        "request": {
+          "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+          "_case:matcher:uniqueName": "named args with name",
+          "arguments": [
+            {
+              "name": "example"
+            }
+          ]
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "throwing a CustomException with message: a string containing \"went wrong\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "errorClassName": "CustomException",
+            "message": {
+              "_case:matcher:contains": "went wrong",
+              "_case:matcher:example": "something went wrong",
+              "_case:matcher:resolvesTo": "string",
+              "_case:matcher:type": "_case:StringContains"
+            }
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          }
+        },
+        "functionName": "pageNumbers",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of pageNumbers( <any integer> )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              {
+                "_case:context:matchBy": "type",
+                "_case:matcher:example": 2,
+                "_case:matcher:resolvesTo": "number",
+                "_case:matcher:type": "_case:Integer"
+              }
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"2 pages\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "2 pages"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          }
+        },
+        "functionName": "throwsErrorWithInternals",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of throwsErrorWithInternals( \"example\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "example"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:FunctionResultMatcher",
+          "_case:matcher:uniqueName": "throwing an ErrorWithInternals with error internals",
+          "errorClassName": "ErrorWithInternalsException",
+          "errorInternals": {
+            "_case:context:matchBy": "type",
+            "_case:matcher:child": {
+              "code": 123,
+              "detail": "some detail"
+            },
+            "_case:matcher:type": "_case:CascadingContext"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
       "mock": {
         "_case:mock:type": "_case:MockFunctionExecution",
         "_case:run:context:setup": {
@@ -289,8 +339,7 @@
                 "_case:matcher:resolvesTo": "number",
                 "_case:matcher:type": "_case:Integer"
               }
-            ],
-            "functionName": "complexReturn"
+            ]
           }
         },
         "response": {
@@ -309,6 +358,85 @@
               },
               "c": "d"
             }
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          }
+        },
+        "functionName": "zeroArgs",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of zeroArgs()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns null",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": null
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          }
+        },
+        "functionName": "namedArgs",
+        "request": {
+          "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+          "_case:matcher:uniqueName": "named args with name and count",
+          "arguments": [
+            {
+              "count": {
+                "_case:context:matchBy": "type",
+                "_case:matcher:example": 2,
+                "_case:matcher:resolvesTo": "number",
+                "_case:matcher:type": "_case:Integer"
+              },
+              "name": "example"
+            }
+          ]
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"example2\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "example2"
           }
         }
       },
@@ -347,8 +475,7 @@
             "_case:matcher:type": "_case:FunctionArgumentsMatcher",
             "arguments": [
               "foo"
-            ],
-            "functionName": "keyValueStore"
+            ]
           }
         },
         "response": {
