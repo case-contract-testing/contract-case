@@ -115,28 +115,6 @@ describe('errors and how they are reported', () => {
       });
     });
 
-    // CORE-RPT-08
-    it('[CORE-RPT-08] fails with a configuration error when the trigger fails an assertion in a rejecting interaction', async () => {
-      await expect(
-        contract.runRejectingInteraction(
-          { states: [inState('Server is down')], definition: getHealthIsDown },
-          {
-            trigger: async (config: HttpRequestConfig) => {
-              // This assertion is expected to fail
-              expect(config.mock.baseUrl).toEqual('This is meant to fail');
-              throw new Error("This shouldn't be reachable");
-            },
-            testErrorResponse: (e) => {
-              expect(e).toBeInstanceOf(ApiError);
-            },
-          },
-        ),
-      ).rejects.toMatchObject({
-        name: 'ContractCaseConfigurationError',
-        userFacingStackTrace: NAMES_THIS_FILE,
-      });
-    });
-
     // CORE-RPT-09
     it('[CORE-RPT-09] fails with expectations not met when testResponse fails an assertion', async () => {
       await expect(

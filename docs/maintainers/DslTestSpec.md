@@ -465,16 +465,16 @@ user's test file. They need an interaction with a trigger that has a success
 form and a rejecting form. Until the test plugin has one, they use an HTTP
 client contract (`GET /health`).
 
-| ID          | Situation                                                                                     | Asserts                                                   |
-| ----------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| CORE-RPT-06 | trigger throws, in a success interaction                                                      | configuration error. The stack trace names the test file  |
-| CORE-RPT-07 | trigger throws, in a rejecting interaction, and `testErrorResponse` doesn't expect that error | expectations not met. The stack trace names the test file |
-| CORE-RPT-08 | trigger fails an assertion, in a rejecting interaction                                        | configuration error. The stack trace names the test file  |
-| CORE-RPT-09 | `testResponse` fails an assertion                                                             | expectations not met. The stack trace names the test file |
-| CORE-RPT-10 | trigger throws the framework's assertion error, in a success interaction                      | configuration error. The stack trace names the test file  |
-| CORE-RPT-11 | `endRecord()` after CORE-RPT-06…10                                                            | expectations not met                                      |
-| CORE-RPT-12 | an interaction that needs a trigger, with no trigger                                          | configuration error, code `MISSING_TRIGGER_FUNCTION`      |
-| CORE-RPT-13 | a trigger with no test response                                                               | configuration error, code `MISSING_TEST_FUNCTION`         |
+| ID          | Situation                                                                                     | Asserts                                                                                                                                                                                        |
+| ----------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CORE-RPT-06 | trigger throws, in a success interaction                                                      | configuration error. The stack trace names the test file                                                                                                                                       |
+| CORE-RPT-07 | trigger throws, in a rejecting interaction, and `testErrorResponse` doesn't expect that error | expectations not met. The stack trace names the test file                                                                                                                                      |
+| CORE-RPT-08 | trigger fails an assertion, in a rejecting interaction                                        | configuration error. The stack trace names the test file. N/A where assertion errors are ordinary errors that `testErrorResponse` can receive (in Java, `AssertionError` isn't an `Exception`) |
+| CORE-RPT-09 | `testResponse` fails an assertion                                                             | expectations not met. The stack trace names the test file                                                                                                                                      |
+| CORE-RPT-10 | trigger throws the framework's assertion error, in a success interaction                      | configuration error. The stack trace names the test file                                                                                                                                       |
+| CORE-RPT-11 | `endRecord()` after CORE-RPT-06…10                                                            | expectations not met                                                                                                                                                                           |
+| CORE-RPT-12 | an interaction that needs a trigger, with no trigger                                          | configuration error, code `MISSING_TRIGGER_FUNCTION`                                                                                                                                           |
+| CORE-RPT-13 | a trigger with no test response                                                               | configuration error, code `MISSING_TEST_FUNCTION`                                                                                                                                              |
 
 ---
 

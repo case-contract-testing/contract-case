@@ -38,7 +38,7 @@ _Last audited: 2026-12-23, by running every suite on macOS._
 | CORE-PLG   | 5       | 5       | 5         | 5       |
 | CORE-FILE  | 9       | 9       | 9         | 9       |
 | CORE-STATE | 18      | 17      | 17        | 18      |
-| CORE-RPT   | 13      | 13      | 13        | 13      |
+| CORE-RPT   | 13      | 12      | 12        | 13      |
 | BRK        | 7       | 7       | 7         | 7       |
 | FN-CD      | 13      | 13      | 13        | 13      |
 | FN-ID      | 12      | 12      | 12        | 12      |
@@ -48,7 +48,7 @@ _Last audited: 2026-12-23, by running every suite on macOS._
 | HTTP-SD    | 17      | 17      | 17        | 17      |
 | HTTP-SV    | 2       | 2       | 2         | 2       |
 | HTTP-CV    | 1       | 1       | 1         | 1       |
-| **Total**  | **125** | **124** | **124**   | **125** |
+| **Total**  | **125** | **123** | **123**   | **125** |
 
 ## Parity gaps in the wrappers
 
@@ -132,21 +132,21 @@ has it). Remove a row when its gap is fixed, and don't reuse its number.
 
 ### CORE-RPT: reporting
 
-| ID          | jest | vitest | java | Where / notes                                                                                  |
-| ----------- | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------- |
-| CORE-RPT-01 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/DefinerLoggingTest`                  |
-| CORE-RPT-02 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/VerifierLoggingTest`                 |
-| CORE-RPT-03 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/DefinerLoggingTest`                  |
-| CORE-RPT-04 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/VerifierLoggingTest`                 |
-| CORE-RPT-05 | ✅   | ✅     | ✅   | jest/vitest: `index.changeLogLevel.spec.ts`. java: `test/logging/ChangeLogLevelTest`           |
-| CORE-RPT-06 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-07 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-08 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-09 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-10 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-11 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-12 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest` |
-| CORE-RPT-13 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest` |
+| ID          | jest | vitest | java | Where / notes                                                                                                              |
+| ----------- | ---- | ------ | ---- | -------------------------------------------------------------------------------------------------------------------------- |
+| CORE-RPT-01 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/DefinerLoggingTest`                                              |
+| CORE-RPT-02 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/VerifierLoggingTest`                                             |
+| CORE-RPT-03 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/DefinerLoggingTest`                                              |
+| CORE-RPT-04 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/VerifierLoggingTest`                                             |
+| CORE-RPT-05 | ✅   | ✅     | ✅   | jest/vitest: `index.changeLogLevel.spec.ts`. java: `test/logging/ChangeLogLevelTest`                                       |
+| CORE-RPT-06 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                                                |
+| CORE-RPT-07 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                                                |
+| CORE-RPT-08 | N/A  | N/A    | ✅   | JS: assertion errors are ordinary errors, so they go to `testErrorResponse` (CORE-RPT-07). java: `test/FailingExampleTest` |
+| CORE-RPT-09 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                                                |
+| CORE-RPT-10 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                                                |
+| CORE-RPT-11 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                                                |
+| CORE-RPT-12 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest`                             |
+| CORE-RPT-13 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest`                             |
 
 ## Broker suite
 
