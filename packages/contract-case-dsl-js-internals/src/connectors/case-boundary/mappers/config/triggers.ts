@@ -1,5 +1,3 @@
-import { inspect } from 'node:util';
-
 import {
   BoundaryResult,
   BoundarySuccess,
@@ -18,7 +16,11 @@ import {
 } from '../../../../entities/index.js';
 import { mapSuccessWithAny } from '../boundaryResultToJs.js';
 import { isAssertionError } from './isAssertionError.js';
-import { makeTriggerFailure, makeVerifyFailure } from './triggerFailures.js';
+import {
+  makeTriggerFailure,
+  makeUnexpectedSuccessFailure,
+  makeVerifyFailure,
+} from './triggerFailures.js';
 
 const mapSetup = <C extends Record<string, string>>(
   setup: BoundarySetupInfo,
@@ -124,17 +126,10 @@ export const mapFailingTrigger =
     callTrigger(trigger, mapSetup<C>(setup)).then<
       BoundaryResult,
       BoundaryResult
-    >(
-      (data) =>
-        makeTriggerFailure(
-          new Error(
-            `Expected the trigger to throw an error, but it returned successfully. The result was: ${inspect(data)}`,
-          ),
-        ),
-      (error) =>
-        isAssertionError(error)
-          ? makeTriggerFailure(error)
-          : mapTestResult(() => testErrorFunction(error, mapSetup<C>(setup))),
+    >(makeUnexpectedSuccessFailure, (error) =>
+      isAssertionError(error)
+        ? makeTriggerFailure(error)
+        : mapTestResult(() => testErrorFunction(error, mapSetup<C>(setup))),
     );
 
 export const mapSuccessTrigger =

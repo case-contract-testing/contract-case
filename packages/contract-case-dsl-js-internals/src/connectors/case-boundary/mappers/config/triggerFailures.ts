@@ -1,3 +1,5 @@
+import { inspect } from 'node:util';
+
 import {
   BoundaryFailure,
   BoundaryFailureKindConstants,
@@ -34,3 +36,19 @@ export const makeTriggerFailure = makeFailure(
 export const makeVerifyFailure = makeFailure(
   BoundaryFailureKindConstants.CASE_VERIFY_RETURN_ERROR,
 );
+
+/**
+ * The user's trigger returned successfully when it was expected to fail.
+ *
+ * There's no user-facing stack trace, because nothing in the user's code threw.
+ */
+export const makeUnexpectedSuccessFailure = (
+  result: unknown,
+): BoundaryFailure =>
+  new BoundaryFailure(
+    BoundaryFailureKindConstants.CASE_TRIGGER_ERROR,
+    `Expected the trigger to throw an error, but it returned successfully. The result was: ${inspect(result)}`,
+    '',
+    '',
+    'UNDOCUMENTED',
+  );
