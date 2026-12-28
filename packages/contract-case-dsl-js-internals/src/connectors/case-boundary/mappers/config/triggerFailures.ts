@@ -13,14 +13,14 @@ const errorCodeOf = (error: Error): string =>
     : 'UNDOCUMENTED';
 
 const makeFailure =
-  (kind: string) =>
+  (kind: string, describe: (message: string) => string = (m) => m) =>
   (thrown: unknown): BoundaryFailure => {
     // Javascript allows any value to be thrown
     const error = isErrorLike(thrown) ? thrown : new Error(String(thrown));
 
     return new BoundaryFailure(
       kind,
-      error.message,
+      describe(error.message),
       '',
       error.stack ?? '',
       errorCodeOf(error),
@@ -30,6 +30,18 @@ const makeFailure =
 /** The user's trigger failed when it wasn't expected to */
 export const makeTriggerFailure = makeFailure(
   BoundaryFailureKindConstants.CASE_TRIGGER_ERROR,
+);
+
+/**
+ * An assertion failed in the user's trigger.
+ *
+ * Only the message has the extra context. The stack trace is the original
+ * error's, which the core also logs in full at `debug`.
+ */
+export const makeTriggerAssertionFailure = makeFailure(
+  BoundaryFailureKindConstants.CASE_TRIGGER_ERROR,
+  (message) =>
+    `The provided trigger function failed with what appears to be a test framework error:\n\n${message}`,
 );
 
 /** The user's `testResponse` or `testErrorResponse` function failed */
