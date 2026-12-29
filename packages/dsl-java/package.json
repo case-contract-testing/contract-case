@@ -37,7 +37,6 @@
   },
   "nx": {
     "implicitDependencies": [
-      "@contract-case/cli",
       "@contract-case/contract-case-jest"
     ],
     "tasksRunnerOptions": {

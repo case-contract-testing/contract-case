@@ -17,20 +17,21 @@ import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureCont
  * <p>
  * Exits with 0 if everything succeeded. Arguments:
  * <ul>
- *   <li><code>define &lt;brokerUrl&gt; &lt;contractDir&gt; token|basic [autoVersionFrom]</code></li>
+ *   <li><code>define &lt;brokerUrl&gt; &lt;contractDir&gt; token|basic
+ *   &lt;autoVersionFrom&gt;</code></li>
  *   <li><code>verify &lt;brokerUrl&gt; &lt;publish&gt;</code></li>
  * </ul>
  */
 public final class BrokerChild {
 
-  static final String VERIFIED_PREFIX = "BROKER_CHILD_VERIFIED ";
+  static final String VERIFIED_LINE_PREFIX = "BROKER_CHILD_VERIFIED ";
 
-  static final String CONSUMER_NAME = "publishing consumer";
-  static final String PROVIDER_NAME = "publishing provider";
+  static final String PUBLISHING_CONSUMER_NAME = "publishing consumer";
+  static final String PUBLISHING_PROVIDER_NAME = "publishing provider";
 
-  static final String TOKEN = "made-up-token-from-config";
-  static final String USERNAME = "some-user";
-  static final String PASSWORD = "some:password";
+  static final String FAKE_CONFIG_TOKEN = "made-up-token-from-config";
+  static final String FAKE_USERNAME = "some-user";
+  static final String FAKE_PASSWORD = "some:password";
 
   private static final ObjectMapper mapper = new ObjectMapper();
 
@@ -56,20 +57,18 @@ public final class BrokerChild {
    */
   private static void define(String[] args) {
     var config = ContractCaseConfigBuilder.aContractCaseConfig()
-        .consumerName(CONSUMER_NAME)
-        .providerName(PROVIDER_NAME)
+        .consumerName(PUBLISHING_CONSUMER_NAME)
+        .providerName(PUBLISHING_PROVIDER_NAME)
         .contractDir(args[2])
         .changedContracts(ChangedContractsBehaviour.OVERWRITE)
         .printResults(false)
         .publish(PublishType.ALWAYS)
-        .brokerBaseUrl(args[1]);
+        .brokerBaseUrl(args[1])
+        .autoVersionFrom(AutoVersionFrom.valueOf(args[4]));
     if (args[3].equals("basic")) {
-      config.brokerBasicAuth(new BrokerBasicAuthCredentials(USERNAME, PASSWORD));
+      config.brokerBasicAuth(new BrokerBasicAuthCredentials(FAKE_USERNAME, FAKE_PASSWORD));
     } else {
-      config.brokerCiAccessToken(TOKEN);
-    }
-    if (args.length > 4) {
-      config.autoVersionFrom(AutoVersionFrom.valueOf(args[4]));
+      config.brokerCiAccessToken(FAKE_CONFIG_TOKEN);
     }
     var contract = new ContractDefiner(config.build());
     ConfigTestInteractions.runZeroArgs(contract);
@@ -87,7 +86,7 @@ public final class BrokerChild {
             .printResults(false)
             .publish(publish)
             .brokerBaseUrl(brokerUrl)
-            .brokerCiAccessToken(TOKEN)
+            .brokerCiAccessToken(FAKE_CONFIG_TOKEN)
             .build())) {
       verifier.registerFunction("zeroArgs", () -> null);
       verifier.registerFunction("concatenate", (String s, String n) -> {
@@ -99,13 +98,13 @@ public final class BrokerChild {
         }
       });
 
-      var contracts = verifier.prepareVerifications(
+      var preparedVerifications = verifier.prepareVerifications(
           ContractCaseConfigBuilder.aContractCaseConfig().build());
-      for (var contract : contracts) {
-        contract.testHandles().forEach(verifier::runPreparedTest);
-        var result = verifier.closePreparedVerification(contract);
-        System.out.println(VERIFIED_PREFIX + result.description().consumerName()
-            + "|" + contract.testHandles().size() + "|" + result.compatibility());
+      for (var preparedVerification : preparedVerifications) {
+        preparedVerification.testHandles().forEach(verifier::runPreparedTest);
+        var result = verifier.closePreparedVerification(preparedVerification);
+        System.out.println(VERIFIED_LINE_PREFIX + result.description().consumerName()
+            + "|" + preparedVerification.testHandles().size() + "|" + result.compatibility());
       }
     }
   }
