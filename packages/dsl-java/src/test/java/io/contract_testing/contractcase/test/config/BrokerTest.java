@@ -62,7 +62,9 @@ import org.junit.jupiter.api.io.TempDir;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class BrokerTest {
 
-  private static final Path FUNCTION_CALLER_CONTRACT = Path.of(
+  private static final Path BROKER_CONTRACTS_DIR = Path.of("broker-contracts").toAbsolutePath();
+
+  private static final Path FUNCTION_CALLER_CONTRACT_PATH = Path.of(
       VerifierFixtureContractsDefineTest.CONTRACT_DIR,
       slug(VerifierFixtureContractsDefineTest.FC_PROVIDER),
       slug(VerifierFixtureContractsDefineTest.FC_CONSUMER) + "-main.case.json"
@@ -73,25 +75,27 @@ public class BrokerTest {
    */
   private static final String DEFAULT_CONTRACT_DIR = "case-contracts";
 
-  private static final String UNREACHABLE_BROKER = "http://127.0.0.1:1";
+  private static final String UNREACHABLE_BROKER_URL = "http://127.0.0.1:1";
+
+  private static final String FAKE_ENVIRONMENT_TOKEN = "made-up-token-from-environment";
 
   private static final Map<String, String> ENVIRONMENT_WITH_TOKEN = Map.of(
-      "CASE_BROKER_BASEURL", UNREACHABLE_BROKER,
-      "CASE_BROKER_CI_TOKEN", "made-up-token-from-environment");
+      "CASE_BROKER_BASEURL", UNREACHABLE_BROKER_URL,
+      "CASE_BROKER_CI_TOKEN", FAKE_ENVIRONMENT_TOKEN);
 
   private static final Map<String, String> ENVIRONMENT_WITHOUT_TOKEN = Map.of(
-      "CASE_BROKER_BASEURL", UNREACHABLE_BROKER);
+      "CASE_BROKER_BASEURL", UNREACHABLE_BROKER_URL);
 
-  private static final String BEARER_AUTHORIZATION = "Bearer " + BrokerChild.TOKEN;
+  private static final String BEARER_AUTHORIZATION = "Bearer " + BrokerChild.FAKE_CONFIG_TOKEN;
 
-  private static final String BRANCH = "test-branch";
+  private static final String GIT_BRANCH = "test-branch";
   private static final String TAG_VERSION = "1.2.3";
   private static final String COMMIT_DATE = "2024-01-01T00:00:00Z";
 
   /**
    * This is always the same, because everything that goes into the commit is fixed
    */
-  private static final String GIT_SHA = "9a6b6f0f7cbdce3a65b89290149623c664755ca3";
+  private static final String COMMIT_SHA = "9a6b6f0f7cbdce3a65b89290149623c664755ca3";
 
   private static final ObjectMapper mapper = new ObjectMapper();
 
@@ -100,7 +104,7 @@ public class BrokerTest {
   @TempDir
   Path tempDir;
 
-  private Path repository;
+  private Path repositoryDir;
 
   @BeforeAll
   static void before() {
@@ -108,7 +112,7 @@ public class BrokerTest {
         ContractCaseConfigBuilder.aContractCaseConfig()
             .consumerName("ContractCase wrapper")
             .providerName("Pact Broker")
-            .contractDir(Path.of("broker-contracts").toAbsolutePath().toString())
+            .contractDir(BROKER_CONTRACTS_DIR.toString())
             .contractsToWrite(List.of(ContractToWrite.MAIN))
             .publish(PublishType.NEVER)
             .adviceOverrides(Map.of(
@@ -124,11 +128,11 @@ public class BrokerTest {
 
   @BeforeEach
   void createRepository() throws IOException {
-    repository = Files.createDirectory(tempDir.resolve("repository"));
-    git("init", "--quiet", "--initial-branch=" + BRANCH);
+    repositoryDir = Files.createDirectory(tempDir.resolve("repository"));
+    git("init", "--quiet", "--initial-branch=" + GIT_BRANCH);
     git("commit", "--quiet", "--allow-empty", "-m", "test commit");
     git("tag", "v" + TAG_VERSION);
-    assertThat(git("rev-parse", "HEAD").trim()).isEqualTo(GIT_SHA);
+    assertThat(git("rev-parse", "HEAD").trim()).isEqualTo(COMMIT_SHA);
   }
 
   @Test
@@ -143,7 +147,7 @@ public class BrokerTest {
   @Order(2)
   @DisplayName("[BRK-02] publishes the contract, with brokerBasicAuth as basic auth")
   void publishesWithBasicAuth() {
-    var credentials = BrokerChild.USERNAME + ":" + BrokerChild.PASSWORD;
+    var credentials = BrokerChild.FAKE_USERNAME + ":" + BrokerChild.FAKE_PASSWORD;
     // A token takes precedence over basic auth, wherever the token comes from
     runPublishInteraction(
         "Basic " + Base64.getEncoder().encodeToString(
@@ -156,7 +160,7 @@ public class BrokerTest {
   @DisplayName("[BRK-03] publishes the git SHA as the version with GIT_SHA")
   void publishesVersionFromSha() {
     runPublishInteraction(
-        BEARER_AUTHORIZATION, GIT_SHA, ENVIRONMENT_WITH_TOKEN, "token", "GIT_SHA");
+        BEARER_AUTHORIZATION, COMMIT_SHA, ENVIRONMENT_WITH_TOKEN, "token", "GIT_SHA");
   }
 
   // This is the same interaction as BRK-01, but each spec case has its own test result
@@ -172,10 +176,10 @@ public class BrokerTest {
   @Order(5)
   @DisplayName("[BRK-04] verifies a contract downloaded from the broker")
   void verifiesDownloadedContract() throws IOException {
-    writeDownloadedContract(UNREACHABLE_BROKER);
+    writeDownloadedContract(UNREACHABLE_BROKER_URL);
 
     // This fails if it contacts a broker, because there isn't one
-    assertVerified(runChild(ENVIRONMENT_WITH_TOKEN, "verify", UNREACHABLE_BROKER, "NEVER"));
+    assertVerified(runChild(ENVIRONMENT_WITH_TOKEN, "verify", UNREACHABLE_BROKER_URL, "NEVER"));
   }
 
   @Test
@@ -191,7 +195,7 @@ public class BrokerTest {
                     .path("/verification-results")
                     .headers(Map.of("authorization", BEARER_AUTHORIZATION))
                     .body(Map.of(
-                        "branch", BRANCH,
+                        "branch", GIT_BRANCH,
                         "executionDate", new AnyString("2024-01-01T00:00:00.000Z"),
                         "providerApplicationVersion", TAG_VERSION,
                         "success", true,
@@ -214,8 +218,8 @@ public class BrokerTest {
    * Expects {@link BrokerChild} to publish the contract that it defines
    */
   private void runPublishInteraction(
-      String authorization,
-      String version,
+      String expectedAuthorization,
+      String expectedVersion,
       Map<String, String> environment,
       String credentialsType,
       String autoVersionFrom) {
@@ -226,21 +230,21 @@ public class BrokerTest {
                 .request(HttpRequest.builder()
                     .method("POST")
                     .path("/contracts/publish")
-                    .headers(Map.of("authorization", authorization))
+                    .headers(Map.of("authorization", expectedAuthorization))
                     .body(Map.of(
-                        "branch", BRANCH,
+                        "branch", GIT_BRANCH,
                         "contracts", List.of(Map.of(
-                            "consumerName", BrokerChild.CONSUMER_NAME,
+                            "consumerName", BrokerChild.PUBLISHING_CONSUMER_NAME,
                             "content", new Base64Encoded(new StringifiedJson(Map.of(
                                 "contractType", "case::contract",
                                 "description", Map.of(
-                                    "consumerName", BrokerChild.CONSUMER_NAME,
-                                    "providerName", BrokerChild.PROVIDER_NAME)))),
+                                    "consumerName", BrokerChild.PUBLISHING_CONSUMER_NAME,
+                                    "providerName", BrokerChild.PUBLISHING_PROVIDER_NAME)))),
                             "contentType", "application/json",
-                            "providerName", BrokerChild.PROVIDER_NAME,
+                            "providerName", BrokerChild.PUBLISHING_PROVIDER_NAME,
                             "specification", "pact")),
-                        "pacticipantName", BrokerChild.CONSUMER_NAME,
-                        "pacticipantVersionNumber", version,
+                        "pacticipantName", BrokerChild.PUBLISHING_CONSUMER_NAME,
+                        "pacticipantVersionNumber", expectedVersion,
                         "tags", List.of()))
                     .build())
                 .response(HttpResponse.builder()
@@ -267,20 +271,20 @@ public class BrokerTest {
    */
   private void writeDownloadedContract(String brokerUrl) {
     try {
-      var downloaded = (ObjectNode) mapper.readTree(FUNCTION_CALLER_CONTRACT.toFile());
-      downloaded.putObject("_links")
+      var downloadedContract = (ObjectNode) mapper.readTree(FUNCTION_CALLER_CONTRACT_PATH.toFile());
+      downloadedContract.putObject("_links")
           .putObject("pb:publish-verification-results")
           .put("href", brokerUrl + "/verification-results");
-      var directory = Files.createDirectory(repository.resolve(DEFAULT_CONTRACT_DIR));
-      mapper.writeValue(directory.resolve("downloaded.case.json").toFile(), downloaded);
+      var downloadDir = Files.createDirectory(repositoryDir.resolve(DEFAULT_CONTRACT_DIR));
+      mapper.writeValue(downloadDir.resolve("downloaded.case.json").toFile(), downloadedContract);
     } catch (IOException e) {
       throw new RuntimeException(e);
     }
   }
 
   private static void assertVerified(String output) {
-    assertThat(output.lines().filter((line) -> line.startsWith(BrokerChild.VERIFIED_PREFIX)))
-        .containsExactly(BrokerChild.VERIFIED_PREFIX
+    assertThat(output.lines().filter((line) -> line.startsWith(BrokerChild.VERIFIED_LINE_PREFIX)))
+        .containsExactly(BrokerChild.VERIFIED_LINE_PREFIX
             + VerifierFixtureContractsDefineTest.FC_CONSUMER + "|"
             + VerifierFixtureContractsDefineTest.FC_INTERACTION_COUNT + "|COMPATIBLE");
   }
@@ -313,7 +317,7 @@ public class BrokerTest {
    */
   private String run(List<String> command, Map<String, String> extraEnvironment) {
     var processBuilder = new ProcessBuilder(command)
-        .directory(repository.toFile())
+        .directory(repositoryDir.toFile())
         .redirectErrorStream(true);
     // Removes the real broker and any other ContractCase config, and also git's own variables. When
     // this runs in a git hook, those would point git at this repository, not the temporary one.
