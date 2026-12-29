@@ -26,7 +26,7 @@ Paths are relative to each wrapper's test root:
 **Adding a language:** add a column to every table, with every row ❌, at the
 start of [milestone 1](./DslTestSpec.md#implementing-a-new-language-wrapper).
 
-_Last audited: 2026-12-23, by running every suite on macOS._
+_Last audited: 2026-12-29, by running every suite on macOS._
 
 ## Summary
 
