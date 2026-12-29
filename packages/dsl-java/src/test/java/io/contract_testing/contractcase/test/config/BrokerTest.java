@@ -13,7 +13,6 @@ import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.dsl.interactions.http.WillSendHttpRequest;
 import io.contract_testing.contractcase.dsl.matchers.http.HttpRequest;
 import io.contract_testing.contractcase.dsl.matchers.http.HttpResponse;
-import io.contract_testing.contractcase.dsl.matchers.modifiers.ShapedLike;
 import io.contract_testing.contractcase.dsl.matchers.strings.AnyString;
 import io.contract_testing.contractcase.dsl.matchers.strings.Base64Encoded;
 import io.contract_testing.contractcase.dsl.matchers.strings.StringifiedJson;
@@ -58,7 +57,8 @@ import org.junit.jupiter.api.io.TempDir;
  * version comes from the git repository in the current directory, and CI's checkout might have no
  * tags.
  */
-// The order of the tests is the order of the examples in the contract
+// The examples in the contract are in the order that the tests run, which must be the same in every
+// language wrapper
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class BrokerTest {
 
@@ -133,22 +133,14 @@ public class BrokerTest {
 
   @Test
   @Order(1)
-  @DisplayName("[BRK-01, BRK-03] publishes the contract, with brokerCiAccessToken as a bearer token and the version from the git tag with TAG")
-  void publishesWithTokenAndTag() {
+  @DisplayName("[BRK-01] publishes the contract, with brokerCiAccessToken as a bearer token")
+  void publishesWithToken() {
     runPublishInteraction(
         BEARER_AUTHORIZATION, TAG_VERSION, ENVIRONMENT_WITH_TOKEN, "token", "TAG");
   }
 
   @Test
   @Order(2)
-  @DisplayName("[BRK-03] publishes the git SHA as the version with GIT_SHA")
-  void publishesVersionFromSha() {
-    runPublishInteraction(
-        BEARER_AUTHORIZATION, GIT_SHA, ENVIRONMENT_WITH_TOKEN, "token", "GIT_SHA");
-  }
-
-  @Test
-  @Order(3)
   @DisplayName("[BRK-02] publishes the contract, with brokerBasicAuth as basic auth")
   void publishesWithBasicAuth() {
     var credentials = BrokerChild.USERNAME + ":" + BrokerChild.PASSWORD;
@@ -160,7 +152,24 @@ public class BrokerTest {
   }
 
   @Test
+  @Order(3)
+  @DisplayName("[BRK-03] publishes the git SHA as the version with GIT_SHA")
+  void publishesVersionFromSha() {
+    runPublishInteraction(
+        BEARER_AUTHORIZATION, GIT_SHA, ENVIRONMENT_WITH_TOKEN, "token", "GIT_SHA");
+  }
+
+  // This is the same interaction as BRK-01, but each spec case has its own test result
+  @Test
   @Order(4)
+  @DisplayName("[BRK-03] publishes the version from the git tag with TAG")
+  void publishesVersionFromTag() {
+    runPublishInteraction(
+        BEARER_AUTHORIZATION, TAG_VERSION, ENVIRONMENT_WITH_TOKEN, "token", "TAG");
+  }
+
+  @Test
+  @Order(5)
   @DisplayName("[BRK-04] verifies a contract downloaded from the broker")
   void verifiesDownloadedContract() throws IOException {
     writeDownloadedContract(UNREACHABLE_BROKER);
@@ -170,7 +179,7 @@ public class BrokerTest {
   }
 
   @Test
-  @Order(5)
+  @Order(6)
   @DisplayName("[BRK-05] publishes the verification result")
   void publishesVerificationResult() {
     contract.runInteraction(
@@ -222,12 +231,11 @@ public class BrokerTest {
                         "branch", BRANCH,
                         "contracts", List.of(Map.of(
                             "consumerName", BrokerChild.CONSUMER_NAME,
-                            "content", new Base64Encoded(new StringifiedJson(new ShapedLike(
-                                Map.of(
-                                    "contractType", "case::contract",
-                                    "description", Map.of(
-                                        "consumerName", BrokerChild.CONSUMER_NAME,
-                                        "providerName", BrokerChild.PROVIDER_NAME))))),
+                            "content", new Base64Encoded(new StringifiedJson(Map.of(
+                                "contractType", "case::contract",
+                                "description", Map.of(
+                                    "consumerName", BrokerChild.CONSUMER_NAME,
+                                    "providerName", BrokerChild.PROVIDER_NAME)))),
                             "contentType", "application/json",
                             "providerName", BrokerChild.PROVIDER_NAME,
                             "specification", "pact")),
