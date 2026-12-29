@@ -14,7 +14,6 @@ import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.dsl.interactions.functions.WillCallFunction;
 import io.contract_testing.contractcase.dsl.states.InState;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -41,9 +40,6 @@ public class CoreStateRepeatedDefineTest {
             .publish(PublishType.NEVER)
             // .logLevel(LogLevel.MAINTAINER_DEBUG)
             // .changedContracts(ChangedContractsBehaviour.OVERWRITE)
-            .adviceOverrides(Map.of(
-                "OVERWRITE_CONTRACTS_NEEDED",
-                "Please re-run this test, but:\nFirst uncomment the changedContracts line in this unit test"))
             .build());
   }
 

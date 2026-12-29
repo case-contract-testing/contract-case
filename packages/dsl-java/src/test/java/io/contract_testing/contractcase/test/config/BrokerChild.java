@@ -1,7 +1,5 @@
 package io.contract_testing.contractcase.test.config;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.contract_testing.contractcase.ContractDefiner;
 import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.configuration.AutoVersionFrom;
@@ -10,6 +8,7 @@ import io.contract_testing.contractcase.configuration.ChangedContractsBehaviour;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest;
+import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureFunctions;
 
 /**
  * Run by {@link BrokerTest} in a separate JVM, so that the test controls the environment variables
@@ -32,8 +31,6 @@ public final class BrokerChild {
   static final String FAKE_CONFIG_TOKEN = "made-up-token-from-config";
   static final String FAKE_USERNAME = "some-user";
   static final String FAKE_PASSWORD = "some:password";
-
-  private static final ObjectMapper mapper = new ObjectMapper();
 
   private BrokerChild() {
   }
@@ -88,18 +85,11 @@ public final class BrokerChild {
             .brokerBaseUrl(brokerUrl)
             .brokerCiAccessToken(FAKE_CONFIG_TOKEN)
             .build())) {
-      verifier.registerFunction("zeroArgs", () -> null);
-      verifier.registerFunction("concatenate", (String s, String n) -> {
-        try {
-          return mapper.writeValueAsString(
-              mapper.readValue(s, String.class) + mapper.readValue(n, Integer.class));
-        } catch (JsonProcessingException e) {
-          throw new RuntimeException("Unable to parse arguments", e);
-        }
-      });
+      VerifierFixtureFunctions.registerAll(verifier);
 
       var preparedVerifications = verifier.prepareVerifications(
-          ContractCaseConfigBuilder.aContractCaseConfig().build());
+          VerifierFixtureFunctions.withStateHandlers(ContractCaseConfigBuilder.aContractCaseConfig())
+              .build());
       for (var preparedVerification : preparedVerifications) {
         preparedVerification.testHandles().forEach(verifier::runPreparedTest);
         var result = verifier.closePreparedVerification(preparedVerification);

@@ -20,6 +20,7 @@ import {
   RecordingPrinter,
 } from './__tests__/fixtures/RecordingPrinter.js';
 import { runVerification } from './__tests__/fixtures/runVerification.js';
+import { FC_INTERACTION_COUNT } from './__tests__/fixtures/verifierFixtureContracts.js';
 
 // These contracts are committed fixtures, so that these tests don't depend on
 // the function caller suites. They are written by
@@ -122,6 +123,18 @@ const runFailingInteraction = (contract: ContractCaseDefiner) =>
     }),
   ).rejects.toMatchObject({ name: 'ContractCaseExpectationsNotMet' });
 
+const resultsPrintedTo = ({
+  testTitles,
+  messageErrors,
+  matchErrors,
+}: RecordingPrinter) => ({ testTitles, messageErrors, matchErrors });
+
+const NO_PRINTED_RESULTS = {
+  testTitles: [],
+  messageErrors: [],
+  matchErrors: [],
+};
+
 describe('logging and result printing in the definer', () => {
   // These tests shouldn't touch the committed contracts
   const contractDir = fs.mkdtempSync(path.join(os.tmpdir(), 'case-logging-'));
@@ -175,24 +188,25 @@ describe('logging and result printing in the definer', () => {
         await runPassingInteraction(definerWithPrintResults(true));
         expect(printer.testTitles.map((t) => t.kind)).toEqual(['success']);
         expect(printer.messageErrors).toEqual([]);
+        expect(printer.matchErrors).toEqual([]);
       });
 
-      it('[CORE-RPT-03] the printer gets a message error for a failure', async () => {
+      it('[CORE-RPT-03] the printer gets a message error for a failing testResponse', async () => {
         await runFailingInteraction(definerWithPrintResults(true));
         expect(printer.messageErrors).toHaveLength(1);
+        expect(printer.matchErrors).toEqual([]);
       });
     });
 
     describe('with printResults false', () => {
-      it('[CORE-RPT-03] the printer gets no test title for a pass', async () => {
+      it('[CORE-RPT-03] the printer gets no test titles or errors for a pass', async () => {
         await runPassingInteraction(definerWithPrintResults(false));
-        expect(printer.testTitles).toEqual([]);
+        expect(resultsPrintedTo(printer)).toEqual(NO_PRINTED_RESULTS);
       });
 
-      it('[CORE-RPT-03] the printer gets no message error or test title for a failure', async () => {
+      it('[CORE-RPT-03] the printer gets no test titles or errors for a failing testResponse', async () => {
         await runFailingInteraction(definerWithPrintResults(false));
-        expect(printer.messageErrors).toEqual([]);
-        expect(printer.testTitles).toEqual([]);
+        expect(resultsPrintedTo(printer)).toEqual(NO_PRINTED_RESULTS);
       });
     });
   });
@@ -242,10 +256,12 @@ describe('logging and result printing in the verifier', () => {
           }),
         );
 
-        it('[CORE-RPT-04] the printer gets a success test title', () => {
-          expect(
-            printer.testTitles.filter((t) => t.kind === 'success'),
-          ).not.toEqual([]);
+        it('[CORE-RPT-04] the printer gets a success test title for each pass', () => {
+          expect(printer.testTitles.map((t) => t.kind)).toEqual(
+            Array(FC_INTERACTION_COUNT).fill('success'),
+          );
+          expect(printer.messageErrors).toEqual([]);
+          expect(printer.matchErrors).toEqual([]);
         });
       });
 
@@ -257,8 +273,9 @@ describe('logging and result printing in the verifier', () => {
           }),
         );
 
-        it('[CORE-RPT-04] the printer gets a match error', () => {
-          expect(printer.matchErrors).not.toEqual([]);
+        it('[CORE-RPT-04] the printer gets a match error for each wrong return value', () => {
+          expect(printer.matchErrors).toHaveLength(FC_INTERACTION_COUNT);
+          expect(printer.messageErrors).toEqual([]);
         });
       });
     });
@@ -272,8 +289,8 @@ describe('logging and result printing in the verifier', () => {
           }),
         );
 
-        it('[CORE-RPT-04] the printer gets no test title', () => {
-          expect(printer.testTitles).toEqual([]);
+        it('[CORE-RPT-04] the printer gets no test titles or errors for a pass', () => {
+          expect(resultsPrintedTo(printer)).toEqual(NO_PRINTED_RESULTS);
         });
       });
 
@@ -285,12 +302,8 @@ describe('logging and result printing in the verifier', () => {
           }),
         );
 
-        it('[CORE-RPT-04] the printer gets no match error', () => {
-          expect(printer.matchErrors).toEqual([]);
-        });
-
-        it('[CORE-RPT-04] the printer gets no test title', () => {
-          expect(printer.testTitles).toEqual([]);
+        it('[CORE-RPT-04] the printer gets no test titles or errors for a wrong return value', () => {
+          expect(resultsPrintedTo(printer)).toEqual(NO_PRINTED_RESULTS);
         });
       });
     });

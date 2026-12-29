@@ -21,7 +21,6 @@ public class Verification {
           .consumerName("Java Function Caller Example")
           .providerName("Java Function Execution Example")
           .publish(PublishType.NEVER)
-          .contractDir("verifiable-contracts")
           .build());
 
 

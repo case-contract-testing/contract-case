@@ -3,10 +3,10 @@ package io.contract_testing.contractcase.test.function.verification;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.INTERACTION;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.setup;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.teardown;
-import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.CONTRACT_DIR;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_CONSUMER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_PROVIDER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FN_IV_03_CONTRACT_DIR;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.VERIFIER_FIXTURE_CONTRACTS_DIR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -19,6 +19,7 @@ import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationError;
 import io.contract_testing.contractcase.test.state.RecordedCalls;
 import io.contract_testing.contractcase.test.state.WholeContract;
+import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureFunctions;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.DisplayName;
@@ -59,14 +60,13 @@ public class FnIvVerifyTest {
         ContractCaseConfigBuilder.aContractCaseConfig()
             .consumerName(FC_CONSUMER)
             .providerName(FC_PROVIDER)
-            .contractDir(CONTRACT_DIR)
+            .contractDir(VERIFIER_FIXTURE_CONTRACTS_DIR)
             .publish(PublishType.NEVER)
             .build())) {
-      verifier.registerFunction("zeroArgs", () -> null);
-      // concatenate is deliberately not registered
+      VerifierFixtureFunctions.registerAllExceptConcatenate(verifier);
 
       assertThatThrownBy(() -> verifier.runVerification(
-          ContractCaseConfigBuilder.aContractCaseConfig()
+          VerifierFixtureFunctions.withStateHandlers(ContractCaseConfigBuilder.aContractCaseConfig())
               // Don't print logs or results, the failure is expected
               .logLevel(LogLevel.NONE)
               .printResults(false)

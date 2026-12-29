@@ -7,21 +7,10 @@
   "metadata": {
     "_case": {
       "version": "case-internal-tests",
-      "hash": "1457edb0c98504f971281d556a3408289451417eb64e801ff9e2e28486fdb7cc"
+      "hash": "1086f14d2ff6b7cb26a6d06b8134c01a8a965ceacfe9369832931c5d17b04869"
     }
   },
   "matcherLookup": {
-    "matcher:An invocation of HAS ARGS FUNCTION( \"example\", 2 )": {
-      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
-      "arguments": [
-        "example",
-        2
-      ]
-    },
-    "matcher:returns \"example2\"": {
-      "_case:matcher:type": "_case:FunctionResultMatcher",
-      "success": "example2"
-    },
     "matcher:An invocation of NO ARG FUNCTION()": {
       "_case:matcher:type": "_case:FunctionArgumentsMatcher",
       "arguments": []
@@ -32,45 +21,6 @@
     }
   },
   "examples": [
-    {
-      "states": [],
-      "mock": {
-        "_case:mock:type": "_case:MockFunctionCaller",
-        "_case:run:context:setup": {
-          "read": {
-            "stateVariables": "default",
-            "triggers": "provided",
-            "type": "_case:MockFunctionExecution"
-          },
-          "write": {
-            "stateVariables": "state",
-            "triggers": "generated",
-            "type": "_case:MockFunctionCaller"
-          }
-        },
-        "functionName": "HAS ARGS FUNCTION",
-        "request": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "An invocation of HAS ARGS FUNCTION( \"example\", 2 )",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
-            "arguments": [
-              "example",
-              2
-            ]
-          }
-        },
-        "response": {
-          "_case:matcher:type": "_case:Lookup",
-          "_case:matcher:uniqueName": "returns \"example2\"",
-          "_case:matcher:child": {
-            "_case:matcher:type": "_case:FunctionResultMatcher",
-            "success": "example2"
-          }
-        }
-      },
-      "result": "VERIFIED"
-    },
     {
       "states": [],
       "mock": {

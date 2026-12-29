@@ -14,6 +14,7 @@ import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.dsl.interactions.functions.WillCallFunction;
 import io.contract_testing.contractcase.exceptions.ContractCaseExpectationsNotMet;
+import io.contract_testing.contractcase.logs.PrintableTestTitle;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,24 +58,35 @@ public class CoreRptDefinerLoggingTest {
   }
 
   /**
-   * FN-CD-02, with the given return value matcher
+   * The caller stand-in (FN-CD-01), with a test response that expects the given result
    */
-  private static void runConcatenate(ContractDefiner contract, Object returnValue,
-      String expectedResult) {
+  private static void runCallerStandIn(ContractDefiner contract, String expectedResult) {
     contract.runInteraction(
         new InteractionDefinition<>(
             List.of(),
             WillCallFunction.builder()
-                .functionName("concatenate")
-                .arguments(List.of("example", 2))
-                .returnValue(returnValue)
+                .functionName("zeroArgs")
+                .arguments(List.of())
+                .returnValue(null)
                 .build()),
         IndividualSuccessTestConfigBuilder.<String>builder()
             .withTrigger((setupInfo) -> parse(
                 setupInfo.getFunction(setupInfo.getMockSetup("functionHandle"))
-                    .apply(List.of("\"example\"", "2"))))
+                    .apply(List.of())))
             .withTestResponse((result, setupInfo) -> assertThat(result).isEqualTo(
                 expectedResult)));
+  }
+
+  private static void runPassingInteraction(ContractDefiner contract) {
+    runCallerStandIn(contract, null);
+  }
+
+  /**
+   * A test response that fails an assertion, like CORE-RPT-09
+   */
+  private static void runFailingInteraction(ContractDefiner contract) {
+    assertThatThrownBy(() -> runCallerStandIn(contract, "This is meant to fail"))
+        .isInstanceOf(ContractCaseExpectationsNotMet.class);
   }
 
   @Nested
@@ -84,7 +96,7 @@ public class CoreRptDefinerLoggingTest {
     @DisplayName("[CORE-RPT-01] logLevel 'debug' sends debug logs to the printer")
     void debugLogsReachThePrinter() {
       var contract = definer(LogLevel.DEBUG, false);
-      runConcatenate(contract, "example2", "example2");
+      runPassingInteraction(contract);
       contract.endRecord();
 
       printer.awaitUntil("a debug log", () -> printer.logLevels().contains("debug"));
@@ -94,7 +106,7 @@ public class CoreRptDefinerLoggingTest {
     @DisplayName("[CORE-RPT-01] logLevel 'none' sends no logs to the printer")
     void noLogsReachThePrinter() {
       var contract = definer(LogLevel.NONE, false);
-      runConcatenate(contract, "example2", "example2");
+      runPassingInteraction(contract);
       contract.endRecord();
 
       printer.settle();
@@ -106,38 +118,45 @@ public class CoreRptDefinerLoggingTest {
   class PrintResultsSetting {
 
     @Test
-    @DisplayName("[CORE-RPT-03] printResults true prints a test title for a pass, and a match error for a failure")
-    void printsResults() {
-      var contract = definer(LogLevel.NONE, true);
-      // FN-CD-02
-      runConcatenate(contract, "example2", "example2");
-      printer.awaitUntil("a test title", () -> !printer.testTitles().isEmpty());
-      assertThat(printer.testTitles()).allSatisfy(
-          (title) -> assertThat(title.getKind()).isEqualTo("success"));
-      assertThat(printer.matchErrors()).isEmpty();
+    @DisplayName("[CORE-RPT-03] printResults true prints a success test title for a pass")
+    void printsTitleForPass() {
+      runPassingInteraction(definer(LogLevel.NONE, true));
 
-      // CORE-RPT-09
-      assertThatThrownBy(() -> runConcatenate(contract, "example2", "not the result"))
-          .isInstanceOf(ContractCaseExpectationsNotMet.class);
-      // A failing testResponse is reported as a message error (not a match error)
-      printer.awaitUntil("an error print", () -> !printer.messageErrors().isEmpty());
+      printer.awaitUntil("a test title", () -> !printer.testTitles().isEmpty());
+      printer.settle();
+      assertThat(printer.testTitles()).extracting(PrintableTestTitle::getKind)
+          .containsExactly("success");
+      assertThat(printer.messageErrors()).isEmpty();
+      assertThat(printer.matchErrors()).isEmpty();
     }
 
     @Test
-    @DisplayName("[CORE-RPT-03] printResults false prints no test titles or match errors")
-    void doesNotPrintResults() {
-      var contract = definer(LogLevel.NONE, false);
-      // FN-CD-02
-      runConcatenate(contract, "example2", "example2");
+    @DisplayName("[CORE-RPT-03] printResults true prints a message error for a failing testResponse")
+    void printsMessageErrorForFailure() {
+      runFailingInteraction(definer(LogLevel.NONE, true));
 
-      // CORE-RPT-09
-      assertThatThrownBy(() -> runConcatenate(contract, "example2", "not the result"))
-          .isInstanceOf(ContractCaseExpectationsNotMet.class);
+      printer.awaitUntil("a message error", () -> !printer.messageErrors().isEmpty());
+      printer.settle();
+      assertThat(printer.messageErrors()).hasSize(1);
+      assertThat(printer.matchErrors()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("[CORE-RPT-03] printResults false prints no test titles or errors for a pass")
+    void printsNothingForPass() {
+      runPassingInteraction(definer(LogLevel.NONE, false));
 
       printer.settle();
-      assertThat(printer.testTitles()).isEmpty();
-      assertThat(printer.matchErrors()).isEmpty();
-      assertThat(printer.messageErrors()).isEmpty();
+      printer.assertNoResultsPrinted();
+    }
+
+    @Test
+    @DisplayName("[CORE-RPT-03] printResults false prints no test titles or errors for a failing testResponse")
+    void printsNothingForFailure() {
+      runFailingInteraction(definer(LogLevel.NONE, false));
+
+      printer.settle();
+      printer.assertNoResultsPrinted();
     }
   }
 

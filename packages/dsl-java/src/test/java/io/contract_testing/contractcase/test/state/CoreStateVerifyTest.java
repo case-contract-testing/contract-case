@@ -1,5 +1,8 @@
 package io.contract_testing.contractcase.test.state;
 
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_CONSUMER;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_PROVIDER;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.VERIFIER_FIXTURE_CONTRACTS_DIR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -9,6 +12,7 @@ import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.configuration.StateHandler;
 import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationError;
+import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureFunctions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -77,17 +81,15 @@ public class CoreStateVerifyTest {
   @DisplayName("[CORE-STATE-16] missing state handlers")
   public void testVerifyThrowsAnErrorWithMissingStateHandlers() {
     try (var verifier = new ContractVerifier(ContractCaseConfigBuilder.aContractCaseConfig()
-        .consumerName("Java Function Caller Example")
-        .providerName("Java Function Implementer Example")
+        .consumerName(FC_CONSUMER)
+        .providerName(FC_PROVIDER)
         .publish(PublishType.NEVER)
         // Don't print logs or results, the failure is expected
         .logLevel(LogLevel.NONE)
         .printResults(false)
-        .contractDir("verifiable-contracts")
+        .contractDir(VERIFIER_FIXTURE_CONTRACTS_DIR)
         .build())) {
-      verifier.registerFunction("NoArgFunction", () -> null);
-      verifier.registerFunction("PageNumbers", (String num) -> "\"" + num + " pages\"");
-      verifier.registerFunction("keyValueStore", (String key) -> null);
+      VerifierFixtureFunctions.registerAll(verifier);
 
       var error = assertThrows(
           ContractCaseConfigurationError.class,

@@ -65,7 +65,7 @@ public class BrokerTest {
   private static final Path BROKER_CONTRACTS_DIR = Path.of("broker-contracts").toAbsolutePath();
 
   private static final Path FUNCTION_CALLER_CONTRACT_PATH = Path.of(
-      VerifierFixtureContractsDefineTest.CONTRACT_DIR,
+      VerifierFixtureContractsDefineTest.VERIFIER_FIXTURE_CONTRACTS_DIR,
       slug(VerifierFixtureContractsDefineTest.FC_PROVIDER),
       slug(VerifierFixtureContractsDefineTest.FC_CONSUMER) + "-main.case.json"
   ).toAbsolutePath();

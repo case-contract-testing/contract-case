@@ -98,7 +98,7 @@ describe('writing contract files', () => {
   });
 
   describe("contractsToWrite: ['main']", () => {
-    it('[CORE-FILE-02] reports exactly one contract path', async () => {
+    it('[CORE-FILE-02] reports exactly one contract path, and the file exists', async () => {
       const contract = makeDefiner({
         consumerName: 'Write Main Only',
         providerName: 'No Provider',
@@ -109,11 +109,12 @@ describe('writing contract files', () => {
       await runCallerStandIn(contract);
       const result = await contract.endRecord();
       expect(result.contractPaths).toHaveLength(1);
+      expect(fs.existsSync(result.contractPaths[0] as string)).toBe(true);
     });
   });
 
   describe("contractsToWrite: ['hash']", () => {
-    it('[CORE-FILE-03] reports exactly one contract path', async () => {
+    it('[CORE-FILE-03] reports exactly one contract path, and the file exists', async () => {
       const contract = makeDefiner({
         consumerName: 'Write Hash Only',
         providerName: 'No Provider',
@@ -124,6 +125,7 @@ describe('writing contract files', () => {
       await runCallerStandIn(contract);
       const result = await contract.endRecord();
       expect(result.contractPaths).toHaveLength(1);
+      expect(fs.existsSync(result.contractPaths[0] as string)).toBe(true);
     });
   });
 

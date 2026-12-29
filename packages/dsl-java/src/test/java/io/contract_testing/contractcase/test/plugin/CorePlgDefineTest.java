@@ -42,9 +42,6 @@ public class CorePlgDefineTest {
             .providerName("plugin fixture provider")
             .publish(PublishType.NEVER)
             // .changedContracts(ChangedContractsBehaviour.OVERWRITE)
-            .adviceOverrides(Map.of(
-                "OVERWRITE_CONTRACTS_NEEDED",
-                "Please re-run this test, but:\nFirst uncomment the changedContracts line in this unit test"))
             .build());
     contract.loadPlugins("@contract-case/test-plugin-fixture");
   }

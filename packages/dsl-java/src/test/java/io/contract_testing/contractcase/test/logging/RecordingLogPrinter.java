@@ -1,5 +1,7 @@
 package io.contract_testing.contractcase.test.logging;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.contract_testing.contractcase.logs.LogPrinter;
 import io.contract_testing.contractcase.logs.PrintableMatchError;
 import io.contract_testing.contractcase.logs.PrintableMessageError;
@@ -121,10 +123,12 @@ public class RecordingLogPrinter implements LogPrinter {
         + "}";
   }
 
-  public void clear() {
-    logs.clear();
-    matchErrors.clear();
-    messageErrors.clear();
-    testTitles.clear();
+  /**
+   * Fails if the printer received a test title or an error. Call {@link #settle} first.
+   */
+  public void assertNoResultsPrinted() {
+    assertThat(testTitles).isEmpty();
+    assertThat(messageErrors).isEmpty();
+    assertThat(matchErrors).isEmpty();
   }
 }
