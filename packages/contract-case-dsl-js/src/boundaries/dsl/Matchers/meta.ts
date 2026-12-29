@@ -62,6 +62,14 @@ export const namedMatch = (
     : coreLookupMatcher(uniqueName, matcherOrData);
 
 /**
+ * Matches the content of a matcher that was previously named with {@link namedMatch}
+ *
+ * @param uniqueName - The name you gave to a previous call of `namedMatch`
+ */
+export const referenceMatch = (uniqueName: string): LookupableMatcher =>
+  coreLookupMatcherRequest(uniqueName);
+
+/**
  * Everything inside this matcher will be matched exactly, unless overridden with an `any*` matcher
  *
  * Use this to switch out of `shapedLike` and back to the default exact matching.
@@ -117,10 +125,10 @@ export const stringStateVariable = (
  *
  * Note that this log level change is saved into the contract, which may not be what you want.
  *
- * @param logLevel - The new {@link LogLevel}
+ * @param level - The new {@link LogLevel}
  * @param child - The next matcher in the tree.
  */
-export const logLevel = (
+export const changeLogLevel = (
   level: LogLevel,
   child: AnyCaseMatcherOrData,
 ): CoreCascadingMatcher & {
@@ -130,3 +138,11 @@ export const logLevel = (
   '_case:matcher:child': child,
   '_case:currentRun:context:logLevel': level,
 });
+
+/**
+ * Alters the case log level below this matcher. Useful for debugging.
+ *
+ * @deprecated Use {@link changeLogLevel} instead, which is the same matcher with
+ * the name that it has in every other language.
+ */
+export const logLevel = changeLogLevel;

@@ -7,7 +7,7 @@
   "metadata": {
     "_case": {
       "version": "case-internal-tests",
-      "hash": "74d8aa637e1f5f672b583ba38c86060aa9330e96b5181e17095073afce265011"
+      "hash": "1d54a229edf81bfe300c0ad0806a44345336c76c2f567c93de9537eb3098e9b6"
     }
   },
   "matcherLookup": {
@@ -161,7 +161,7 @@
         }
       ],
       "mock": {
-        "_case:mock:type": "_case:MockHttpClient",
+        "_case:mock:type": "_case:MockHttpServer",
         "_case:run:context:setup": {
           "read": {
             "type": "_case:MockHttpClient",
@@ -208,7 +208,7 @@
         }
       ],
       "mock": {
-        "_case:mock:type": "_case:MockHttpClient",
+        "_case:mock:type": "_case:MockHttpServer",
         "_case:run:context:setup": {
           "read": {
             "type": "_case:MockHttpClient",
@@ -256,7 +256,7 @@
         }
       ],
       "mock": {
-        "_case:mock:type": "_case:MockHttpClient",
+        "_case:mock:type": "_case:MockHttpServer",
         "_case:run:context:setup": {
           "read": {
             "type": "_case:MockHttpClient",
@@ -305,7 +305,7 @@
         }
       ],
       "mock": {
-        "_case:mock:type": "_case:MockHttpClient",
+        "_case:mock:type": "_case:MockHttpServer",
         "_case:run:context:setup": {
           "read": {
             "type": "_case:MockHttpClient",
@@ -360,7 +360,7 @@
         }
       ],
       "mock": {
-        "_case:mock:type": "_case:MockHttpClient",
+        "_case:mock:type": "_case:MockHttpServer",
         "_case:run:context:setup": {
           "read": {
             "type": "_case:MockHttpClient",
@@ -424,7 +424,7 @@
         }
       ],
       "mock": {
-        "_case:mock:type": "_case:MockHttpClient",
+        "_case:mock:type": "_case:MockHttpServer",
         "_case:run:context:setup": {
           "read": {
             "type": "_case:MockHttpClient",
@@ -482,7 +482,7 @@
         }
       ],
       "mock": {
-        "_case:mock:type": "_case:MockHttpClient",
+        "_case:mock:type": "_case:MockHttpServer",
         "_case:run:context:setup": {
           "read": {
             "type": "_case:MockHttpClient",
@@ -554,7 +554,7 @@
         }
       ],
       "mock": {
-        "_case:mock:type": "_case:MockHttpClient",
+        "_case:mock:type": "_case:MockHttpServer",
         "_case:run:context:setup": {
           "read": {
             "type": "_case:MockHttpClient",

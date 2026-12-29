@@ -37,7 +37,7 @@ export class WillSendHttpRequest extends AnyInteractionDescriptor {
    * @param httpExample -
    */
   constructor(httpExample: HttpExample) {
-    super(MOCK_HTTP_CLIENT, {
+    super(MOCK_HTTP_SERVER, {
       write: {
         mockType: MOCK_HTTP_SERVER,
         stateVariables: 'default',

@@ -19,6 +19,7 @@ import {
 } from '@contract-case/contract-case-dsl-js-internals';
 import type {
   ContractCaseConfig,
+  ContractCasePrinter,
   ContractWriteSuccess,
   IndividualFailedTestConfig,
   IndividualSuccessTestConfig,
@@ -42,13 +43,24 @@ export class ContractCaseDefiner {
 
   private config: ContractCaseConfig;
 
-  constructor(config: ContractCaseConfig) {
+  private printer: ContractCasePrinter;
+
+  /**
+   * @param config - The configuration for this contract definition
+   * @param printer - Optional. Receives the logs and results from ContractCase.
+   * Defaults to printing them on standard out
+   */
+  constructor(
+    config: ContractCaseConfig,
+    printer: ContractCasePrinter = defaultPrinter,
+  ) {
     this.config = config;
+    this.printer = printer;
     try {
       this.boundaryDefiner = new BoundaryContractDefiner(
         mapConfig({ ...config }),
-        defaultPrinter,
-        defaultPrinter,
+        printer,
+        printer,
         [versionString],
       );
     } catch (e) {
@@ -58,10 +70,12 @@ export class ContractCaseDefiner {
     }
   }
 
-  runInteraction<OtherR, OtherC extends Record<string, string>>(
+  async runInteraction<OtherR, OtherC extends Record<string, string>>(
     definition: ExampleDefinition,
     runConfig: IndividualSuccessTestConfig<OtherR, OtherC> = {},
   ): Promise<unknown> {
+    // This is async so that anything thrown before there's a promise
+    // becomes a rejection, instead of being thrown synchronously
     return this.boundaryDefiner
       .runInteraction(
         mapDefinition(definition),
@@ -71,10 +85,12 @@ export class ContractCaseDefiner {
       .catch(errorHandler);
   }
 
-  runRejectingInteraction<OtherR, OtherC extends Record<string, string>>(
+  async runRejectingInteraction<OtherR, OtherC extends Record<string, string>>(
     definition: ExampleDefinition,
     runConfig: IndividualFailedTestConfig<OtherR, OtherC> = {},
   ): Promise<unknown> {
+    // This is async so that anything thrown before there's a promise
+    // becomes a rejection, instead of being thrown synchronously
     return this.boundaryDefiner
       .runRejectingInteraction(
         mapDefinition(definition),
@@ -93,11 +109,13 @@ export class ContractCaseDefiner {
    * @param pluginNames - The names of the plugin packages to load.
    * @returns a Promise that resolves once the plugins are loaded.
    */
-  loadPlugins(...pluginNames: string[]): Promise<void> {
+  async loadPlugins(...pluginNames: string[]): Promise<void> {
+    // This is async so that anything thrown before there's a promise
+    // becomes a rejection, instead of being thrown synchronously
     return new BoundaryPluginLoader(
       mapConfig({ ...this.config, testRunId: 'DEFINER_LOAD_PLUGIN' }),
-      defaultPrinter,
-      defaultPrinter,
+      this.printer,
+      this.printer,
       [versionString],
     )
       .loadPlugins(pluginNames)
@@ -105,7 +123,9 @@ export class ContractCaseDefiner {
       .catch(errorHandler);
   }
 
-  endRecord(): Promise<ContractWriteSuccess> {
+  async endRecord(): Promise<ContractWriteSuccess> {
+    // This is async so that anything thrown before there's a promise
+    // becomes a rejection, instead of being thrown synchronously
     return this.boundaryDefiner
       .endRecord()
       .then((result) => mapSuccessWithAny<ContractWriteSuccess>(result))

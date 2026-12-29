@@ -6,6 +6,8 @@ import io.contract_testing.contractcase.configuration.TestErrorResponseFunction;
 import io.contract_testing.contractcase.configuration.TestResponseFunction;
 import io.contract_testing.contractcase.configuration.Trigger;
 import io.contract_testing.contractcase.internal.edge.ConnectorExceptionMapper;
+import io.contract_testing.contractcase.internal.edge.ConnectorFailure;
+import io.contract_testing.contractcase.internal.edge.ConnectorFailureKindConstants;
 import io.contract_testing.contractcase.internal.edge.ConnectorSuccess;
 import io.contract_testing.contractcase.internal.edge.ITriggerFunction;
 
@@ -56,10 +58,14 @@ public class BoundaryTriggerMapper {
       }
       try {
         var unexpectedResult = trigger.call(interactionSetup);
-        return ConnectorExceptionMapper.mapAsTriggerFailure(
-            new RuntimeException(
-                "Expected the trigger to throw an exception, but it returned successfully. Result toString() was: "
-                    + unexpectedResult.toString()));
+        // There's no user-facing stack trace, because nothing in the user's code threw
+        return new ConnectorFailure(
+            ConnectorFailureKindConstants.CASE_TRIGGER_ERROR,
+            "Expected the trigger to throw an exception, but it returned successfully. Result toString() was: "
+                + unexpectedResult,
+            "",
+            "UNDOCUMENTED",
+            "");
       } catch (AssertionError error) {
 
 /*
