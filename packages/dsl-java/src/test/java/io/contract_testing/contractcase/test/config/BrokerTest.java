@@ -43,9 +43,9 @@ import org.junit.jupiter.api.io.TempDir;
  * <p>
  * These are contract tests: ContractCase plays the broker, and each trigger runs a definer or
  * verifier that publishes to the mock. The contract is in <code>broker-contracts/</code>, and is
- * the same for every language wrapper. To regenerate it after changing an interaction here, run
- * this test once with the environment variable <code>CASE_changedContracts=OVERWRITE</code>, and
- * commit the result.
+ * the same for every language wrapper, apart from the consumer name. To regenerate it after
+ * changing an interaction here, run this test once with the environment variable
+ * <code>CASE_changedContracts=OVERWRITE</code>, and commit the result.
  * <p>
  * These tests publish, so they must never be able to reach a real broker, even when CI's
  * <code>CASE_BROKER_*</code> variables are set. So the code that publishes is in
@@ -110,14 +110,11 @@ public class BrokerTest {
   static void before() {
     contract = new ContractDefiner(
         ContractCaseConfigBuilder.aContractCaseConfig()
-            .consumerName("ContractCase wrapper")
+            .consumerName("ContractCase Java wrapper")
             .providerName("Pact Broker")
             .contractDir(BROKER_CONTRACTS_DIR.toString())
             .contractsToWrite(List.of(ContractToWrite.MAIN))
             .publish(PublishType.NEVER)
-            .adviceOverrides(Map.of(
-                "OVERWRITE_CONTRACTS_NEEDED",
-                "Please re-run this test with the environment variable CASE_changedContracts=OVERWRITE"))
             .build());
   }
 

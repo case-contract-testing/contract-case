@@ -1,13 +1,13 @@
 {
   "contractType": "case::contract",
   "description": {
-    "consumerName": "ContractCase wrapper",
+    "consumerName": "ContractCase Java wrapper",
     "providerName": "Pact Broker"
   },
   "metadata": {
     "_case": {
       "version": "case-internal-tests",
-      "hash": "8f11d6a2803d2782ccabcd9dc6492dd709cdac17b29c511a0ef1f861a2143e2b"
+      "hash": "0f76c5595e1d690de58bec2d5242e1a3749c4c8fbd97be1c34a7a3e63a333e4a"
     }
   },
   "matcherLookup": {
