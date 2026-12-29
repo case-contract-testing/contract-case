@@ -39,18 +39,18 @@ import type {
 // These tests publish, so they must never be able to reach a real broker, even
 // when CI's CASE_BROKER_* variables are set. While each test runs, the
 // environment has a broker URL that nothing listens on, and a made-up token.
-const UNREACHABLE_BROKER = 'http://127.0.0.1:1';
-const ENVIRONMENT_TOKEN = 'made-up-token-from-environment';
-const CONFIG_TOKEN = 'made-up-token-from-config';
+const UNREACHABLE_BROKER_URL = 'http://127.0.0.1:1';
+const FAKE_ENVIRONMENT_TOKEN = 'made-up-token-from-environment';
+const FAKE_CONFIG_TOKEN = 'made-up-token-from-config';
 
 // Resolved when this file loads, because these tests change directory
-const BROKER_CONTRACTS = path.resolve('./broker-contracts');
-const FUNCTION_CALLER_CONTRACT = path.resolve(
+const BROKER_CONTRACTS_DIR = path.resolve('./broker-contracts');
+const FUNCTION_CALLER_CONTRACT_PATH = path.resolve(
   './verifier-fixture-contracts/function-execution/function-caller-main.case.json',
 );
 
-const CONSUMER_NAME = 'publishing consumer';
-const PROVIDER_NAME = 'publishing provider';
+const PUBLISHING_CONSUMER_NAME = 'publishing consumer';
+const PUBLISHING_PROVIDER_NAME = 'publishing provider';
 
 // The SHA is always the same, because everything in the commit is fixed
 const COMMIT_DATE = '2024-01-01T00:00:00Z';
@@ -65,7 +65,7 @@ const isCaseConfigVariable = (name: string) =>
   name !== 'CASE_changedContracts' &&
   !/^CASE_(CONNECTOR|MAINTAINER)_/.test(name);
 
-const removeCaseConfig = () => {
+const removeCaseConfigVariables = () => {
   Object.keys(process.env)
     .filter(isCaseConfigVariable)
     .forEach((name) => {
@@ -101,31 +101,31 @@ const git = (cwd: string, ...args: string[]) =>
     },
   ).trim();
 
-/** The request that publishes the contract from `publishContract` */
-const publishRequest = (authorization: string, version: string) =>
+/** The interaction that publishes the contract from `makePublishTrigger` */
+const publishInteraction = (authorization: string, version: string) =>
   willSendHttpRequest({
     request: {
       body: {
         branch: 'test-branch',
         contracts: [
           {
-            consumerName: CONSUMER_NAME,
+            consumerName: PUBLISHING_CONSUMER_NAME,
             // The published contract may have more in it than this
             content: encodedStringBase64(
               stringifiedJson({
                 contractType: 'case::contract',
                 description: {
-                  consumerName: CONSUMER_NAME,
-                  providerName: PROVIDER_NAME,
+                  consumerName: PUBLISHING_CONSUMER_NAME,
+                  providerName: PUBLISHING_PROVIDER_NAME,
                 },
               }),
             ),
             contentType: 'application/json',
-            providerName: PROVIDER_NAME,
+            providerName: PUBLISHING_PROVIDER_NAME,
             specification: 'pact',
           },
         ],
-        pacticipantName: CONSUMER_NAME,
+        pacticipantName: PUBLISHING_CONSUMER_NAME,
         pacticipantVersionNumber: version,
         tags: [],
       },
@@ -147,12 +147,19 @@ describe('contract broker', () => {
 
     // The published version comes from the git repository in the current
     // directory. CI's checkout might have no tags, so we make our own.
-    const repository = path.join(tempDir, 'repository');
-    fs.mkdirSync(repository);
-    git(repository, 'init', '--quiet', '--initial-branch=test-branch');
-    git(repository, 'commit', '--quiet', '--allow-empty', '-m', 'test commit');
-    git(repository, 'tag', 'v1.2.3');
-    process.chdir(repository);
+    const repositoryDir = path.join(tempDir, 'repository');
+    fs.mkdirSync(repositoryDir);
+    git(repositoryDir, 'init', '--quiet', '--initial-branch=test-branch');
+    git(
+      repositoryDir,
+      'commit',
+      '--quiet',
+      '--allow-empty',
+      '-m',
+      'test commit',
+    );
+    git(repositoryDir, 'tag', 'v1.2.3');
+    process.chdir(repositoryDir);
   });
 
   afterAll(() => {
@@ -162,23 +169,23 @@ describe('contract broker', () => {
 
   beforeEach(() => {
     savedEnvironment = { ...process.env };
-    removeCaseConfig();
-    process.env['CASE_BROKER_BASEURL'] = UNREACHABLE_BROKER;
-    process.env['CASE_BROKER_CI_TOKEN'] = ENVIRONMENT_TOKEN;
+    removeCaseConfigVariables();
+    process.env['CASE_BROKER_BASEURL'] = UNREACHABLE_BROKER_URL;
+    process.env['CASE_BROKER_CI_TOKEN'] = FAKE_ENVIRONMENT_TOKEN;
   });
 
   afterEach(() => {
-    removeCaseConfig();
+    removeCaseConfigVariables();
     Object.assign(process.env, savedEnvironment);
   });
 
   /** Makes a trigger that defines FN-CD-01 with `publish: 'ALWAYS'` */
-  const publishContract =
+  const makePublishTrigger =
     (config: Partial<ContractCaseConfig>) =>
     async (setup: HttpRequestConfig) => {
-      const contract = new ContractCaseDefiner({
-        consumerName: CONSUMER_NAME,
-        providerName: PROVIDER_NAME,
+      const publishedContract = new ContractCaseDefiner({
+        consumerName: PUBLISHING_CONSUMER_NAME,
+        providerName: PUBLISHING_PROVIDER_NAME,
         contractDir: path.join(tempDir, 'defined-contracts'),
         changedContracts: 'OVERWRITE',
         testRunId: 'broker-tests',
@@ -187,7 +194,7 @@ describe('contract broker', () => {
         brokerBaseUrl: setup.mock.baseUrl,
         ...config,
       });
-      await contract.runInteraction(
+      await publishedContract.runInteraction(
         {
           definition: willCallFunction({
             arguments: [],
@@ -196,14 +203,14 @@ describe('contract broker', () => {
           }),
         },
         {
-          trigger: async (inner: FunctionExecutorConfig) =>
-            inner.getFunction(inner.mock.functionHandle)(),
+          trigger: async (innerSetup: FunctionExecutorConfig) =>
+            innerSetup.getFunction(innerSetup.mock.functionHandle)(),
           testResponse: (result) => {
             expect(result).toBeNull();
           },
         },
       );
-      return contract.endRecord();
+      return publishedContract.endRecord();
     };
 
   /**
@@ -219,7 +226,9 @@ describe('contract broker', () => {
       fs.writeFileSync(
         path.join('case-contracts', 'downloaded.case.json'),
         JSON.stringify({
-          ...JSON.parse(fs.readFileSync(FUNCTION_CALLER_CONTRACT, 'utf-8')),
+          ...JSON.parse(
+            fs.readFileSync(FUNCTION_CALLER_CONTRACT_PATH, 'utf-8'),
+          ),
           _links: { 'pb:publish-verification-results': { href: resultsUrl } },
         }),
       );
@@ -267,17 +276,22 @@ describe('contract broker', () => {
     {
       consumerName: 'ContractCase wrapper',
       providerName: 'Pact Broker',
-      contractDir: BROKER_CONTRACTS,
+      contractDir: BROKER_CONTRACTS_DIR,
       contractsToWrite: ['main'],
       publish: false,
     },
-    (contract) => {
+    (brokerContract) => {
       it('[BRK-01] publishes the contract, with brokerCiAccessToken as a bearer token', () =>
-        contract.runInteraction(
-          { definition: publishRequest(`Bearer ${CONFIG_TOKEN}`, '1.2.3') },
+        brokerContract.runInteraction(
           {
-            trigger: publishContract({
-              brokerCiAccessToken: CONFIG_TOKEN,
+            definition: publishInteraction(
+              `Bearer ${FAKE_CONFIG_TOKEN}`,
+              '1.2.3',
+            ),
+          },
+          {
+            trigger: makePublishTrigger({
+              brokerCiAccessToken: FAKE_CONFIG_TOKEN,
               autoVersionFrom: 'TAG',
             }),
             testResponse: ({ consumerSlug }) => {
@@ -289,13 +303,18 @@ describe('contract broker', () => {
       it('[BRK-02] publishes the contract, with brokerBasicAuth as basic auth', async () => {
         // A token takes precedence over basic auth, wherever the token comes from
         delete process.env['CASE_BROKER_CI_TOKEN'];
-        const credentials = Buffer.from('some-user:some:password').toString(
-          'base64',
-        );
-        await contract.runInteraction(
-          { definition: publishRequest(`Basic ${credentials}`, '1.2.3') },
+        const encodedCredentials = Buffer.from(
+          'some-user:some:password',
+        ).toString('base64');
+        await brokerContract.runInteraction(
           {
-            trigger: publishContract({
+            definition: publishInteraction(
+              `Basic ${encodedCredentials}`,
+              '1.2.3',
+            ),
+          },
+          {
+            trigger: makePublishTrigger({
               brokerBasicAuth: {
                 username: 'some-user',
                 password: 'some:password',
@@ -310,11 +329,16 @@ describe('contract broker', () => {
       });
 
       it("[BRK-03] publishes the git SHA as the version with autoVersionFrom 'GIT_SHA'", () =>
-        contract.runInteraction(
-          { definition: publishRequest(`Bearer ${CONFIG_TOKEN}`, COMMIT_SHA) },
+        brokerContract.runInteraction(
           {
-            trigger: publishContract({
-              brokerCiAccessToken: CONFIG_TOKEN,
+            definition: publishInteraction(
+              `Bearer ${FAKE_CONFIG_TOKEN}`,
+              COMMIT_SHA,
+            ),
+          },
+          {
+            trigger: makePublishTrigger({
+              brokerCiAccessToken: FAKE_CONFIG_TOKEN,
               autoVersionFrom: 'GIT_SHA',
             }),
             testResponse: ({ consumerSlug }) => {
@@ -324,11 +348,16 @@ describe('contract broker', () => {
         ));
 
       it("[BRK-03] publishes the version from the git tag with autoVersionFrom 'TAG'", () =>
-        contract.runInteraction(
-          { definition: publishRequest(`Bearer ${CONFIG_TOKEN}`, '1.2.3') },
+        brokerContract.runInteraction(
           {
-            trigger: publishContract({
-              brokerCiAccessToken: CONFIG_TOKEN,
+            definition: publishInteraction(
+              `Bearer ${FAKE_CONFIG_TOKEN}`,
+              '1.2.3',
+            ),
+          },
+          {
+            trigger: makePublishTrigger({
+              brokerCiAccessToken: FAKE_CONFIG_TOKEN,
               autoVersionFrom: 'TAG',
             }),
             testResponse: ({ consumerSlug }) => {
@@ -338,7 +367,7 @@ describe('contract broker', () => {
         ));
 
       it('[BRK-05] publishes the verification result', () =>
-        contract.runInteraction(
+        brokerContract.runInteraction(
           {
             definition: willSendHttpRequest({
               request: {
@@ -351,7 +380,7 @@ describe('contract broker', () => {
                   verifiedByImplementation: 'ContractCase',
                   verifiedByVersion: anyString('1.0.0'),
                 },
-                headers: { authorization: `Bearer ${CONFIG_TOKEN}` },
+                headers: { authorization: `Bearer ${FAKE_CONFIG_TOKEN}` },
                 method: 'POST',
                 path: '/verification-results',
               },
@@ -365,7 +394,7 @@ describe('contract broker', () => {
                 {
                   publish: 'ALWAYS',
                   brokerBaseUrl: setup.mock.baseUrl,
-                  brokerCiAccessToken: CONFIG_TOKEN,
+                  brokerCiAccessToken: FAKE_CONFIG_TOKEN,
                 },
               ),
             testResponse: (contracts) => {
@@ -382,7 +411,7 @@ describe('contract broker', () => {
   // it did call the broker, it would fail, because the URL is unreachable.
   it('[BRK-04] verifies a downloaded contract from the default contractDir', async () => {
     const contracts = await verifyDownloadedContract(
-      `${UNREACHABLE_BROKER}/verification-results`,
+      `${UNREACHABLE_BROKER_URL}/verification-results`,
       { publish: 'NEVER' },
     );
 
