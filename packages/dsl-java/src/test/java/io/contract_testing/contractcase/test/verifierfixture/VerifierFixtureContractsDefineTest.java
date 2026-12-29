@@ -23,18 +23,21 @@ import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 
 /**
  * Writes the small fixture contracts in <code>verifier-fixture-contracts/</code>, which the
- * verifier feature tests (CORE-FILE-08, CORE-FILE-09, FN-IV-02, CORE-RPT-02 and CORE-RPT-04) verify.
+ * verifier feature tests verify, with the functions in {@link VerifierFixtureFunctions}.
  * <p>
  * These fixtures are kept separate from the main function contracts, so that those can change
  * without breaking the verifier feature tests. The directory holds one function caller contract
- * (FN-CD-01 and FN-CD-02), a second function caller contract for the same provider with a different
- * consumer (FN-CD-01 only), and one function implementer contract (FN-ID-01 and FN-ID-02). Only the main
- * contract files are written, so each contract appears in the directory exactly once.
+ * (FN-CD-01, FN-CD-02 and FN-CD-06), a second function caller contract for the same provider with a
+ * different consumer (FN-CD-01 only), and one function implementer contract (FN-ID-01). Only the
+ * main contract files are written, so each contract appears in the directory exactly once.
  * <p>
  * It also writes the contracts in <code>single-case-contracts/</code>, which each have the one
  * interaction that one spec case verifies.
@@ -45,7 +48,7 @@ import org.junit.jupiter.api.Test;
 @DisplayName("FIX: fixture contracts")
 public class VerifierFixtureContractsDefineTest {
 
-  public static final String CONTRACT_DIR = "verifier-fixture-contracts";
+  public static final String VERIFIER_FIXTURE_CONTRACTS_DIR = "verifier-fixture-contracts";
 
   /**
    * Each of these directories has one contract, for the spec case that the directory is named
@@ -72,11 +75,13 @@ public class VerifierFixtureContractsDefineTest {
   /**
    * The number of interactions in the function caller fixture contract
    */
-  public static final int FC_INTERACTION_COUNT = 2;
+  public static final int FC_INTERACTION_COUNT = 3;
 
   private static final ObjectMapper mapper = new ObjectMapper();
 
+  // The order of the interactions is part of the contract, so it must be the same in every language
   @Nested
+  @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
   class FunctionCallerFixture {
 
     private static ContractDefiner contract;
@@ -87,7 +92,7 @@ public class VerifierFixtureContractsDefineTest {
           ContractCaseConfigBuilder.aContractCaseConfig()
               .consumerName(FC_CONSUMER)
               .providerName(FC_PROVIDER)
-              .contractDir(CONTRACT_DIR)
+              .contractDir(VERIFIER_FIXTURE_CONTRACTS_DIR)
               .contractsToWrite(List.of(ContractToWrite.MAIN))
               .publish(PublishType.NEVER)
               .build());
@@ -99,6 +104,7 @@ public class VerifierFixtureContractsDefineTest {
     }
 
     @Test
+    @Order(1)
     @DisplayName("[FIX-01] function with no arguments")
     public void zeroArgs() {
       contract.runInteraction(
@@ -117,6 +123,7 @@ public class VerifierFixtureContractsDefineTest {
     }
 
     @Test
+    @Order(2)
     @DisplayName("[FIX-01] function with literal arguments")
     public void concatenate() {
       contract.runInteraction(
@@ -133,6 +140,13 @@ public class VerifierFixtureContractsDefineTest {
                       .apply(List.of("\"example\"", "2"))))
               .withTestResponse((result, setupInfo) -> assertThat(result).isEqualTo("example2")));
     }
+
+    @Test
+    @Order(3)
+    @DisplayName("[FIX-01] function with states")
+    public void keyValueStore() {
+      runKeyValueStoreInteraction(contract);
+    }
   }
 
   @Nested
@@ -146,7 +160,7 @@ public class VerifierFixtureContractsDefineTest {
           ContractCaseConfigBuilder.aContractCaseConfig()
               .consumerName(OTHER_FC_CONSUMER)
               .providerName(FC_PROVIDER)
-              .contractDir(CONTRACT_DIR)
+              .contractDir(VERIFIER_FIXTURE_CONTRACTS_DIR)
               .contractsToWrite(List.of(ContractToWrite.MAIN))
               .publish(PublishType.NEVER)
               .build());
@@ -187,7 +201,7 @@ public class VerifierFixtureContractsDefineTest {
           ContractCaseConfigBuilder.aContractCaseConfig()
               .consumerName(FI_CONSUMER)
               .providerName(FI_PROVIDER)
-              .contractDir(CONTRACT_DIR)
+              .contractDir(VERIFIER_FIXTURE_CONTRACTS_DIR)
               .contractsToWrite(List.of(ContractToWrite.MAIN))
               .publish(PublishType.NEVER)
               .build());
@@ -208,26 +222,6 @@ public class VerifierFixtureContractsDefineTest {
               .functionName("NO ARG FUNCTION")
               .arguments(List.of())
               .returnValue(null)
-              .build()));
-    }
-
-    @Test
-    @DisplayName("[FIX-03] function with literal arguments, as the implementer")
-    public void hasArgsFunction() {
-      contract.registerFunction("HAS ARGS FUNCTION", (String s, String n) -> {
-        try {
-          return mapper.writeValueAsString(
-              mapper.readValue(s, String.class) + mapper.readValue(n, Integer.class));
-        } catch (JsonProcessingException e) {
-          throw new RuntimeException("Unable to parse arguments", e);
-        }
-      });
-      contract.runInteraction(new InteractionDefinition<>(
-          List.of(),
-          WillReceiveFunctionCall.builder()
-              .functionName("HAS ARGS FUNCTION")
-              .arguments(List.of("example", 2))
-              .returnValue("example2")
               .build()));
     }
   }
@@ -257,22 +251,7 @@ public class VerifierFixtureContractsDefineTest {
     @Test
     @DisplayName("[FIX-04] function with states, alone in its contract")
     public void keyValueStore() {
-      // FN-CD-06
-      contract.runInteraction(
-          new InteractionDefinition<>(
-              List.of(
-                  new InState("The map is not null"),
-                  new InState("The key 'foo' is set to 'bar'")),
-              WillCallFunction.builder()
-                  .functionName("keyValueStore")
-                  .arguments(List.of("foo"))
-                  .returnValue("bar")
-                  .build()),
-          IndividualSuccessTestConfigBuilder.<String>builder()
-              .withTrigger((setupInfo) -> parse(
-                  setupInfo.getFunction(setupInfo.getMockSetup("functionHandle"))
-                      .apply(List.of("\"foo\""))))
-              .withTestResponse((result, setupInfo) -> assertThat(result).isEqualTo("bar")));
+      runKeyValueStoreInteraction(contract);
     }
   }
 
@@ -329,6 +308,27 @@ public class VerifierFixtureContractsDefineTest {
               .withTestResponse(
                   (result, setupInfo) -> assertThat(result).isEqualTo("not-modified")));
     }
+  }
+
+  /**
+   * The FN-CD-06 interaction
+   */
+  private static void runKeyValueStoreInteraction(ContractDefiner contract) {
+    contract.runInteraction(
+        new InteractionDefinition<>(
+            List.of(
+                new InState("The map is not null"),
+                new InState("The key 'foo' is set to 'bar'")),
+            WillCallFunction.builder()
+                .functionName("keyValueStore")
+                .arguments(List.of("foo"))
+                .returnValue("bar")
+                .build()),
+        IndividualSuccessTestConfigBuilder.<String>builder()
+            .withTrigger((setupInfo) -> parse(
+                setupInfo.getFunction(setupInfo.getMockSetup("functionHandle"))
+                    .apply(List.of("\"foo\""))))
+            .withTestResponse((result, setupInfo) -> assertThat(result).isEqualTo("bar")));
   }
 
   private static String parse(String json) {

@@ -7,7 +7,7 @@
   "metadata": {
     "_case": {
       "version": "case-internal-tests",
-      "hash": "544a991ae3386ce23f3416ec9c6f1fa9138d2f94053e983e2ec177dac03bcc30"
+      "hash": "5b19fc9f4bef17bd4c7736410ff7b93d6b656f377ddbd4d93632315aa0b7e554"
     }
   },
   "matcherLookup": {
@@ -28,6 +28,16 @@
       "arguments": [
         "example",
         2
+      ]
+    },
+    "matcher:returns \"bar\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "bar"
+    },
+    "matcher:An invocation of keyValueStore( \"foo\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "foo"
       ]
     }
   },
@@ -102,6 +112,53 @@
           "_case:matcher:child": {
             "_case:matcher:type": "_case:FunctionResultMatcher",
             "success": "example2"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "The map is not null"
+        },
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "The key 'foo' is set to 'bar'"
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          }
+        },
+        "functionName": "keyValueStore",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of keyValueStore( \"foo\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "foo"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"bar\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "bar"
           }
         }
       },

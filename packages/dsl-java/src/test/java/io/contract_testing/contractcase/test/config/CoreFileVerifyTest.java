@@ -1,22 +1,21 @@
 package io.contract_testing.contractcase.test.config;
 
-import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.CONTRACT_DIR;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_CONSUMER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_INTERACTION_COUNT;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_PROVIDER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FI_CONSUMER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FI_PROVIDER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.OTHER_FC_CONSUMER;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.VERIFIER_FIXTURE_CONTRACTS_DIR;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.VerificationResult;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
 import io.contract_testing.contractcase.configuration.ContractDescription;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest;
+import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureFunctions;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,8 +29,6 @@ import org.junit.jupiter.api.Test;
 @DisplayName("CORE-FILE: finding contracts to verify")
 public class CoreFileVerifyTest {
 
-  private static final ObjectMapper mapper = new ObjectMapper();
-
   private ContractVerifier verifier;
 
   @BeforeEach
@@ -40,7 +37,7 @@ public class CoreFileVerifyTest {
         ContractCaseConfigBuilder.aContractCaseConfig()
             .consumerName(FC_CONSUMER)
             .providerName(FC_PROVIDER)
-            .contractDir(CONTRACT_DIR)
+            .contractDir(VERIFIER_FIXTURE_CONTRACTS_DIR)
             .publish(PublishType.NEVER)
             .build());
   }
@@ -48,21 +45,6 @@ public class CoreFileVerifyTest {
   @AfterEach
   void tearDown() {
     verifier.close();
-  }
-
-  private void registerZeroArgs() {
-    verifier.registerFunction("zeroArgs", () -> null);
-  }
-
-  private void registerConcatenate() {
-    verifier.registerFunction("concatenate", (String s, String n) -> {
-      try {
-        return mapper.writeValueAsString(
-            mapper.readValue(s, String.class) + mapper.readValue(n, Integer.class));
-      } catch (JsonProcessingException e) {
-        throw new RuntimeException("Unable to parse arguments", e);
-      }
-    });
   }
 
   /**
@@ -73,7 +55,7 @@ public class CoreFileVerifyTest {
     try (var verifier = new ContractVerifier(
         ContractCaseConfigBuilder.aContractCaseConfig()
             .providerName(providerName)
-            .contractDir(CONTRACT_DIR)
+            .contractDir(VERIFIER_FIXTURE_CONTRACTS_DIR)
             .publish(PublishType.NEVER)
             .build())) {
       return verifier.availableContractDescriptions();
@@ -93,11 +75,12 @@ public class CoreFileVerifyTest {
   @Test
   @DisplayName("[CORE-FILE-09] filtering by consumer and provider name runs only that contract")
   void filtersByConsumerAndProvider() {
-    registerZeroArgs();
-    registerConcatenate();
+    VerifierFixtureFunctions.registerAll(verifier);
 
     var contracts = verifier.prepareVerifications(
-        ContractCaseConfigBuilder.aContractCaseConfig().throwOnFail(true).build());
+        VerifierFixtureFunctions.withStateHandlers(ContractCaseConfigBuilder.aContractCaseConfig())
+            .throwOnFail(true)
+            .build());
 
     assertThat(contracts).hasSize(1);
     var contract = contracts.get(0);

@@ -1,18 +1,17 @@
 package io.contract_testing.contractcase.test.logging;
 
-import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.CONTRACT_DIR;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.VERIFIER_FIXTURE_CONTRACTS_DIR;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_CONSUMER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_PROVIDER;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.VerificationResult;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
 import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest;
+import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureFunctions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,8 +28,6 @@ import org.junit.jupiter.api.Test;
  */
 @DisplayName("CORE-RPT: logging and results (verifier)")
 public class CoreRptVerifierLoggingTest {
-
-  private static final ObjectMapper mapper = new ObjectMapper();
 
   private RecordingLogPrinter printer;
 
@@ -56,24 +53,20 @@ public class CoreRptVerifierLoggingTest {
    */
   private void createVerifier(LogLevel logLevel, boolean printResults, boolean concatenateWorks) {
     verifier = new ContractVerifier(
-        ContractCaseConfigBuilder.aContractCaseConfig()
+        VerifierFixtureFunctions.withStateHandlers(ContractCaseConfigBuilder.aContractCaseConfig())
             .consumerName(FC_CONSUMER)
             .providerName(FC_PROVIDER)
-            .contractDir(CONTRACT_DIR)
+            .contractDir(VERIFIER_FIXTURE_CONTRACTS_DIR)
             .publish(PublishType.NEVER)
             .logLevel(logLevel)
             .printResults(printResults)
             .build(),
         printer);
-    verifier.registerFunction("zeroArgs", () -> null);
-    verifier.registerFunction("concatenate", (String s, String n) -> {
-      try {
-        var result = mapper.readValue(s, String.class) + mapper.readValue(n, Integer.class);
-        return mapper.writeValueAsString(concatenateWorks ? result : "the wrong value");
-      } catch (JsonProcessingException e) {
-        throw new RuntimeException("Unable to parse arguments", e);
-      }
-    });
+    if (concatenateWorks) {
+      VerifierFixtureFunctions.registerAll(verifier);
+    } else {
+      VerifierFixtureFunctions.registerWronglyBehaving(verifier);
+    }
   }
 
   /**
