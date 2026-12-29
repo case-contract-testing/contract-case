@@ -1,3 +1,6 @@
+// We need to allow underscores because they're part of the HAL response
+/* eslint-disable no-underscore-dangle */
+
 import { willSendHttpRequest } from '@contract-case/case-core-plugin-http-dsl';
 import {
   DataContext,
@@ -35,6 +38,7 @@ import { EMPTY_DATA_CONTEXT } from '../../__tests__/testContext';
 import { API_NOT_AUTHORISED } from './axios/apiErrors';
 import { BrokerError } from '../../core/BrokerService/BrokerError';
 import { makeResultFormatter } from '../../entities/resultPrinter';
+import { DownloadedContract } from '../../core/types';
 
 const emptyContext: DataContext = {
   logger: makeLogger(
@@ -68,6 +72,21 @@ const emptyContext: DataContext = {
 const uploadingContract = makeContractStore(emptyContext).readContract(
   'case-contracts/contract-for-broker-upload-test.json',
 ).contents;
+
+// The links are the only part of a downloaded contract that the client uses to
+// publish verification results
+const downloadedContract = (
+  verificationResultsUrl: string,
+): DownloadedContract => ({
+  ...uploadingContract,
+  _links: {
+    'pb:pact-version': { name: '0e3369199f4008231946e0245474537443ccda2a' },
+    'pb:publish-verification-results': {
+      title: 'Publish verification results',
+      href: verificationResultsUrl,
+    },
+  },
+});
 
 const makeBrokerApiForTest = (
   url: string | undefined,
@@ -134,6 +153,15 @@ describe('broker client', () => {
 
       const stateProvider = inState('with provider name', {
         providerName: 'http request provider',
+      });
+
+      // The client follows the broker's links without looking inside them, so
+      // the paths come from the state.
+      const statePublishedContract = inState('a contract has been published', {
+        contractPath:
+          '/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a',
+        verificationResultsPath:
+          '/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results',
       });
 
       describe('find contracts for verification', () => {
@@ -424,6 +452,7 @@ describe('broker client', () => {
           });
         });
       });
+
       describe('deploy checks', () => {
         describe('can-i-deploy', () => {
           describe('with a valid auth token', () => {
@@ -536,6 +565,175 @@ describe('broker client', () => {
                 },
               }));
           });
+        });
+      });
+
+      describe('download contract', () => {
+        const verificationResultsUrl =
+          'http://localhost:9292/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results';
+
+        describe('with a valid auth token', () => {
+          it('will be successful', () =>
+            contract.runInteraction({
+              states: [stateAuthTokenValid, statePublishedContract],
+              definition: willSendHttpRequest({
+                request: {
+                  method: 'GET',
+                  path: stringStateVariable('contractPath'),
+                  headers: {
+                    accept: 'application/hal+json',
+                    authorization: bearerToken(stringStateVariable('token')),
+                  },
+                },
+                response: {
+                  status: 200,
+                  body: {
+                    contractType: 'case::contract',
+                    description: {
+                      consumerName: anyString('Foo'),
+                      providerName: anyString('Bar'),
+                    },
+                    // The broker must return these, but what's inside them is
+                    // ContractCase's business, not the broker's
+                    metadata: {},
+                    matcherLookup: {},
+                    examples: arrayEachEntryMatches({
+                      mock: {},
+                      result: 'VERIFIED',
+                    }),
+                    _links: {
+                      // The downloader uses this name as the test run ID
+                      'pb:pact-version': {
+                        name: anyString(
+                          '0e3369199f4008231946e0245474537443ccda2a',
+                        ),
+                      },
+                      'pb:publish-verification-results': {
+                        href: anyString(verificationResultsUrl),
+                      },
+                    },
+                  },
+                },
+              }),
+              trigger: (config) =>
+                makeBrokerApiForTest(
+                  config.mock['baseUrl'],
+                  config.stateVariables['token'] as string,
+                ).downloadContract(
+                  `${config.mock['baseUrl']}${config.stateVariables['contractPath']}`,
+                  emptyContext,
+                ),
+              testResponse: (data) => {
+                expect(data.contractType).toBe('case::contract');
+                expect(data.description).toEqual({
+                  consumerName: 'Foo',
+                  providerName: 'Bar',
+                });
+                expect(data.examples).toHaveLength(1);
+                expect(data._links['pb:pact-version'].name).toBe(
+                  '0e3369199f4008231946e0245474537443ccda2a',
+                );
+                expect(
+                  data._links['pb:publish-verification-results'].href,
+                ).toBe(verificationResultsUrl);
+              },
+            }));
+        });
+      });
+
+      describe('publish verification results', () => {
+        const providerVersion = '1.2.3';
+        const verificationRequest = {
+          method: 'POST',
+          path: stringStateVariable('verificationResultsPath'),
+          headers: {
+            accept: 'application/hal+json',
+            authorization: bearerToken(stringStateVariable('token')),
+          },
+          body: {
+            providerApplicationVersion: providerVersion,
+            branch: anyString('main'),
+            tags: [],
+            verifiedByImplementation: 'ContractCase',
+            verifiedByVersion: anyString('1.0.0'),
+            executionDate: anyString('2024-01-01T00:00:00.000Z'),
+          },
+        };
+
+        describe('with a valid auth token', () => {
+          it('can publish a success', () =>
+            contract.runInteraction({
+              states: [stateAuthTokenValid, statePublishedContract],
+              definition: willSendHttpRequest({
+                request: {
+                  ...verificationRequest,
+                  body: { ...verificationRequest.body, success: true },
+                },
+                response: {
+                  status: 201,
+                  body: {
+                    providerApplicationVersion: providerVersion,
+                    success: true,
+                  },
+                },
+              }),
+              trigger: (config) =>
+                makeBrokerApiForTest(
+                  config.mock['baseUrl'],
+                  config.stateVariables['token'] as string,
+                ).publishVerificationResults(
+                  downloadedContract(
+                    `${config.mock['baseUrl']}${config.stateVariables['verificationResultsPath']}`,
+                  ),
+                  true,
+                  providerVersion,
+                  'main',
+                  emptyContext,
+                ),
+              testResponse: (data) => {
+                expect(data).toEqual({
+                  providerApplicationVersion: providerVersion,
+                  success: true,
+                });
+              },
+            }));
+
+          it('can publish a failure', () =>
+            contract.runInteraction({
+              states: [stateAuthTokenValid, statePublishedContract],
+              definition: willSendHttpRequest({
+                request: {
+                  ...verificationRequest,
+                  body: { ...verificationRequest.body, success: false },
+                },
+                response: {
+                  status: 201,
+                  body: {
+                    providerApplicationVersion: providerVersion,
+                    success: false,
+                  },
+                },
+              }),
+              trigger: (config) =>
+                makeBrokerApiForTest(
+                  config.mock['baseUrl'],
+                  config.stateVariables['token'] as string,
+                ).publishVerificationResults(
+                  downloadedContract(
+                    `${config.mock['baseUrl']}${config.stateVariables['verificationResultsPath']}`,
+                  ),
+                  false,
+                  providerVersion,
+                  'main',
+                  emptyContext,
+                ),
+              testResponse: (data) => {
+                expect(data).toEqual({
+                  providerApplicationVersion: providerVersion,
+                  success: false,
+                });
+              },
+            }));
         });
       });
     },
