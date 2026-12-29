@@ -70,10 +70,10 @@ consumes HTTP responses).
 Generally, you want to still have the consumer be the client, but being able to define the contract at the server is useful in some rare cases. One example is remote
 logging, where writing consumer expectations at the client doesn't really make sense.
 
-- Example [client-driven contract definition](https://github.com/case-contract-testing/contract-case/blob/main/packages/contract-case-jest/src/index.http.client.define.spec.ts)
-- Example [client-driven contract verification](https://github.com/case-contract-testing/contract-case/blob/main/packages/contract-case-jest/src/index.http.client.spec.verify.ts)
-- Example [server-driven contract definition](https://github.com/case-contract-testing/contract-case/blob/main/packages/contract-case-jest/src/index.http.server.define.spec.ts)
-- Example [server-driven contract verification](https://github.com/case-contract-testing/contract-case/blob/main/packages/contract-case-jest/src/index.http.server.spec.verify.ts).
+- Example [client-driven contract definition](https://github.com/case-contract-testing/contract-case/blob/main/packages/contract-case-dsl-js-jest/src/index.http-cd.define.spec.ts)
+- Example [client-driven contract verification](https://github.com/case-contract-testing/contract-case/blob/main/packages/contract-case-dsl-js-jest/src/index.http-sv.spec.verify.ts)
+- Example [server-driven contract definition](https://github.com/case-contract-testing/contract-case/blob/main/packages/contract-case-dsl-js-jest/src/index.http-sd.define.spec.ts)
+- Example [server-driven contract verification](https://github.com/case-contract-testing/contract-case/blob/main/packages/contract-case-dsl-js-jest/src/index.http-cv.spec.verify.ts).
 
 ## Plugin-first
 

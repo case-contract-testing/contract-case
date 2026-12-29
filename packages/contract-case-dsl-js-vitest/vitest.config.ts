@@ -7,6 +7,10 @@ export default defineConfig({
       provider: 'v8',
     },
     environment: 'node',
+    // Prints the name of every test, so the output shows each spec case
+    reporters: process.env['GITHUB_ACTIONS']
+      ? ['tree', 'github-actions']
+      : ['tree'],
     include: [
       'src/**/*.{test,spec}.{js,ts}',
       'src/**/*.spec.verify.ts',

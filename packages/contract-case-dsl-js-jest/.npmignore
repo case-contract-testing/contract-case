@@ -9,6 +9,7 @@ example/
 src/
 temp-contracts/
 verifier-fixture-contracts/
+single-case-contracts/
 
 .eslintrc.json
 .gitattributes

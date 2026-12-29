@@ -6,18 +6,18 @@ import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
 import io.contract_testing.contractcase.configuration.StateHandler;
 import io.contract_testing.contractcase.test.function.ErrorWithInternalsException;
-import io.contract_testing.contractcase.test.function.FunctionCallerExampleTest.FirstLayer;
-import io.contract_testing.contractcase.test.function.FunctionCallerExampleTest.SecondLayer;
+import io.contract_testing.contractcase.test.function.FnCdDefineTest.FirstLayer;
+import io.contract_testing.contractcase.test.function.FnCdDefineTest.SecondLayer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * The real implementations of the functions in the function caller contract (written by
- * {@code FunctionCallerExampleTest}), and the state handlers for its states. Shared by the
+ * {@code FnCdDefineTest}), and the state handlers for its states. Shared by the
  * FN-IV-01, CORE-CFG-04 and CORE-CFG-09 tests, which all verify that contract.
  */
-class FunctionCallerFunctions {
+public class FunctionCallerFunctions {
 
   private static final ObjectMapper mapper = new ObjectMapper();
 
@@ -26,7 +26,7 @@ class FunctionCallerFunctions {
   /**
    * Registers every FN-CD function on the verifier.
    */
-  void registerAll(ContractVerifier verifier) {
+  public void registerAll(ContractVerifier verifier) {
     // FN-CD-01
     verifier.registerFunction("zeroArgs", () -> null);
 
@@ -94,7 +94,7 @@ class FunctionCallerFunctions {
   /**
    * Adds the state handlers for FN-CD-06 to the given config.
    */
-  ContractCaseConfigBuilder withStateHandlers(ContractCaseConfigBuilder config) {
+  public ContractCaseConfigBuilder withStateHandlers(ContractCaseConfigBuilder config) {
     return config
         .stateHandler("The map is not null",
             StateHandler.setupFunction(() -> {

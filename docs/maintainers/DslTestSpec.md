@@ -43,6 +43,7 @@ type. A case belongs to whichever of these owns the behaviour it tests.
 |                     | `HTTP-SD`    | defining a contract as the HTTP **server**                               |
 |                     | `HTTP-SV`    | verifying a client's contract as the **server**                          |
 |                     | `HTTP-CV`    | verifying a server's contract as the **client**                          |
+| **Fixtures**        | `FIX`        | writing the small contracts that some verifier cases read                |
 
 The principles behind this:
 
@@ -108,11 +109,32 @@ feature with no case is a hole in the spec.
   phase (definition or verification) and the role under test.
 - **Case IDs are stable.** Never renumber or reuse an ID. A retired case
   keeps its row, marked _Retired_.
-- **Put the case ID in the test name**, so you can find a case by searching,
-  and so the checklist can be checked by a script later. For example,
-  `[FN-CD-02] returns the concatenation of its arguments`. In JUnit, use
-  `@DisplayName`. For a multi-step test, put every ID it covers in a comment
-  above each step.
+- **The test output is the evidence.** You should be able to read the output
+  of a full run next to this spec, and see each case pass. So:
+  - **Start the test's own name with the case ID**, not only the name of the
+    block around it. For example,
+    `[FN-CD-02] returns the concatenation of its arguments`. In JUnit, use
+    `@DisplayName`.
+  - **Give each case its own test.** Don't cover several IDs in one test. If
+    a case needs others to run first (FN-ID-11, for example), use tests that
+    run in order. One case can have several tests with the same ID.
+  - **Only use an ID for a test of that case.** A test that isn't for a spec
+    case has no ID, and goes in a file that isn't named after a group. List
+    it in the checklist's
+    [wrapper-specific tests](./DslTestChecklist.md#wrapper-specific-tests-outside-the-spec).
+  - **If the library names the tests** (such as `verifyContract` in JS, which
+    makes a test for each interaction in the contract), put the ID in the name
+    of the block around them, with nothing else in that block.
+  - **Print the name of every test that passes**, not only the failures or the
+    file names.
+- **A test file covers one group, and its name says which.** A group can have
+  more than one file, such as one for definition and one for verification. In
+  JS, that's `index.<group>[.<detail>].define.spec.ts`,
+  `index.<group>[.<detail>].spec.verify.ts`, or `.spec.ts` for both, with the
+  group in lower case: `index.core-state.define.spec.ts`. In Java, the class
+  name starts with the group (`CoreStateHandlerTest`), and so does its
+  `@DisplayName`. Two groups have a longer name: `BRK` files say `broker`, and
+  Java's `FIX` class is `VerifierFixtureContractsDefineTest`.
 - **Interactions are identical across languages.** Consumer and provider
   names, function names, arguments, states, state variables, paths and
   bodies are fixed here. That's what makes every
@@ -169,7 +191,7 @@ column.
 **Expected failures under a harness.** If your framework's harness calls
 `endRecord()` or runs verification for you, test the cases where that is
 _expected_ to fail with the definer or verifier class directly, and assert on
-the failure. `index.no.interactions.define.spec.ts` in the Jest package shows
+the failure. `index.core-cfg.define.spec.ts` in the Jest package shows
 how.
 
 **Function boundary encoding.** Some languages (Java) pass function arguments
@@ -300,15 +322,31 @@ These are shared across languages, so they live outside any one wrapper, in
 ### Verifier fixture contracts
 
 Some verifier cases need a few small contracts that don't change when the
-main suites do. An ordinary definition test writes them, with `contractDir`
-set to `verifier-fixture-contracts` to keep them separate, and
-`contractsToWrite: ['main']`. They're committed, and never published:
+main suites do. Ordinary definition tests write them, with
+`contractsToWrite: ['main']`. They're committed, and never published. A test
+fails if it would change its contract. To change one on purpose, run the test
+with `CASE_changedContracts=OVERWRITE`.
 
-| Consumer                | Provider             | Why                                                           |
-| ----------------------- | -------------------- | ------------------------------------------------------------- |
-| `function caller`       | `function execution` | the contract that most of these cases verify                  |
-| `other function caller` | `function execution` | the same provider, so filtering by consumer name is tested    |
-| `function execution`    | `function definer`   | a different provider, so filtering by provider name is tested |
+These definition tests are the `FIX` group. They're here to write a contract,
+and don't test a feature, so a test that writes one uses its `FIX` ID, and not
+the ID of the case that has the same interaction.
+
+These are together in `verifier-fixture-contracts`:
+
+| ID     | Consumer                | Provider             | Interactions                    | Why                                                           |
+| ------ | ----------------------- | -------------------- | ------------------------------- | ------------------------------------------------------------- |
+| FIX-01 | `function caller`       | `function execution` | as FN-CD-01, FN-CD-02, FN-CD-06 | the contract that most of these cases verify                  |
+| FIX-02 | `other function caller` | `function execution` | as FN-CD-01                     | the same provider, so filtering by consumer name is tested    |
+| FIX-03 | `function execution`    | `function definer`   | as FN-ID-01                     | a different provider, so filtering by provider name is tested |
+
+These each have one interaction, for one case that checks what happens around
+it. Each has its own directory, `single-case-contracts/<ID of that case>`, so
+the case can verify the whole contract:
+
+| ID     | Consumer                 | Provider                 | Interactions  | Verified by |
+| ------ | ------------------------ | ------------------------ | ------------- | ----------- |
+| FIX-04 | `function caller`        | `function execution`     | as FN-CD-06   | FN-IV-03    |
+| FIX-05 | `http response consumer` | `http response provider` | as HTTP-CD-03 | HTTP-SV-02  |
 
 ## The same contracts in every language
 
@@ -353,7 +391,7 @@ What follows from this:
 
 | Contract             | Consumer                  | Provider                     | Written by    | Verified by                       |
 | -------------------- | ------------------------- | ---------------------------- | ------------- | --------------------------------- |
-| function caller      | `function caller`         | `function execution`         | FN-CD-\*      | FN-IV-\*, CORE-CFG-04, 05, 08, 09 |
+| function caller      | `function caller`         | `function execution`         | FN-CD-\*      | FN-IV-01, CORE-CFG-04, 05, 08, 09 |
 | function implementer | `function execution`      | `function definer`           | FN-ID-01…08   | FN-CV-01                          |
 | HTTP client          | `http response consumer`  | `http response provider`     | HTTP-CD-\*    | HTTP-SV-\*                        |
 | HTTP server          | `http request consumer`   | `http request provider`      | HTTP-SD-01…15 | HTTP-CV-01                        |
@@ -582,7 +620,7 @@ test registers.
 | -------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | FN-IV-01 | `registerFunction` on the verifier      | `throwOnFail: true`. Registers every FN-CD function. `complexReturn` gives `b: 10`, which proves the matcher. `throwsErrorWithInternals` throws `code 456` and a different `detail`, which proves only the shape is checked. State handlers for FN-CD-06's two states | passes                                                                                                 |
 | FN-IV-02 | function not registered at verification | as FN-IV-01, without registering `concatenate`                                                                                                                                                                                                                        | configuration error, code `MISSING_REGISTERED_FUNCTION`                                                |
-| FN-IV-03 | state handlers run around the function  | as FN-IV-01, filtered to FN-CD-06, with [recording handlers](#the-recording-state-handler) (setup and teardown) for both states, and a `keyValueStore` that records `interaction`.                                                                                    | `setup:The map is not null`, `setup:The key 'foo' is set to 'bar'`, `interaction`, then both teardowns |
+| FN-IV-03 | state handlers run around the function  | verify the whole [FIX-04](#verifier-fixture-contracts) contract, with `throwOnFail: true`, [recording handlers](#the-recording-state-handler) (setup and teardown) for both states, and a `keyValueStore` that records `interaction`.                                 | `setup:The map is not null`, `setup:The key 'foo' is set to 'bar'`, `interaction`, then both teardowns |
 
 ### FN-CV: verifying an implementer's contract as the function caller
 
@@ -685,7 +723,7 @@ The verifier reads the HTTP client contract, and sends each request to the
 | ID         | Feature                               | Setup                                                                                                                                                                             | Asserts                                                                                        |
 | ---------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | HTTP-SV-01 | verification against a real server    | the example server, `baseUrlUnderTest`, the state handlers (with setup, teardown and returned variables). The handlers return a `userId` that differs from the contract's default | passes, which proves that returned state variables reach the request and the expected response |
-| HTTP-SV-02 | state handlers run around the request | as HTTP-SV-01, filtered to HTTP-CD-03, with recording handlers as in HTTP-SD-17.                                                                                                  | as HTTP-SD-17                                                                                  |
+| HTTP-SV-02 | state handlers run around the request | verify the whole [FIX-05](#verifier-fixture-contracts) contract, with `throwOnFail: true`, and the server and recording handlers from HTTP-SD-17.                                 | as HTTP-SD-17                                                                                  |
 
 ### HTTP-CV: verifying a server's contract as the HTTP client
 

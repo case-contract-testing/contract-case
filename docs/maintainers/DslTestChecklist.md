@@ -48,7 +48,8 @@ _Last audited: 2026-12-23, by running every suite on macOS._
 | HTTP-SD    | 17      | 17      | 17        | 17      |
 | HTTP-SV    | 2       | 2       | 2         | 2       |
 | HTTP-CV    | 1       | 1       | 1         | 1       |
-| **Total**  | **125** | **124** | **124**   | **125** |
+| FIX        | 5       | 5       | 5         | 3       |
+| **Total**  | **130** | **129** | **129**   | **128** |
 
 ## Parity gaps in the wrappers
 
@@ -71,82 +72,82 @@ has it). Remove a row when its gap is fixed, and don't reuse its number.
 
 ### CORE-CFG: configuration and lifecycle
 
-| ID          | jest | vitest | java | Where / notes                                                                                                                                                                      |
-| ----------- | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CORE-CFG-01 | ✅   | ✅     | ✅   | jest/vitest: `index.no.interactions.define.spec.ts`. java: `test/NoInteractionsDefineTest`                                                                                         |
-| CORE-CFG-02 | ✅   | ✅     | ✅   | checked in the HTTP client suite today: jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` (java: the `endRecord()` check in `@AfterAll`) |
-| CORE-CFG-03 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/function/BrokenFunctionImplementerExampleTest`                                                                             |
-| CORE-CFG-04 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.spec.verify.ts`. java: `test/function/verification/FunctionCallerVerificationEmptyConfigTest`                                                  |
-| CORE-CFG-05 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `BrokenFunctionCallerVerificationTest`                                                                                         |
-| CORE-CFG-06 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/config/HttpConfigTest`                                                                                                |
-| CORE-CFG-07 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/ContractLocationConfigTest`                                                                                         |
-| CORE-CFG-08 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `test/function/verification/BrokenFunctionCallerVerificationTest`                                                              |
-| CORE-CFG-09 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `test/function/verification/FunctionCallerVerificationTest`                                                                    |
+| ID          | jest | vitest | java | Where / notes                                                                                                                                         |
+| ----------- | ---- | ------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CORE-CFG-01 | ✅   | ✅     | ✅   | jest/vitest: `index.core-cfg.define.spec.ts`. java: `test/config/CoreCfgDefineTest`                                                                   |
+| CORE-CFG-02 | ✅   | ✅     | ✅   | jest/vitest: `index.core-cfg.define.spec.ts`. java: `test/config/CoreCfgDefineTest`. The `endRecord()` checks in the HTTP client suites test this too |
+| CORE-CFG-03 | ✅   | ✅     | ✅   | jest/vitest: `index.core-cfg.define.spec.ts`. java: `test/config/CoreCfgDefineTest`                                                                   |
+| CORE-CFG-04 | ✅   | ✅     | ✅   | jest/vitest: `index.core-cfg.spec.verify.ts`. java: `test/config/CoreCfgVerifyTest`                                                                   |
+| CORE-CFG-05 | ✅   | ✅     | ✅   | jest/vitest: `index.core-cfg.spec.verify.ts`. java: `test/config/CoreCfgVerifyTest`                                                                   |
+| CORE-CFG-06 | ✅   | ✅     | ✅   | jest/vitest: `index.core-cfg.define.spec.ts`. java: `test/config/CoreCfgDefineTest`                                                                   |
+| CORE-CFG-07 | ✅   | ✅     | ✅   | jest/vitest: `index.core-cfg.define.spec.ts`. java: `test/config/CoreCfgDefineTest`                                                                   |
+| CORE-CFG-08 | ✅   | ✅     | ✅   | jest/vitest: `index.core-cfg.spec.verify.ts`. java: `test/config/CoreCfgVerifyTest`                                                                   |
+| CORE-CFG-09 | ✅   | ✅     | ✅   | jest/vitest: `index.core-cfg.spec.verify.ts`. java: `test/config/CoreCfgVerifyTest`                                                                   |
 
 ### CORE-PLG: loading plugins
 
-| ID          | jest | vitest | java | Where / notes                                                                       |
-| ----------- | ---- | ------ | ---- | ----------------------------------------------------------------------------------- |
-| CORE-PLG-01 | ✅   | ✅     | ✅   | jest/vitest: `index.plugin.define.spec.ts`. java: `test/plugin/PluginLoadTest`      |
-| CORE-PLG-02 | ✅   | ✅     | ✅   | jest/vitest: `index.plugin.spec.verify.ts`. java: `test/plugin/PluginVerifyTest`    |
-| CORE-PLG-03 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `PluginLoadTest`                  |
-| CORE-PLG-04 | ✅   | ✅     | ✅   | jest/vitest: `index.plugin.define.spec.ts`. java: `test/plugin/PluginPackagingTest` |
-| CORE-PLG-05 | ✅   | ✅     | ✅   | jest/vitest: `index.plugin.define.spec.ts`. java: `test/plugin/PluginPackagingTest` |
+| ID          | jest | vitest | java | Where / notes                                                                          |
+| ----------- | ---- | ------ | ---- | -------------------------------------------------------------------------------------- |
+| CORE-PLG-01 | ✅   | ✅     | ✅   | jest/vitest: `index.core-plg.define.spec.ts`. java: `test/plugin/CorePlgDefineTest`    |
+| CORE-PLG-02 | ✅   | ✅     | ✅   | jest/vitest: `index.core-plg.spec.verify.ts`. java: `test/plugin/CorePlgVerifyTest`    |
+| CORE-PLG-03 | ✅   | ✅     | ✅   | jest/vitest: `index.core-plg.define.spec.ts`. java: `test/plugin/CorePlgDefineTest`    |
+| CORE-PLG-04 | ✅   | ✅     | ✅   | jest/vitest: `index.core-plg.define.spec.ts`. java: `test/plugin/CorePlgPackagingTest` |
+| CORE-PLG-05 | ✅   | ✅     | ✅   | jest/vitest: `index.core-plg.define.spec.ts`. java: `test/plugin/CorePlgPackagingTest` |
 
 ### CORE-FILE: contract files
 
-| ID           | jest | vitest | java | Where / notes                                                                                   |
-| ------------ | ---- | ------ | ---- | ----------------------------------------------------------------------------------------------- |
-| CORE-FILE-01 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/files/ContractReadBackTest`             |
-| CORE-FILE-02 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/ContractsToWriteTest`            |
-| CORE-FILE-03 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/ContractsToWriteTest`            |
-| CORE-FILE-04 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/ChangedContractsFailTest`        |
-| CORE-FILE-05 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/files/ContractReadBackTest`             |
-| CORE-FILE-06 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/ContractLocationConfigTest`      |
-| CORE-FILE-07 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/ContractLocationConfigTest`      |
-| CORE-FILE-08 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `test/verifierfixture/VerifierFeaturesTest` |
-| CORE-FILE-09 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `test/verifierfixture/VerifierFeaturesTest` |
+| ID           | jest | vitest | java | Where / notes                                                                         |
+| ------------ | ---- | ------ | ---- | ------------------------------------------------------------------------------------- |
+| CORE-FILE-01 | ✅   | ✅     | ✅   | jest/vitest: `index.core-file.define.spec.ts`. java: `test/config/CoreFileDefineTest` |
+| CORE-FILE-02 | ✅   | ✅     | ✅   | jest/vitest: `index.core-file.define.spec.ts`. java: `test/config/CoreFileDefineTest` |
+| CORE-FILE-03 | ✅   | ✅     | ✅   | jest/vitest: `index.core-file.define.spec.ts`. java: `test/config/CoreFileDefineTest` |
+| CORE-FILE-04 | ✅   | ✅     | ✅   | jest/vitest: `index.core-file.define.spec.ts`. java: `test/config/CoreFileDefineTest` |
+| CORE-FILE-05 | ✅   | ✅     | ✅   | jest/vitest: `index.core-file.define.spec.ts`. java: `test/config/CoreFileDefineTest` |
+| CORE-FILE-06 | ✅   | ✅     | ✅   | jest/vitest: `index.core-file.define.spec.ts`. java: `test/config/CoreFileDefineTest` |
+| CORE-FILE-07 | ✅   | ✅     | ✅   | jest/vitest: `index.core-file.define.spec.ts`. java: `test/config/CoreFileDefineTest` |
+| CORE-FILE-08 | ✅   | ✅     | ✅   | jest/vitest: `index.core-file.spec.verify.ts`. java: `test/config/CoreFileVerifyTest` |
+| CORE-FILE-09 | ✅   | ✅     | ✅   | jest/vitest: `index.core-file.spec.verify.ts`. java: `test/config/CoreFileVerifyTest` |
 
 ### CORE-STATE: state handlers
 
-| ID            | jest | vitest | java | Where / notes                                                                                                                                                                                 |
-| ------------- | ---- | ------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CORE-STATE-01 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-02 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-03 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-04 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-05 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-06 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-07 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-08 | ✅   | ✅     | ✅   | jest/vitest: `index.state.spec.verify.ts`. java: `test/state/StateHandlerTest`. `index.http.client.base.spec.verify.ts` and `HttpClientContractBaseConfigVerificationTest` also carry this ID |
-| CORE-STATE-09 | ✅   | ✅     | ✅   | jest/vitest: `index.state.spec.verify.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-10 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts` and `index.state.spec.verify.ts`. java: `test/state/StateHandlerTest`                                                                               |
-| CORE-STATE-11 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-12 | ✅   | ✅     | ✅   | jest/vitest: `index.repeated.state.define.spec.ts`. java: `test/function/RepeatStateCallerTest`                                                                                               |
-| CORE-STATE-13 | ✅   | ✅     | ✅   | jest/vitest: `index.repeated.state.spec.verify.ts`. java: `RepeatStateCallerVerificationTest`                                                                                                 |
-| CORE-STATE-14 | ✅   | ✅     | ✅   | jest/vitest: `index.repeated.state.spec.verify.ts`. java: `RepeatStateCallerPrepareVerificationTest`                                                                                          |
-| CORE-STATE-15 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest`                                                                                                |
-| CORE-STATE-16 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `BrokenFunctionCallerVerificationTest`                                                                                                    |
-| CORE-STATE-17 | ✅   | ✅     | ✅   | jest/vitest: `index.state.define.spec.ts`. java: `test/state/StateHandlerTest`                                                                                                                |
-| CORE-STATE-18 | N/A  | N/A    | ✅   | JS: an object literal can't hold the same state twice. java: `test/errors/MissingConfigurationErrorsTest`                                                                                     |
+| ID            | jest | vitest | java | Where / notes                                                                                                                                                                            |
+| ------------- | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CORE-STATE-01 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-02 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-03 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-04 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-05 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-06 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-07 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-08 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.base-config.spec.verify.ts` and `index.core-state.spec.verify.ts`. java: `test/state/CoreStateBaseConfigVerifyTest` and `test/state/CoreStateHandlerTest` |
+| CORE-STATE-09 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.spec.verify.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-10 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts` and `index.core-state.spec.verify.ts`. java: `test/state/CoreStateHandlerTest`                                                            |
+| CORE-STATE-11 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-12 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateRepeatedDefineTest`                                                                                           |
+| CORE-STATE-13 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.spec.verify.ts`. java: `test/state/CoreStateVerifyTest`                                                                                                   |
+| CORE-STATE-14 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.spec.verify.ts`. java: `test/state/CoreStateVerifyTest`                                                                                                   |
+| CORE-STATE-15 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-16 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.spec.verify.ts`. java: `test/state/CoreStateVerifyTest`                                                                                                   |
+| CORE-STATE-17 | ✅   | ✅     | ✅   | jest/vitest: `index.core-state.define.spec.ts`. java: `test/state/CoreStateHandlerTest`                                                                                                  |
+| CORE-STATE-18 | N/A  | N/A    | ✅   | JS: an object literal can't hold the same state twice. java: `test/state/CoreStateHandlerTest`                                                                                           |
 
 ### CORE-RPT: reporting
 
-| ID          | jest | vitest | java | Where / notes                                                                                  |
-| ----------- | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------- |
-| CORE-RPT-01 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/DefinerLoggingTest`                  |
-| CORE-RPT-02 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/VerifierLoggingTest`                 |
-| CORE-RPT-03 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/DefinerLoggingTest`                  |
-| CORE-RPT-04 | ✅   | ✅     | ✅   | jest/vitest: `index.logging.spec.ts`. java: `test/logging/VerifierLoggingTest`                 |
-| CORE-RPT-05 | ✅   | ✅     | ✅   | jest/vitest: `index.changeLogLevel.spec.ts`. java: `test/logging/ChangeLogLevelTest`           |
-| CORE-RPT-06 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-07 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-08 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-09 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-10 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-11 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/FailingExampleTest`                    |
-| CORE-RPT-12 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest` |
-| CORE-RPT-13 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest` |
+| ID          | jest | vitest | java | Where / notes                                                                          |
+| ----------- | ---- | ------ | ---- | -------------------------------------------------------------------------------------- |
+| CORE-RPT-01 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.spec.ts`. java: `test/logging/CoreRptDefinerLoggingTest`  |
+| CORE-RPT-02 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.spec.ts`. java: `test/logging/CoreRptVerifierLoggingTest` |
+| CORE-RPT-03 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.spec.ts`. java: `test/logging/CoreRptDefinerLoggingTest`  |
+| CORE-RPT-04 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.spec.ts`. java: `test/logging/CoreRptVerifierLoggingTest` |
+| CORE-RPT-05 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.spec.ts`. java: `test/logging/CoreRptChangeLogLevelTest`  |
+| CORE-RPT-06 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.define.spec.ts`. java: `test/errors/CoreRptErrorsTest`    |
+| CORE-RPT-07 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.define.spec.ts`. java: `test/errors/CoreRptErrorsTest`    |
+| CORE-RPT-08 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.define.spec.ts`. java: `test/errors/CoreRptErrorsTest`    |
+| CORE-RPT-09 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.define.spec.ts`. java: `test/errors/CoreRptErrorsTest`    |
+| CORE-RPT-10 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.define.spec.ts`. java: `test/errors/CoreRptErrorsTest`    |
+| CORE-RPT-11 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.define.spec.ts`. java: `test/errors/CoreRptErrorsTest`    |
+| CORE-RPT-12 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.define.spec.ts`. java: `test/errors/CoreRptErrorsTest`    |
+| CORE-RPT-13 | ✅   | ✅     | ✅   | jest/vitest: `index.core-rpt.define.spec.ts`. java: `test/errors/CoreRptErrorsTest`    |
 
 ## Broker suite
 
@@ -154,123 +155,135 @@ has it). Remove a row when its gap is fixed, and don't reuse its number.
 
 These use the fake broker in `packages/case-connector/test-fixtures/fake-broker`.
 
-| ID     | jest | vitest | java | Where / notes                                                                                                                            |
-| ------ | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| BRK-01 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`. java: in a child JVM, like all of BRK                               |
-| BRK-02 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
-| BRK-03 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
-| BRK-04 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
-| BRK-05 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
-| BRK-06 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/PublishConfigTest`, in a child JVM so CI's broker variables can't leak in |
-| BRK-07 | ✅   | ✅     | ✅   | jest/vitest: `index.config.define.spec.ts`. java: `test/config/PublishConfigTest`, in a child JVM so CI's broker variables can't leak in |
+| ID     | jest | vitest | java | Where / notes                                                                                                                           |
+| ------ | ---- | ------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| BRK-01 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`. java: in a child JVM, like all of BRK                              |
+| BRK-02 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                     |
+| BRK-03 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                     |
+| BRK-04 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                     |
+| BRK-05 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                     |
+| BRK-06 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.config.spec.ts`. java: `test/config/BrokerConfigTest`, in a child JVM so CI's broker variables can't leak in |
+| BRK-07 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.config.spec.ts`. java: `test/config/BrokerConfigTest`, in a child JVM so CI's broker variables can't leak in |
 
 ## Function plugin suite
 
 ### FN-CD: function caller definition
 
-| ID       | jest | vitest | java | Where / notes                                                                                        |
-| -------- | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------------- |
-| FN-CD-01 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-02 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-03 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-04 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-05 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-06 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-07 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-08 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-09 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-10 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-11 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-12 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
-| FN-CD-13 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.define.spec.ts`. java: `test/function/FunctionCallerExampleTest` |
+| ID       | jest | vitest | java | Where / notes                                                                   |
+| -------- | ---- | ------ | ---- | ------------------------------------------------------------------------------- |
+| FN-CD-01 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-02 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-03 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-04 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-05 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-06 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-07 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-08 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-09 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-10 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-11 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-12 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
+| FN-CD-13 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cd.define.spec.ts`. java: `test/function/FnCdDefineTest` |
 
 ### FN-ID: function implementer definition
 
-| ID       | jest | vitest | java | Where / notes                                                                                                                                                                                      |
-| -------- | ---- | ------ | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FN-ID-01 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.define.spec.ts`. java: `test/function/FunctionImplementerExampleTest`                                                                                     |
-| FN-ID-02 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.define.spec.ts`. java: `test/function/FunctionImplementerExampleTest`                                                                                     |
-| FN-ID-03 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.define.spec.ts`. java: `test/function/FunctionImplementerExampleTest`                                                                                     |
-| FN-ID-04 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.define.spec.ts`. java: `test/function/FunctionImplementerExampleTest`                                                                                     |
-| FN-ID-05 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.define.spec.ts`. java: `test/function/FunctionImplementerExampleTest`                                                                                     |
-| FN-ID-06 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.define.spec.ts`. java: `test/function/FunctionImplementerExampleTest`                                                                                     |
-| FN-ID-07 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.define.spec.ts`. java: `test/function/FunctionImplementerExampleTest`                                                                                     |
-| FN-ID-08 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.define.spec.ts`. java: `test/function/FunctionImplementerExampleTest`. java also tests arities 4–7, see [below](#wrapper-specific-tests-outside-the-spec) |
-| FN-ID-09 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/function/BrokenFunctionImplementerExampleTest`                                                                                             |
-| FN-ID-10 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/function/BrokenFunctionImplementerExampleTest`                                                                                             |
-| FN-ID-11 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/function/BrokenFunctionImplementerExampleTest`                                                                                             |
-| FN-ID-12 | ✅   | ✅     | ✅   | jest/vitest: `index.errors.define.spec.ts`. java: `test/errors/MissingConfigurationErrorsTest`                                                                                                     |
+| ID       | jest | vitest | java | Where / notes                                                                                                                                                       |
+| -------- | ---- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FN-ID-01 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdDefineTest`                                                                                     |
+| FN-ID-02 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdDefineTest`                                                                                     |
+| FN-ID-03 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdDefineTest`                                                                                     |
+| FN-ID-04 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdDefineTest`                                                                                     |
+| FN-ID-05 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdDefineTest`                                                                                     |
+| FN-ID-06 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdDefineTest`                                                                                     |
+| FN-ID-07 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdDefineTest`                                                                                     |
+| FN-ID-08 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdDefineTest`. java also tests arities 4–7, see [below](#wrapper-specific-tests-outside-the-spec) |
+| FN-ID-09 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdErrorsTest`                                                                                     |
+| FN-ID-10 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdErrorsTest`                                                                                     |
+| FN-ID-11 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdErrorsTest`                                                                                     |
+| FN-ID-12 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-id.define.spec.ts`. java: `test/function/FnIdErrorsTest`                                                                                     |
 
 ### FN-IV: verifying as the function implementer
 
-| ID       | jest | vitest | java | Where / notes                                                                                                             |
-| -------- | ---- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------- |
-| FN-IV-01 | ✅   | ✅     | ✅   | jest/vitest: `index.function.caller.spec.verify.ts`. java: `test/function/verification/FunctionCallerRunVerificationTest` |
-| FN-IV-02 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.spec.verify.ts`. java: `test/verifierfixture/VerifierFeaturesTest`                           |
-| FN-IV-03 | ✅   | ✅     | ✅   | jest/vitest: `index.state.spec.verify.ts`. java: `test/state/FunctionStateHandlerOrderTest`                               |
+| ID       | jest | vitest | java | Where / notes                                                                                |
+| -------- | ---- | ------ | ---- | -------------------------------------------------------------------------------------------- |
+| FN-IV-01 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-iv.spec.verify.ts`. java: `test/function/verification/FnIvVerifyTest` |
+| FN-IV-02 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-iv.spec.verify.ts`. java: `test/function/verification/FnIvVerifyTest` |
+| FN-IV-03 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-iv.spec.verify.ts`. java: `test/function/verification/FnIvVerifyTest` |
 
 ### FN-CV: verifying as the function caller
 
-| ID       | jest | vitest | java | Where / notes                                                                                         |
-| -------- | ---- | ------ | ---- | ----------------------------------------------------------------------------------------------------- |
-| FN-CV-01 | ✅   | ✅     | ✅   | jest/vitest: `index.function.implementer.spec.verify.ts`. java: `FunctionImplementerVerificationTest` |
+| ID       | jest | vitest | java | Where / notes                                                                                |
+| -------- | ---- | ------ | ---- | -------------------------------------------------------------------------------------------- |
+| FN-CV-01 | ✅   | ✅     | ✅   | jest/vitest: `index.fn-cv.spec.verify.ts`. java: `test/function/verification/FnCvVerifyTest` |
 
 ## HTTP plugin suite
 
 ### HTTP-CD: HTTP client definition
 
-| ID         | jest | vitest | java | Where / notes                                                                               |
-| ---------- | ---- | ------ | ---- | ------------------------------------------------------------------------------------------- |
-| HTTP-CD-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-02 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-03 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-04 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-05 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-06 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-07 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-08 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-09 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-10 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-11 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-12 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-13 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-14 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
-| HTTP-CD-15 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.define.spec.ts`. java: `test/httpclient/HttpApiExampleTest` |
+| ID         | jest | vitest | java | Where / notes                                                                         |
+| ---------- | ---- | ------ | ---- | ------------------------------------------------------------------------------------- |
+| HTTP-CD-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-02 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-03 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-04 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-05 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-06 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-07 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-08 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-09 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-10 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-11 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-12 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-13 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-14 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
+| HTTP-CD-15 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cd.define.spec.ts`. java: `test/httpclient/HttpCdDefineTest` |
 
 ### HTTP-SD: HTTP server definition
 
-| ID         | jest | vitest | java | Where / notes                                                                                  |
-| ---------- | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------- |
-| HTTP-SD-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-02 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-03 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-04 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-05 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-06 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-07 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-08 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-09 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-10 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-11 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-12 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-13 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-14 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-15 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/httpserver/HttpServerExampleTest` |
-| HTTP-SD-16 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.define.spec.ts`. java: `test/config/HttpConfigTest`            |
-| HTTP-SD-17 | ✅   | ✅     | ✅   | jest/vitest: `index.http.state.define.spec.ts`. java: `test/state/HttpStateHandlerOrderTest`   |
+| ID         | jest | vitest | java | Where / notes                                                                         |
+| ---------- | ---- | ------ | ---- | ------------------------------------------------------------------------------------- |
+| HTTP-SD-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-02 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-03 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-04 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-05 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-06 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-07 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-08 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-09 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-10 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-11 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-12 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-13 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-14 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-15 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-16 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
+| HTTP-SD-17 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sd.define.spec.ts`. java: `test/httpserver/HttpSdDefineTest` |
 
 ### HTTP-SV: verifying as the HTTP server
 
-| ID         | jest | vitest | java | Where / notes                                                                                                            |
-| ---------- | ---- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------ |
-| HTTP-SV-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http.client.spec.verify.ts`. java: `test/httpserver/verification/HttpClientContractVerificationTest` |
-| HTTP-SV-02 | ✅   | ✅     | ✅   | jest/vitest: `index.http.state.spec.verify.ts`. java: `test/state/HttpStateHandlerOrderTest`                             |
+| ID         | jest | vitest | java | Where / notes                                                                                      |
+| ---------- | ---- | ------ | ---- | -------------------------------------------------------------------------------------------------- |
+| HTTP-SV-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sv.spec.verify.ts`. java: `test/httpserver/verification/HttpSvVerifyTest` |
+| HTTP-SV-02 | ✅   | ✅     | ✅   | jest/vitest: `index.http-sv.spec.verify.ts`. java: `test/httpserver/verification/HttpSvVerifyTest` |
 
 ### HTTP-CV: verifying as the HTTP client
 
 | ID         | jest | vitest | java | Where / notes                                                                                      |
 | ---------- | ---- | ------ | ---- | -------------------------------------------------------------------------------------------------- |
-| HTTP-CV-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.spec.verify.ts`. java: `HttpServerContractTriggerVerificationTest` |
+| HTTP-CV-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http-cv.spec.verify.ts`. java: `test/httpserver/verification/HttpCvVerifyTest` |
+
+## Fixtures
+
+### FIX: verifier fixture contracts
+
+| ID     | jest | vitest | java | Where / notes                                                                                                                               |
+| ------ | ---- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| FIX-01 | ✅   | ✅     | ⚠️   | jest/vitest: `index.fix.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`, without the FN-CD-06 interaction  |
+| FIX-02 | ✅   | ✅     | ✅   | jest/vitest: `index.fix.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`                                    |
+| FIX-03 | ✅   | ✅     | ⚠️   | jest/vitest: `index.fix.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`, with the FN-ID-02 interaction too |
+| FIX-04 | ✅   | ✅     | ✅   | jest/vitest: `index.fix.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`                                    |
+| FIX-05 | ✅   | ✅     | ✅   | jest/vitest: `index.fix.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`                                    |
 
 ## The same contracts in every language
 
@@ -332,19 +345,28 @@ None of the snippets come from a test that runs yet. TS sources are in Jest's
 These test a wrapper's own internals, not a feature. They're allowed in one
 wrapper only.
 
-| Wrapper | Test                                                 | What it tests                                                                       |
-| ------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| vitest  | `__tests__/dist-smoke.spec.ts`                       | the built package's entry point                                                     |
-| java    | `test/function/FunctionArityTest`                    | registered function arities 4–7, which FN-ID-08 doesn't cover                       |
-| java    | `internal/edge/ConnectorInvokableFunctionMapperTest` | Java's exception-to-JSON mapping for `errorInternals`                               |
-| jest    | `index.grpc.client.define.spec.ts`                   | nothing yet (`describe.skip` placeholder). When gRPC lands, it becomes a spec group |
-| jest    | `internals.spec-dont-run.ts`                         | a debugging aid, never run                                                          |
+| Wrapper      | Test                                                 | What it tests                                                                                                  |
+| ------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| vitest       | `__tests__/dist-smoke.spec.ts`                       | the built package's entry point                                                                                |
+| java         | `test/function/FunctionArityTest`                    | registered function arities 4–7, which FN-ID-08 doesn't cover                                                  |
+| java         | `internal/edge/ConnectorInvokableFunctionMapperTest` | Java's exception-to-JSON mapping for `errorInternals`                                                          |
+| jest, vitest | `index.dsl.spec.ts`                                  | the shape of the DSL objects that the wrapper exports                                                          |
+| jest, vitest | `index.js-specific.spec.ts`                          | a trigger that throws before it returns a promise, and the printer argument of `defineContract`                |
+| vitest       | `index.same.contracts.spec.ts`                       | that Vitest's contracts equal the [reference contracts](./DslTestSpec.md#the-same-contracts-in-every-language) |
+| java         | `test/SameContractsTest`                             | that Java's contracts equal the reference contracts                                                            |
+| java         | `test/dsl/DslJsonTest`                               | the JSON for state variables that are already matchers, and for null return values                             |
+| java         | `configuration/InteractionSetupTest`                 | what `getStringStateVariable` does with values that aren't strings, and with missing variables                 |
+| java         | `internal/BoundaryTriggerMapperTest`                 | a failing trigger that succeeds is reported as a trigger failure                                               |
+| jest         | `index.grpc.client.define.spec.ts`                   | nothing yet (`describe.skip` placeholder). When gRPC lands, it becomes a spec group                            |
+| jest         | `internals.spec-dont-run.ts`                         | a debugging aid, never run                                                                                     |
 
 ## Checklists
 
 ### When you change a wrapper's tests or API
 
-- [ ] The test name contains the spec case ID (for example `[HTTP-CD-03]`).
+- [ ] The test's own name starts with the spec case ID (for example
+      `[HTTP-CD-03]`), and the test is in a file for that case's group.
+- [ ] The output of a full run shows the case.
 - [ ] The interaction matches the spec exactly.
 - [ ] You made the same change in every other wrapper, or marked them ❌ / ⚠️
       here.
