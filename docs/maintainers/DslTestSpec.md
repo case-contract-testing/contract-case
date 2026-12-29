@@ -27,22 +27,22 @@ The groups follow the way ContractCase itself is built, and the way its
 documentation is laid out: a core, plus plugins that each own an interaction
 type. A case belongs to whichever of these owns the behaviour it tests.
 
-| Suite               | Group        | Covers                                                                            |
-| ------------------- | ------------ | --------------------------------------------------------------------------------- |
-| **Core**            | `CORE-CFG`   | configuration, and the definition and verification lifecycle                      |
-|                     | `CORE-PLG`   | loading plugins                                                                   |
-|                     | `CORE-FILE`  | writing, finding and reading contract files                                       |
-|                     | `CORE-STATE` | every way of setting a state handler                                              |
-|                     | `CORE-RPT`   | reporting: logging, result printing, error types and stack traces                 |
-| **Broker**          | `BRK`        | publishing contracts and verification results, and verifying downloaded contracts |
-| **Function plugin** | `FN-CD`      | defining a contract as the function **caller**                                    |
-|                     | `FN-ID`      | defining a contract as the function **implementer**                               |
-|                     | `FN-IV`      | verifying a caller's contract as the **implementer**                              |
-|                     | `FN-CV`      | verifying an implementer's contract as the **caller**                             |
-| **HTTP plugin**     | `HTTP-CD`    | defining a contract as the HTTP **client**                                        |
-|                     | `HTTP-SD`    | defining a contract as the HTTP **server**                                        |
-|                     | `HTTP-SV`    | verifying a client's contract as the **server**                                   |
-|                     | `HTTP-CV`    | verifying a server's contract as the **client**                                   |
+| Suite               | Group        | Covers                                                               |
+| ------------------- | ------------ | -------------------------------------------------------------------- |
+| **Core**            | `CORE-CFG`   | configuration, and the definition and verification lifecycle         |
+|                     | `CORE-PLG`   | loading plugins                                                      |
+|                     | `CORE-FILE`  | writing, finding and reading contract files                          |
+|                     | `CORE-STATE` | every way of setting a state handler                                 |
+|                     | `CORE-RPT`   | reporting: logging, result printing, error types and stack traces    |
+| **Broker**          | `BRK`        | publishing contracts and results, and verifying downloaded contracts |
+| **Function plugin** | `FN-CD`      | defining a contract as the function **caller**                       |
+|                     | `FN-ID`      | defining a contract as the function **implementer**                  |
+|                     | `FN-IV`      | verifying a caller's contract as the **implementer**                 |
+|                     | `FN-CV`      | verifying an implementer's contract as the **caller**                |
+| **HTTP plugin**     | `HTTP-CD`    | defining a contract as the HTTP **client**                           |
+|                     | `HTTP-SD`    | defining a contract as the HTTP **server**                           |
+|                     | `HTTP-SV`    | verifying a client's contract as the **server**                      |
+|                     | `HTTP-CV`    | verifying a server's contract as the **client**                      |
 
 The principles behind this:
 
