@@ -361,8 +361,10 @@ spec had as groups of their own:
 How it works:
 
 - The **reference contracts** are the ones the Jest wrapper writes, in
-  `packages/contract-case-dsl-js-jest/`: the ones in `case-contracts/`, and
-  the [contract with the broker](#the-outer-contract) in `broker-contracts/`.
+  `packages/contract-case-dsl-js-jest/`: the ones in `case-contracts/`, the
+  [fixture contracts](#verifier-fixture-contracts) in
+  `verifier-fixture-contracts/` and `single-case-contracts/`, and the
+  [contract with the broker](#the-outer-contract) in `broker-contracts/`.
   If Jest's contracts are missing a feature, the reference moves to whichever
   wrapper is complete.
 - Every other wrapper has a test that runs

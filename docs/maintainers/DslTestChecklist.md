@@ -304,6 +304,7 @@ which are Jest's. So jest is N/A. vitest runs the comparison in
 | repeated state       | N/A  | ✅     | ✅   |                  |
 | plugin fixture       | N/A  | ✅     | ✅   |                  |
 | broker               | N/A  | ✅     | ✅   |                  |
+| fixtures (FIX)       | N/A  | ✅     | ✅   |                  |
 
 ## Documentation snippets
 

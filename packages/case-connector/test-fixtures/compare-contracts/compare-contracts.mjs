@@ -10,13 +10,19 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 /** In each wrapper's package. These have the same file name in every wrapper. */
-const CASE_CONTRACT_PATHS = [
+const CONTRACT_PATHS = [
   'case-contracts/function-definer/function-execution-main.case.json',
   'case-contracts/function-execution/function-caller-main.case.json',
   'case-contracts/http-request-provider/http-request-consumer-main.case.json',
   'case-contracts/http-response-provider/http-response-consumer-main.case.json',
   'case-contracts/plugin-fixture-provider/plugin-fixture-consumer-main.case.json',
   'case-contracts/repeated-state-implementer/repeated-state-caller-main.case.json',
+  // The spec's FIX group
+  'verifier-fixture-contracts/function-definer/function-execution-main.case.json',
+  'verifier-fixture-contracts/function-execution/function-caller-main.case.json',
+  'verifier-fixture-contracts/function-execution/other-function-caller-main.case.json',
+  'single-case-contracts/FN-IV-03/function-execution/function-caller-main.case.json',
+  'single-case-contracts/HTTP-SV-02/http-response-provider/http-response-consumer-main.case.json',
 ];
 
 /**
@@ -154,7 +160,7 @@ const readBrokerContract = (packageDir) => {
 /** Checks that a package has every contract, and only one with the broker */
 const contractFileProblems = (packageDir) => {
   const brokerContractPaths = findBrokerContractPaths(packageDir);
-  return CASE_CONTRACT_PATHS.map((contractPath) =>
+  return CONTRACT_PATHS.map((contractPath) =>
     path.join(packageDir, contractPath),
   )
     .filter((contractPath) => !fs.existsSync(contractPath))
@@ -207,7 +213,7 @@ const compareContracts = (contractName, referenceContract, actualContract) =>
   ).map((difference) => `${contractName}: ${difference}`);
 
 const problems = [
-  ...CASE_CONTRACT_PATHS.flatMap((contractPath) =>
+  ...CONTRACT_PATHS.flatMap((contractPath) =>
     compareContracts(
       contractPath,
       readContract(path.join(referencePackageDir, contractPath)),
@@ -231,5 +237,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 process.stdout.write(
-  `${CASE_CONTRACT_PATHS.length + 1} contracts are the same as the reference contracts\n`,
+  `${CONTRACT_PATHS.length + 1} contracts are the same as the reference contracts\n`,
 );
