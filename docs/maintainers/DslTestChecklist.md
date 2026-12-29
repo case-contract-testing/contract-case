@@ -152,7 +152,9 @@ has it). Remove a row when its gap is fixed, and don't reuse its number.
 
 ### BRK: broker
 
-These use the fake broker in `packages/case-connector/test-fixtures/fake-broker`.
+BRK-01, 02, 03 and 05 write a contract between the wrapper and the broker, in
+`broker-contracts/` in each wrapper's package. See
+[the spec](./DslTestSpec.md#the-outer-contract).
 
 | ID     | jest | vitest | java | Where / notes                                                                                                                            |
 | ------ | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
