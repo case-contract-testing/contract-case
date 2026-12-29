@@ -1,13 +1,13 @@
 {
   "contractType": "case::contract",
   "description": {
-    "consumerName": "ContractCase wrapper",
+    "consumerName": "ContractCase Vitest wrapper",
     "providerName": "Pact Broker"
   },
   "metadata": {
     "_case": {
       "version": "case-internal-tests",
-      "hash": "bd58c48fea58559d33aa4b2e3bf8e834fdcb71da7268d22afdde8ef86620881c"
+      "hash": "613fbd7eafc55c95e8384f9994c54ce77fe9cff77a37357f20cdb2fa28af27e1"
     }
   },
   "matcherLookup": {

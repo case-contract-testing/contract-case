@@ -265,7 +265,7 @@ describe('contract broker', () => {
 
   defineContract(
     {
-      consumerName: 'ContractCase wrapper',
+      consumerName: 'ContractCase Jest wrapper',
       providerName: 'Pact Broker',
       contractDir: BROKER_CONTRACTS_DIR,
       contractsToWrite: ['main'],
