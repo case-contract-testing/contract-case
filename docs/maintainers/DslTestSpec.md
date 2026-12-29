@@ -109,11 +109,32 @@ feature with no case is a hole in the spec.
   phase (definition or verification) and the role under test.
 - **Case IDs are stable.** Never renumber or reuse an ID. A retired case
   keeps its row, marked _Retired_.
-- **Put the case ID in the test name**, so you can find a case by searching,
-  and so the checklist can be checked by a script later. For example,
-  `[FN-CD-02] returns the concatenation of its arguments`. In JUnit, use
-  `@DisplayName`. For a multi-step test, put every ID it covers in a comment
-  above each step.
+- **The test output is the evidence.** You should be able to read the output
+  of a full run next to this spec, and see each case pass. So:
+  - **Start the test's own name with the case ID**, not only the name of the
+    block around it. For example,
+    `[FN-CD-02] returns the concatenation of its arguments`. In JUnit, use
+    `@DisplayName`.
+  - **Give each case its own test.** Don't cover several IDs in one test. If
+    a case needs others to run first (FN-ID-11, for example), use tests that
+    run in order. One case can have several tests with the same ID.
+  - **Only use an ID for a test of that case.** A test that isn't for a spec
+    case has no ID, and goes in a file that isn't named after a group. List
+    it in the checklist's
+    [wrapper-specific tests](./DslTestChecklist.md#wrapper-specific-tests-outside-the-spec).
+  - **If the library names the tests** (such as `verifyContract` in JS, which
+    makes a test for each interaction in the contract), put the ID in the name
+    of the block around them, with nothing else in that block.
+  - **Print the name of every test that passes**, not only the failures or the
+    file names.
+- **A test file covers one group, and its name says which.** A group can have
+  more than one file, such as one for definition and one for verification. In
+  JS, that's `index.<group>[.<detail>].define.spec.ts`,
+  `index.<group>[.<detail>].spec.verify.ts`, or `.spec.ts` for both, with the
+  group in lower case: `index.core-state.define.spec.ts`. In Java, the class
+  name starts with the group (`CoreStateHandlerTest`), and so does its
+  `@DisplayName`. Two groups have a longer name: `BRK` files say `broker`, and
+  Java's `FIX` class is `VerifierFixtureContractsDefineTest`.
 - **Interactions are identical across languages.** Consumer and provider
   names, function names, arguments, states, state variables, paths and
   bodies are fixed here. That's what makes every
@@ -170,7 +191,7 @@ column.
 **Expected failures under a harness.** If your framework's harness calls
 `endRecord()` or runs verification for you, test the cases where that is
 _expected_ to fail with the definer or verifier class directly, and assert on
-the failure. `index.no.interactions.define.spec.ts` in the Jest package shows
+the failure. `index.core-cfg.define.spec.ts` in the Jest package shows
 how.
 
 **Function boundary encoding.** Some languages (Java) pass function arguments
