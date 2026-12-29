@@ -1,4 +1,4 @@
-package io.contract_testing.contractcase.test.httpserver.verification;
+package io.contract_testing.contractcase.test.state;
 
 import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
@@ -13,11 +13,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies the HTTP client contract written by {@code HttpApiExampleTest} against the example
+ * Verifies the HTTP client contract written by {@code HttpCdDefineTest} against the example
  * HTTP server, with the state handlers given to the verifier's constructor, and no per-run
  * config.
  */
-public class HttpClientContractBaseConfigVerificationTest {
+@DisplayName("CORE-STATE: state handlers in the base config (verifier)")
+public class CoreStateBaseConfigVerifyTest {
 
   private static final int PORT = 8132;
 

@@ -42,6 +42,7 @@ import org.junit.jupiter.api.Test;
  * To regenerate the fixtures after changing an interaction here, run this test once with the
  * environment variable <code>CASE_changedContracts=OVERWRITE</code>, and commit the result.
  */
+@DisplayName("FIX: fixture contracts")
 public class VerifierFixtureContractsDefineTest {
 
   public static final String CONTRACT_DIR = "verifier-fixture-contracts";
@@ -65,8 +66,8 @@ public class VerifierFixtureContractsDefineTest {
   public static final String FI_CONSUMER = "function execution";
   public static final String FI_PROVIDER = "function definer";
 
-  public static final String HTTP_CLIENT_CONSUMER = "http response consumer";
-  public static final String HTTP_CLIENT_PROVIDER = "http response provider";
+  public static final String HTTP_CLIENT_CONSUMER_NAME = "http response consumer";
+  public static final String HTTP_CLIENT_PROVIDER_NAME = "http response provider";
 
   /**
    * The number of interactions in the function caller fixture contract
@@ -74,10 +75,6 @@ public class VerifierFixtureContractsDefineTest {
   public static final int FC_INTERACTION_COUNT = 2;
 
   private static final ObjectMapper mapper = new ObjectMapper();
-
-  private static final Map<String, String> ADVICE = Map.of(
-      "OVERWRITE_CONTRACTS_NEEDED",
-      "Please re-run this test with the environment variable CASE_changedContracts=OVERWRITE");
 
   @Nested
   class FunctionCallerFixture {
@@ -93,7 +90,6 @@ public class VerifierFixtureContractsDefineTest {
               .contractDir(CONTRACT_DIR)
               .contractsToWrite(List.of(ContractToWrite.MAIN))
               .publish(PublishType.NEVER)
-              .adviceOverrides(ADVICE)
               .build());
     }
 
@@ -153,7 +149,6 @@ public class VerifierFixtureContractsDefineTest {
               .contractDir(CONTRACT_DIR)
               .contractsToWrite(List.of(ContractToWrite.MAIN))
               .publish(PublishType.NEVER)
-              .adviceOverrides(ADVICE)
               .build());
     }
 
@@ -195,7 +190,6 @@ public class VerifierFixtureContractsDefineTest {
               .contractDir(CONTRACT_DIR)
               .contractsToWrite(List.of(ContractToWrite.MAIN))
               .publish(PublishType.NEVER)
-              .adviceOverrides(ADVICE)
               .build());
     }
 
@@ -252,7 +246,6 @@ public class VerifierFixtureContractsDefineTest {
               .contractDir(FN_IV_03_CONTRACT_DIR)
               .contractsToWrite(List.of(ContractToWrite.MAIN))
               .publish(PublishType.NEVER)
-              .adviceOverrides(ADVICE)
               .build());
     }
 
@@ -292,12 +285,11 @@ public class VerifierFixtureContractsDefineTest {
     static void before() {
       contract = new ContractDefiner(
           ContractCaseConfigBuilder.aContractCaseConfig()
-              .consumerName(HTTP_CLIENT_CONSUMER)
-              .providerName(HTTP_CLIENT_PROVIDER)
+              .consumerName(HTTP_CLIENT_CONSUMER_NAME)
+              .providerName(HTTP_CLIENT_PROVIDER_NAME)
               .contractDir(HTTP_SV_02_CONTRACT_DIR)
               .contractsToWrite(List.of(ContractToWrite.MAIN))
               .publish(PublishType.NEVER)
-              .adviceOverrides(ADVICE)
               .build());
     }
 

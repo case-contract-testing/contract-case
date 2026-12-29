@@ -1,4 +1,4 @@
-package io.contract_testing.contractcase.test.verifierfixture;
+package io.contract_testing.contractcase.test.config;
 
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.CONTRACT_DIR;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_CONSUMER;
@@ -8,7 +8,6 @@ import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixt
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FI_PROVIDER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.OTHER_FC_CONSUMER;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,9 +15,8 @@ import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.VerificationResult;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
 import io.contract_testing.contractcase.configuration.ContractDescription;
-import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
-import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationError;
+import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,10 +24,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifier features, run against the fixture contracts written by
+ * Which contracts the verifier finds. This uses the fixture contracts written by
  * {@link VerifierFixtureContractsDefineTest}.
  */
-public class VerifierFeaturesTest {
+@DisplayName("CORE-FILE: finding contracts to verify")
+public class CoreFileVerifyTest {
 
   private static final ObjectMapper mapper = new ObjectMapper();
 
@@ -108,23 +107,5 @@ public class VerifierFeaturesTest {
     contract.testHandles().forEach(verifier::runPreparedTest);
     assertThat(verifier.closePreparedVerification(contract).compatibility())
         .isEqualTo(VerificationResult.Compatibility.COMPATIBLE);
-  }
-
-  @Test
-  @DisplayName("[FN-IV-02] a function that isn't registered fails with MISSING_REGISTERED_FUNCTION")
-  void functionNotRegistered() {
-    registerZeroArgs();
-    // concatenate is deliberately not registered
-
-    assertThatThrownBy(() -> verifier.runVerification(
-        ContractCaseConfigBuilder.aContractCaseConfig()
-            // Don't print logs or results, the failure is expected
-            .logLevel(LogLevel.NONE)
-            .printResults(false)
-            .throwOnFail(true)
-            .build()))
-        .isInstanceOf(ContractCaseConfigurationError.class)
-        .satisfies((e) -> assertThat(((ContractCaseConfigurationError) e).getErrorCode())
-            .isEqualTo("MISSING_REGISTERED_FUNCTION"));
   }
 }

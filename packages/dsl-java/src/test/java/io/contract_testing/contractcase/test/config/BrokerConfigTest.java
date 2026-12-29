@@ -32,7 +32,8 @@ import org.junit.jupiter.api.io.TempDir;
  * needs. This also means that the broker variables set in CI never cause these tests to publish
  * to a real broker.
  */
-public class PublishConfigTest {
+@DisplayName("BRK: broker configuration")
+public class BrokerConfigTest {
 
   /**
    * A fake broker listens here for BRK-07

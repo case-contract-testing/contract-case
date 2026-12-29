@@ -87,7 +87,7 @@ test {
     environment 'CASE_MAINTAINER_TESTING_VERSION_OVERRIDE', 'true'
     testLogging {
         showStandardStreams = true
-        events("failed", "standard_out", "standard_error")
+        events("passed", "skipped", "failed", "standard_out", "standard_error")
         showStackTraces = true
         exceptionFormat = "full"
     }

@@ -30,8 +30,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
 // The order of the interactions is part of the contract, so it must be the same in every language
+@DisplayName("FN-ID: defining a function implementer")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class FunctionImplementerExampleTest {
+public class FnIdDefineTest {
 
   static final ObjectMapper mapper = new ObjectMapper();
   private static final ContractDefiner contract = new ContractDefiner(

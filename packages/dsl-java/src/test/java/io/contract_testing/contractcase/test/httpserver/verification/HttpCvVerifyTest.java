@@ -22,13 +22,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies the HTTP server contract written by {@code HttpServerExampleTest}. It's a contract for
+ * Verifies the HTTP server contract written by {@code HttpSdDefineTest}. It's a contract for
  * the client, so it's verified with triggers that call the example API client.
  * <p>
  * Every response is registered under both its {@code returns …} and its plain description,
  * because contracts written by older ContractCase versions use the plain one.
  */
-public class HttpServerContractTriggerVerificationTest {
+@DisplayName("HTTP-CV: verifying HTTP clients")
+public class HttpCvVerifyTest {
 
   private static final String SERVER_NOT_READY = "The server is not ready";
 

@@ -1,4 +1,4 @@
-package io.contract_testing.contractcase.test.function.verification;
+package io.contract_testing.contractcase.test.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -12,8 +12,8 @@ import io.contract_testing.contractcase.configuration.InvokableFunctions.Invokab
 import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.configuration.StateHandler;
-import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationError;
 import io.contract_testing.contractcase.exceptions.ContractCaseExpectationsNotMet;
+import io.contract_testing.contractcase.test.function.verification.FunctionCallerFunctions;
 import java.util.HashMap;
 import java.util.function.Function;
 import org.jetbrains.annotations.NotNull;
@@ -21,7 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-public class BrokenFunctionCallerVerificationTest {
+@DisplayName("CORE-CFG: configuration and lifecycle (verifier)")
+public class CoreCfgVerifyTest {
 
   static final ObjectMapper mapper = new ObjectMapper();
 
@@ -57,20 +58,21 @@ public class BrokenFunctionCallerVerificationTest {
   }
 
   @Test
-  @DisplayName("[CORE-STATE-16] missing state handlers")
-  public void testVerifyThrowsAnErrorWithMissingStateHandlers() {
+  @DisplayName("[CORE-CFG-04] config in the verifier's constructor")
+  public void testConfigInConstructor() {
+    var functions = new FunctionCallerFunctions();
+    try (var verifierWithAllConfig = new ContractVerifier(
+        functions.withStateHandlers(ContractCaseConfigBuilder.aContractCaseConfig())
+            .consumerName("function caller")
+            .providerName("function execution")
+            //   .logLevel(LogLevel.MAINTAINER_DEBUG)
+            .publish(PublishType.NEVER)
+            .printResults(true)
+            .throwOnFail(true)
+            .build())) {
+      functions.registerAll(verifierWithAllConfig);
 
-    try {
-      var error = assertThrows(ContractCaseConfigurationError.class, () -> {
-        verifier.runVerification(ContractCaseConfigBuilder.aContractCaseConfig()
-            // Don't print any logs, otherwise CI logs get polluted with expected failures
-            .logLevel(LogLevel.NONE)
-            // Don't print results, otherwise CI logs get polluted with expected failures
-            .printResults(false).throwOnFail(true).build());
-      });
-      assertThat(error.getErrorCode()).isEqualTo("MISSING_STATE_HANDLER");
-    } finally {
-      verifier.close();
+      verifierWithAllConfig.runVerification();
     }
   }
 
@@ -146,6 +148,42 @@ public class BrokenFunctionCallerVerificationTest {
       }
     } finally {
       verifier.close();
+    }
+  }
+
+  @Test
+  @DisplayName("[CORE-CFG-09] prepared verification and its result")
+  public void testPreparedVerificationResult() {
+    try (var functionCallerVerifier = new ContractVerifier(
+        ContractCaseConfigBuilder.aContractCaseConfig()
+            .consumerName("function caller")
+            .providerName("function execution")
+            .publish(PublishType.NEVER)
+            .build())) {
+      var functions = new FunctionCallerFunctions();
+      functions.registerAll(functionCallerVerifier);
+
+      var contractHandles = functionCallerVerifier.prepareVerifications(
+          functions.withStateHandlers(ContractCaseConfigBuilder.aContractCaseConfig())
+              //  .logLevel(LogLevel.MAINTAINER_DEBUG)
+              .printResults(true)
+              .throwOnFail(true)
+              .build());
+
+      assertThat(contractHandles).isNotEmpty();
+      for (var contract : contractHandles) {
+        contract.testHandles().forEach(functionCallerVerifier::runPreparedTest);
+        var result = functionCallerVerifier.closePreparedVerification(contract);
+        assertThat(result.consumerSlug()).isEqualTo("function-caller");
+        assertThat(result.providerSlug()).isEqualTo("function-execution");
+        assertThat(result.description().consumerName()).isEqualTo("function caller");
+        assertThat(result.description().providerName())
+            .isEqualTo("function execution");
+
+        assertThat(result.contractPath()).isNotNull();
+        assertThat(result.metadata().get("_case.version")).isNotNull();
+        assertThat(result.compatibility()).isEqualTo(VerificationResult.Compatibility.COMPATIBLE);
+      }
     }
   }
 

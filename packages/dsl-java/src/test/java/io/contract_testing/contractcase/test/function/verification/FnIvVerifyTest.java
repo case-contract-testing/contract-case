@@ -1,32 +1,82 @@
-package io.contract_testing.contractcase.test.state;
+package io.contract_testing.contractcase.test.function.verification;
 
 import static io.contract_testing.contractcase.test.state.RecordedCalls.INTERACTION;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.setup;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.teardown;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.CONTRACT_DIR;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_CONSUMER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_PROVIDER;
 import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FN_IV_03_CONTRACT_DIR;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
+import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
+import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationError;
+import io.contract_testing.contractcase.test.state.RecordedCalls;
+import io.contract_testing.contractcase.test.state.WholeContract;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * When state handlers run, for an interaction that calls a function.
- */
-public class FunctionStateHandlerOrderTest {
+@DisplayName("FN-IV: verifying function implementers")
+public class FnIvVerifyTest {
 
   private static final String MAP_IS_NOT_NULL = "The map is not null";
   private static final String FOO_IS_BAR = "The key 'foo' is set to 'bar'";
 
   private static final ObjectMapper mapper = new ObjectMapper();
+
+  @Test
+  @DisplayName("[FN-IV-01] registerFunction on the verifier")
+  public void testVerify() {
+    var functions = new FunctionCallerFunctions();
+    try (var verifier = new ContractVerifier(
+        ContractCaseConfigBuilder.aContractCaseConfig()
+            .consumerName("function caller")
+            .providerName("function execution")
+            .publish(PublishType.NEVER)
+            .build())) {
+      functions.registerAll(verifier);
+
+      verifier.runVerification(
+          functions.withStateHandlers(ContractCaseConfigBuilder.aContractCaseConfig())
+              .printResults(true)
+              .throwOnFail(true)
+              .build());
+    }
+  }
+
+  @Test
+  @DisplayName("[FN-IV-02] a function that isn't registered fails with MISSING_REGISTERED_FUNCTION")
+  void functionNotRegistered() {
+    try (var verifier = new ContractVerifier(
+        ContractCaseConfigBuilder.aContractCaseConfig()
+            .consumerName(FC_CONSUMER)
+            .providerName(FC_PROVIDER)
+            .contractDir(CONTRACT_DIR)
+            .publish(PublishType.NEVER)
+            .build())) {
+      verifier.registerFunction("zeroArgs", () -> null);
+      // concatenate is deliberately not registered
+
+      assertThatThrownBy(() -> verifier.runVerification(
+          ContractCaseConfigBuilder.aContractCaseConfig()
+              // Don't print logs or results, the failure is expected
+              .logLevel(LogLevel.NONE)
+              .printResults(false)
+              .throwOnFail(true)
+              .build()))
+          .isInstanceOf(ContractCaseConfigurationError.class)
+          .satisfies((e) -> assertThat(((ContractCaseConfigurationError) e).getErrorCode())
+              .isEqualTo("MISSING_REGISTERED_FUNCTION"));
+    }
+  }
 
   @Test
   @DisplayName("[FN-IV-03] state handlers run around the function")

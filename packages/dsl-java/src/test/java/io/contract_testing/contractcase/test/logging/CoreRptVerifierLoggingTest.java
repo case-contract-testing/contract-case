@@ -27,7 +27,8 @@ import org.junit.jupiter.api.Test;
  * This verifies the function caller fixture contract written by
  * {@link VerifierFixtureContractsDefineTest}.
  */
-public class VerifierLoggingTest {
+@DisplayName("CORE-RPT: logging and results (verifier)")
+public class CoreRptVerifierLoggingTest {
 
   private static final ObjectMapper mapper = new ObjectMapper();
 

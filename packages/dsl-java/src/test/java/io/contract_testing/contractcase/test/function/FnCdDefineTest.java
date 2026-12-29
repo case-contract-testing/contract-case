@@ -46,8 +46,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
 // The order of the interactions is part of the contract, so it must be the same in every language
+@DisplayName("FN-CD: defining a function caller")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class FunctionCallerExampleTest {
+public class FnCdDefineTest {
 
   private static final ObjectMapper mapper = new ObjectMapper();
 

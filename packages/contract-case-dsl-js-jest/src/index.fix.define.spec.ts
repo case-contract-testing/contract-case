@@ -30,7 +30,7 @@ const FIXTURE_CONFIG = {
 
 // Each directory in here has one contract, for the spec case that the directory
 // is named after. That case verifies the whole contract.
-const SINGLE_CASE_CONTRACTS = 'single-case-contracts';
+const SINGLE_CASE_CONTRACTS_DIR = 'single-case-contracts';
 
 /** The FN-CD-06 interaction */
 const runKeyValueStoreInteraction = (contract: ContractCaseDefiner) =>
@@ -168,7 +168,7 @@ describe('verifier fixture contracts', () => {
     defineContract(
       {
         ...WRITE_FIXTURE,
-        contractDir: `${SINGLE_CASE_CONTRACTS}/FN-IV-03`,
+        contractDir: `${SINGLE_CASE_CONTRACTS_DIR}/FN-IV-03`,
         consumerName: 'function caller',
         providerName: 'function execution',
       },
@@ -184,7 +184,7 @@ describe('verifier fixture contracts', () => {
     defineContract(
       {
         ...WRITE_FIXTURE,
-        contractDir: `${SINGLE_CASE_CONTRACTS}/HTTP-SV-02`,
+        contractDir: `${SINGLE_CASE_CONTRACTS_DIR}/HTTP-SV-02`,
         consumerName: 'http response consumer',
         providerName: 'http response provider',
       },

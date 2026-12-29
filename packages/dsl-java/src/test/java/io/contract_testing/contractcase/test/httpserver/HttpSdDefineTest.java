@@ -6,6 +6,7 @@ import io.contract_testing.contractcase.ContractDefiner;
 import io.contract_testing.contractcase.InteractionDefinition;
 import io.contract_testing.contractcase.configuration.ChangedContractsBehaviour;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
+import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.dsl.interactions.http.WillReceiveHttpRequest;
 import io.contract_testing.contractcase.dsl.matchers.arrays.ArrayEachEntryMatches;
@@ -28,7 +29,9 @@ import io.contract_testing.contractcase.dsl.matchers.strings.StringifiedJson;
 import io.contract_testing.contractcase.dsl.states.InState;
 import io.contract_testing.contractcase.dsl.states.InStateWithVariables;
 import io.contract_testing.contractcase.test.httpserver.implementation.ExampleHttpServer;
+import io.contract_testing.contractcase.test.state.RecordingHealthServer;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
@@ -38,13 +41,15 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Defines a provider-driven contract: ContractCase sends real requests to the example HTTP
  * server, which the state handlers control. There are no triggers.
  */
+@DisplayName("HTTP-SD: defining an HTTP server")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class HttpServerExampleTest {
+public class HttpSdDefineTest {
 
   private static final int PORT = 8130;
 
@@ -392,5 +397,79 @@ public class HttpServerExampleTest {
                 .build()
         )
     );
+  }
+
+  // The tests from here have their own contracts, in a temporary directory
+
+  @Test
+  @Order(16)
+  @DisplayName("[HTTP-SD-16] top-level baseUrlUnderTest")
+  void topLevelBaseUrlUnderTest(@TempDir Path contractDir) throws IOException {
+    try (var healthServer = RecordingHealthServer.start()) {
+      var ownContract = new ContractDefiner(healthServer.withRecordingHandlers(
+              ContractCaseConfigBuilder.aContractCaseConfig()
+                  .consumerName("Java Http Config Consumer")
+                  .providerName("Java Http Config Provider")
+                  .contractDir(contractDir.toString())
+                  .changedContracts(ChangedContractsBehaviour.OVERWRITE)
+                  .publish(PublishType.NEVER)
+                  .logLevel(LogLevel.NONE)
+                  .printResults(false)
+                  // This is the setting under test, instead of mockConfig
+                  .baseUrlUnderTest(healthServer.baseUrl()))
+          .build());
+
+      // HTTP-SD-01
+      ownContract.runInteraction(new InteractionDefinition<>(
+          List.of(SERVER_IS_UP),
+          WillReceiveHttpRequest.builder()
+              .request(HttpRequest.builder()
+                  .method("GET")
+                  .path("/health")
+                  .headers(Map.of("accept", "application/json"))
+                  .build())
+              .response(HttpResponse.builder()
+                  .status(200)
+                  .body(Map.of("status", "up"))
+                  .build())
+              .build()));
+      ownContract.endRecord();
+    }
+  }
+
+  @Test
+  @Order(17)
+  @DisplayName("[HTTP-SD-17] state handlers run around the request (definer)")
+  void stateHandlersRunAroundTheRequest(@TempDir Path contractDir) throws IOException {
+    try (var healthServer = RecordingHealthServer.start()) {
+      var ownContract = new ContractDefiner(healthServer.withRecordingHandlers(
+              ContractCaseConfigBuilder.aContractCaseConfig()
+                  .consumerName("State Handler HTTP Consumer")
+                  .providerName("State Handler HTTP Provider")
+                  .contractDir(contractDir.toString())
+                  .changedContracts(ChangedContractsBehaviour.OVERWRITE)
+                  .publish(PublishType.NEVER)
+                  .mockConfig("http", Map.of("baseUrlUnderTest", healthServer.baseUrl())))
+          .build());
+
+      // HTTP-SD-03
+      ownContract.runInteraction(new InteractionDefinition<>(
+          List.of(
+              new InState(RecordingHealthServer.SERVER_IS_UP),
+              new InState(RecordingHealthServer.ACTIVE_ETAG)),
+          WillReceiveHttpRequest.builder()
+              .request(HttpRequest.builder()
+                  .method("GET")
+                  .path("/health")
+                  .headers(Map.of(
+                      "accept", "application/json",
+                      "if-none-match", RecordingHealthServer.ETAG))
+                  .build())
+              .response(HttpResponse.builder().status(304).build())
+              .build()));
+      ownContract.endRecord();
+
+      healthServer.assertHandlersRanAroundTheRequest();
+    }
   }
 }

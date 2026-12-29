@@ -8,7 +8,7 @@ import {
   FI_PROVIDER,
   OTHER_FC_CONSUMER,
   registerFcFunctions,
-  VERIFIER_CONTRACTS,
+  VERIFIER_FIXTURE_CONTRACTS_DIR,
 } from './__tests__/fixtures/verifierFixtureContracts.js';
 import { ContractVerifier } from './index.js';
 
@@ -19,7 +19,7 @@ describe('finding contract files', () => {
   describe('availableContractDescriptions', () => {
     const makeVerifier = (providerName: string) =>
       new ContractVerifier({
-        contractDir: VERIFIER_CONTRACTS,
+        contractDir: VERIFIER_FIXTURE_CONTRACTS_DIR,
         providerName,
         publish: false,
         logLevel: 'none',
@@ -53,7 +53,7 @@ describe('finding contract files', () => {
       // other function caller contract has the same provider, so it's only
       // left out if the consumer name is used too.
       verifier = new ContractVerifier({
-        contractDir: VERIFIER_CONTRACTS,
+        contractDir: VERIFIER_FIXTURE_CONTRACTS_DIR,
         providerName: FI_PROVIDER,
         publish: false,
         logLevel: 'none',

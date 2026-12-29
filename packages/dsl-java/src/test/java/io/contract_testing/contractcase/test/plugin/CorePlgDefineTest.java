@@ -29,7 +29,8 @@ import org.junit.jupiter.api.Test;
  * tests run from, even though the connector itself runs from a temporary
  * directory.
  */
-public class PluginLoadTest {
+@DisplayName("CORE-PLG: plugins (definer)")
+public class CorePlgDefineTest {
 
   private static ContractDefiner contract;
 

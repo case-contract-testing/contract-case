@@ -1,13 +1,12 @@
 package io.contract_testing.contractcase.test.function;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.contract_testing.contractcase.ContractDefiner;
 import io.contract_testing.contractcase.InteractionDefinition;
+import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig;
-import io.contract_testing.contractcase.configuration.InvokableFunctions;
 import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.dsl.interactions.functions.WillReceiveFunctionCall;
@@ -17,56 +16,44 @@ import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationErro
 import io.contract_testing.contractcase.exceptions.ContractCaseExpectationsNotMet;
 import io.contract_testing.contractcase.test.function.verification.CustomException;
 import java.util.List;
-import java.util.function.Function;
-import org.jetbrains.annotations.NotNull;
-import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 
 /**
- * Tests functions called by ContractCase that don't do what you say they will.
- * Each example should
- * fail.
+ * Tests functions called by ContractCase that don't do what the contract says they will.
+ * <p>
+ * FN-ID-09 to FN-ID-11 share one definer and run in order, so that we can assert that endRecord()
+ * fails after the failed interactions.
  */
-public class BrokenFunctionImplementerExampleTest {
+@DisplayName("FN-ID: defining a function implementer, errors")
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+public class FnIdErrorsTest {
 
-  static final ObjectMapper mapper = new ObjectMapper();
   private static final ContractDefiner contract = new ContractDefiner(
       ContractCaseConfig.ContractCaseConfigBuilder.aContractCaseConfig()
           .consumerName("Broken Java Function Implementer Example")
           .providerName("Broken Java Function Caller Example")
-          // .changedContracts(ChangedContractsBehaviour.OVERWRITE)
           .publish(PublishType.NEVER)
           .logLevel(LogLevel.NONE)
           .printResults(false)
           .build());
 
-  @AfterAll
-  static void after() {
-
-  }
-
-  /**
-   * These are all in one test, against the usual pattern of putting tests in
-   * separate functions.
-   * The reason for this is to ensure that we call endRecord() at the end, and can
-   * assert that it
-   * fails.
-   */
-  @Test
-  @DisplayName("[FN-ID-09, FN-ID-10, FN-ID-11, CORE-CFG-03] functions that break their contract")
-  public void testNoArgFunction() {
-    contract.registerFunction("NoArgFunction", () -> {
-      return null;
-    });
-
+  @BeforeAll
+  static void registerFunctions() {
+    contract.registerFunction("NoArgFunction", () -> null);
     contract.registerFunction("throwingFunction", () -> {
       throw new CustomException("Oh no");
     });
+  }
 
-    contract.registerFunction("PageNumbers", convertJsonArgs((Integer num) -> num + " pages"));
-
-    // [FN-ID-09]
+  @Test
+  @Order(1)
+  @DisplayName("[FN-ID-09] a function that throws, when the contract says it returns")
+  void throwsInsteadOfReturning() {
     // When you call a function that you say should return successfully
     // and it fails, we should get an ExpectationsNotMet
     assertThrows(
@@ -78,8 +65,12 @@ public class BrokenFunctionImplementerExampleTest {
                 .returnValue(new AnyNull())
                 .functionName("throwingFunction")
                 .build())));
+  }
 
-    // [FN-ID-10]
+  @Test
+  @Order(2)
+  @DisplayName("[FN-ID-10] a function that returns, when the contract says it throws")
+  void returnsInsteadOfThrowing() {
     // When you call a function that you say should throw, but it returns
     // successfully, we should get an ExpectationsNotMet
     assertThrows(
@@ -91,36 +82,39 @@ public class BrokenFunctionImplementerExampleTest {
                 .errorClassName("CustomException")
                 .functionName("NoArgFunction")
                 .build())));
+  }
 
-    // [FN-ID-11]
-    // When you call end record,
-    // it should throw an exception
+  @Test
+  @Order(3)
+  @DisplayName("[FN-ID-11] endRecord() after failed interactions")
+  void endRecordAfterFailures() {
     assertThrows(ContractCaseExpectationsNotMet.class, contract::endRecord);
-
-    // [CORE-CFG-03]
-    // When you try to set more interactions after calling endRecord, it should
-    // fail with a configuration error
-    assertThrows(ContractCaseConfigurationError.class,
-        () -> contract.runInteraction(new InteractionDefinition<>(
-            List.of(),
-            WillReceiveFunctionCallAndThrow.builder()
-                .arguments(List.of())
-                .errorClassName("CustomException")
-                .functionName("NoArgFunction")
-                .build())));
-
   }
 
-  @NotNull
-  private static InvokableFunctions.InvokableFunction1<?> convertJsonArgs(Function<Integer, String> functionUnderTest) {
-    return (String a) -> {
-      try {
-        var arg1 = mapper.readValue(a, Integer.class);
-        return mapper.writeValueAsString(functionUnderTest.apply(arg1));
-      } catch (JsonProcessingException e) {
-        throw new RuntimeException("Unable to parse argument");
-      }
-    };
-  }
+  @Test
+  @Order(4)
+  @DisplayName("[FN-ID-12] willReceiveFunctionCall for a handle that isn't registered")
+  void missingRegisteredFunction() {
+    // This has its own definer, because the shared one has already ended
+    var ownContract = new ContractDefiner(
+        ContractCaseConfigBuilder.aContractCaseConfig()
+            .consumerName("Java Missing Configuration Consumer")
+            .providerName("Java Missing Configuration Provider")
+            .publish(PublishType.NEVER)
+            .logLevel(LogLevel.NONE)
+            .printResults(false)
+            .build());
 
+    var error = assertThrows(
+        ContractCaseConfigurationError.class,
+        () -> ownContract.runInteraction(
+            new InteractionDefinition<>(
+                List.of(),
+                WillReceiveFunctionCall.builder()
+                    .functionName("NOT REGISTERED")
+                    .arguments(List.of())
+                    .returnValue("anything")
+                    .build())));
+    assertThat(error.getErrorCode()).isEqualTo("MISSING_REGISTERED_FUNCTION");
+  }
 }

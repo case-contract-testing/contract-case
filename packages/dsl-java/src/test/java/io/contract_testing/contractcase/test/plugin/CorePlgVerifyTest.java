@@ -15,7 +15,8 @@ import org.junit.jupiter.api.Test;
  * Verifies a contract that needs a plugin. This uses a {@link FreshConnector}, because another test
  * in this JVM might have loaded the plugin already.
  */
-public class PluginVerifyTest {
+@DisplayName("CORE-PLG: plugins (verifier)")
+public class CorePlgVerifyTest {
 
   @Test
   @DisplayName("[CORE-PLG-02] loadPlugins on the verifier")

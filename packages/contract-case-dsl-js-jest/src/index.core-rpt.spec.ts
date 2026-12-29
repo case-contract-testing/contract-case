@@ -24,10 +24,10 @@ import { runVerification } from './__tests__/fixtures/runVerification.js';
 // These contracts are committed fixtures, so that these tests don't depend on
 // the function caller suites. They are written by
 // index.fix.define.spec.ts.
-const VERIFIER_CONTRACTS = './verifier-fixture-contracts';
+const VERIFIER_FIXTURE_CONTRACTS_DIR = './verifier-fixture-contracts';
 
 const baseConfig: ContractCaseVerifierConfig = {
-  contractDir: VERIFIER_CONTRACTS,
+  contractDir: VERIFIER_FIXTURE_CONTRACTS_DIR,
   consumerName: 'function caller',
   providerName: 'function execution',
   publish: false,

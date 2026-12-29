@@ -8,7 +8,7 @@ import io.contract_testing.contractcase.configuration.PublishType;
 import io.contract_testing.contractcase.exceptions.ContractCaseConfigurationError;
 
 /**
- * Run by {@link PublishConfigTest} in a separate JVM, so that it can control the environment
+ * Run by {@link BrokerConfigTest} in a separate JVM, so that it can control the environment
  * variables that the ContractCase connector sees.
  * <p>
  * Defines one FN-CD-01 interaction with <code>publish: 'ALWAYS'</code>, and no broker configuration,

@@ -23,12 +23,13 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Every way of packaging a plugin, using the entry points of
  * case-connector/test-fixtures/contract-case-test-plugin. The default export is CORE-PLG-01, in
- * {@link PluginLoadTest}.
+ * {@link CorePlgDefineTest}.
  * <p>
  * Each entry point is loaded in a {@link FreshConnector}, so that nothing else can have loaded it
  * first.
  */
-public class PluginPackagingTest {
+@DisplayName("CORE-PLG: ways of packaging a plugin")
+public class CorePlgPackagingTest {
 
   private static final String PLUGIN_PACKAGE = "@contract-case/test-plugin-fixture";
 

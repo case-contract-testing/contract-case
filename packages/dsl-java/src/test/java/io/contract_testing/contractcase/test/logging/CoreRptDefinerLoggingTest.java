@@ -27,7 +27,8 @@ import org.junit.jupiter.api.io.TempDir;
  * io.contract_testing.contractcase.logs.LogPrinter}, and that <code>logLevel</code> and
  * <code>printResults</code> control what it gets.
  */
-public class DefinerLoggingTest {
+@DisplayName("CORE-RPT: logging and results (definer)")
+public class CoreRptDefinerLoggingTest {
 
   private static final ObjectMapper mapper = new ObjectMapper();
 

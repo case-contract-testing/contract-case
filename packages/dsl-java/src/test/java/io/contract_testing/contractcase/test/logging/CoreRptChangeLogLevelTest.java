@@ -25,7 +25,8 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests that the <code>changeLogLevel</code> matcher changes the log level for the matcher that it
  * wraps, and for nothing else.
  */
-public class ChangeLogLevelTest {
+@DisplayName("CORE-RPT: the changeLogLevel matcher")
+public class CoreRptChangeLogLevelTest {
 
   private static final ObjectMapper mapper = new ObjectMapper();
 

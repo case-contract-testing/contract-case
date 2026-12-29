@@ -14,6 +14,7 @@ import io.contract_testing.contractcase.VerificationResult.Compatibility;
 import io.contract_testing.contractcase.configuration.ChangedContractsBehaviour;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
 import io.contract_testing.contractcase.configuration.ContractToWrite;
+import io.contract_testing.contractcase.configuration.IndividualFailedTestConfig.IndividualFailedTestConfigBuilder;
 import io.contract_testing.contractcase.configuration.IndividualSuccessTestConfig.IndividualSuccessTestConfigBuilder;
 import io.contract_testing.contractcase.configuration.LogLevel;
 import io.contract_testing.contractcase.configuration.PublishType;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -39,7 +41,8 @@ import org.junit.jupiter.api.io.TempDir;
  * Every way of setting a state handler (CORE-STATE). Each test asserts on the calls that the
  * recording state handler saw, and writes any contract to a temporary directory.
  */
-public class StateHandlerTest {
+@DisplayName("CORE-STATE: state handlers")
+public class CoreStateHandlerTest {
 
   private static final String CONSUMER = "State Handler Consumer";
   private static final String PROVIDER = "State Handler Provider";
@@ -250,6 +253,20 @@ public class StateHandlerTest {
   // When a handler is wrong
 
   @Test
+  @DisplayName("[CORE-STATE-15] a state with no handler, in a provider-driven definition")
+  void missingStateHandler() {
+    var config = baseConfig()
+        // Don't print logs or results, the failure is expected
+        .logLevel(LogLevel.NONE)
+        .printResults(false);
+
+    assertConfigurationError(
+        () -> runImplementer(config, new InState(VALUE_IS_1)),
+        "MISSING_STATE_HANDLER");
+    assertThat(calls.list()).doesNotContain(INTERACTION);
+  }
+
+  @Test
   @DisplayName("[CORE-STATE-17] a setup that throws")
   void setupThatThrows() {
     var config = baseConfig()
@@ -268,6 +285,36 @@ public class StateHandlerTest {
         .satisfies((e) -> assertThat(((ContractCaseConfigurationError) e).getErrorCode())
             .isEqualTo("UNDOCUMENTED"));
     assertThat(calls.list()).doesNotContain(INTERACTION);
+  }
+
+  @Test
+  @DisplayName("[CORE-STATE-18] two handlers for one state")
+  void twoHandlersForOneState() {
+    var handler = StateHandler.setupFunction(() -> {
+    });
+
+    assertConfigurationError(
+        () -> ContractCaseConfigBuilder.aContractCaseConfig()
+            .stateHandler("The value is 1", handler)
+            .stateHandler("The value is 1", handler),
+        "INVALID_CONFIG");
+    assertConfigurationError(
+        () -> IndividualSuccessTestConfigBuilder.<String>builder()
+            .stateHandler("The value is 1", handler)
+            .stateHandler("The value is 1", handler),
+        "INVALID_CONFIG");
+    assertConfigurationError(
+        () -> IndividualFailedTestConfigBuilder.<String>builder()
+            .stateHandler("The value is 1", handler)
+            .stateHandler("The value is 1", handler),
+        "INVALID_CONFIG");
+  }
+
+  private static void assertConfigurationError(ThrowingCallable call, String errorCode) {
+    assertThatThrownBy(call)
+        .isInstanceOf(ContractCaseConfigurationError.class)
+        .satisfies((e) -> assertThat(((ContractCaseConfigurationError) e).getErrorCode())
+            .isEqualTo(errorCode));
   }
 
   private ContractCaseConfigBuilder baseConfig() {

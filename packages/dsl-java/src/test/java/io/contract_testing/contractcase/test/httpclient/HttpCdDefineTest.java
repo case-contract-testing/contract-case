@@ -47,8 +47,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
 // HTTP-CD-02 refers to the named request from HTTP-CD-01, so the order matters
+@DisplayName("HTTP-CD: defining an HTTP client")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class HttpApiExampleTest {
+public class HttpCdDefineTest {
 
   private static final ContractDefiner contract = new ContractDefiner(ContractCaseConfig.ContractCaseConfigBuilder.aContractCaseConfig()
       .consumerName("http response consumer")

@@ -14,14 +14,15 @@ import io.contract_testing.contractcase.configuration.TestResponseFunction;
 import io.contract_testing.contractcase.configuration.TriggerGroup;
 import io.contract_testing.contractcase.configuration.TriggerGroups;
 import io.contract_testing.contractcase.exceptions.FunctionCompletedExceptionally;
-import io.contract_testing.contractcase.test.function.FunctionImplementerExampleTest;
+import io.contract_testing.contractcase.test.function.FnIdDefineTest;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-public class FunctionImplementerVerificationTest {
+@DisplayName("FN-CV: verifying function callers")
+public class FnCvVerifyTest {
 
   static final ObjectMapper mapper = new ObjectMapper();
 
@@ -129,12 +130,12 @@ public class FunctionImplementerVerificationTest {
 
     // FN-ID-08
     for (int arity = 0; arity <= 3; arity++) {
-      var args = FunctionImplementerExampleTest.ARITY_ARGUMENTS.subList(0, arity);
+      var args = FnIdDefineTest.ARITY_ARGUMENTS.subList(0, arity);
       var jsonArgs = args.stream().map(arg -> "\"" + arg + "\"").toList();
       var expected = String.join(",", args);
       var argsDescription = jsonArgs.isEmpty() ? "()" : "( " + String.join(", ", jsonArgs) + " )";
       triggers.addTriggerGroup(returningGroup(
-          "An invocation of " + FunctionImplementerExampleTest.arityHandle(arity)
+          "An invocation of " + FnIdDefineTest.arityHandle(arity)
               + argsDescription,
           jsonArgs,
           "\"" + expected + "\"", expected));

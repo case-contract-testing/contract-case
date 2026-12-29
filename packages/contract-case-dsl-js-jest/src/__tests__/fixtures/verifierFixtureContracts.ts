@@ -7,7 +7,7 @@ import type {
 // These contracts are committed fixtures, so that these tests don't depend on
 // the function caller suites. They are written by
 // index.fix.define.spec.ts.
-export const VERIFIER_CONTRACTS = './verifier-fixture-contracts';
+export const VERIFIER_FIXTURE_CONTRACTS_DIR = './verifier-fixture-contracts';
 
 export const FC_CONSUMER = 'function caller';
 export const FC_PROVIDER = 'function execution';
@@ -20,7 +20,7 @@ export const FI_PROVIDER = 'function definer';
 export const FC_INTERACTION_COUNT = 3;
 
 export const fcVerifierConfig: ContractCaseVerifierConfig = {
-  contractDir: VERIFIER_CONTRACTS,
+  contractDir: VERIFIER_FIXTURE_CONTRACTS_DIR,
   consumerName: FC_CONSUMER,
   providerName: FC_PROVIDER,
   publish: false,
