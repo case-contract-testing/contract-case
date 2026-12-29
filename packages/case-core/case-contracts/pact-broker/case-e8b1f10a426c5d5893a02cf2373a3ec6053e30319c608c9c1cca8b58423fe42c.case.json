@@ -6,7 +6,8 @@
   },
   "metadata": {
     "_case": {
-      "version": "case-internal-tests"
+      "version": "case-internal-tests",
+      "hash": "e8b1f10a426c5d5893a02cf2373a3ec6053e30319c608c9c1cca8b58423fe42c"
     }
   },
   "matcherLookup": {
@@ -571,6 +572,265 @@
         "notices": []
       },
       "_case:matcher:type": "_case:HttpResponseMatcher"
+    },
+    "variable:default:token::test[6]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "TOKEN",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "variable:default:contractPath::test[6]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "variable:default:verificationResultsPath::test[6]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "matcher:returns a (200) response with body an object shaped like {contractType: \"case::contract\",description: an object shaped like {consumerName: <any string>,providerName: <any string>},metadata: an object shaped like {},matcherLookup: an object shaped like {},examples: an array where each entry matches an object shaped like {mock: an object shaped like {},result: \"VERIFIED\"},_links: an object shaped like {pb:pact-version: an object shaped like {name: <any string>},pb:publish-verification-results: an object shaped like {href: <any string>}}}": {
+      "status": 200,
+      "body": {
+        "contractType": "case::contract",
+        "description": {
+          "consumerName": {
+            "_case:matcher:type": "_case:MatchString",
+            "_case:matcher:example": "Foo",
+            "_case:matcher:resolvesTo": "string",
+            "_case:context:matchBy": "type"
+          },
+          "providerName": {
+            "_case:matcher:type": "_case:MatchString",
+            "_case:matcher:example": "Bar",
+            "_case:matcher:resolvesTo": "string",
+            "_case:context:matchBy": "type"
+          }
+        },
+        "metadata": {},
+        "matcherLookup": {},
+        "examples": {
+          "_case:matcher:type": "_case:ArrayEachEntryLike",
+          "_case:matcher:matcher": {
+            "mock": {},
+            "result": "VERIFIED"
+          }
+        },
+        "_links": {
+          "pb:pact-version": {
+            "name": {
+              "_case:matcher:type": "_case:MatchString",
+              "_case:matcher:example": "0e3369199f4008231946e0245474537443ccda2a",
+              "_case:matcher:resolvesTo": "string",
+              "_case:context:matchBy": "type"
+            }
+          },
+          "pb:publish-verification-results": {
+            "href": {
+              "_case:matcher:type": "_case:MatchString",
+              "_case:matcher:example": "http://localhost:9292/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results",
+              "_case:matcher:resolvesTo": "string",
+              "_case:context:matchBy": "type"
+            }
+          }
+        }
+      },
+      "_case:matcher:type": "_case:HttpResponseMatcher"
+    },
+    "matcher:an http \"GET\" request to {{contractPath}} with the following headers an object shaped like {accept: \"application/hal+json\",authorization: \"Bearer {{token}}\"} without a body": {
+      "method": "GET",
+      "path": {
+        "_case:matcher:type": "_case:ContextVariable",
+        "_case:matcher:variableName": "contractPath",
+        "_case:matcher:resolvesTo": "string"
+      },
+      "headers": {
+        "accept": "application/hal+json",
+        "authorization": {
+          "_case:matcher:type": "_case:StringPrefix",
+          "_case:matcher:prefix": "Bearer ",
+          "_case:matcher:suffix": {
+            "_case:matcher:type": "_case:ContextVariable",
+            "_case:matcher:variableName": "token",
+            "_case:matcher:resolvesTo": "string"
+          },
+          "_case:matcher:resolvesTo": "string"
+        }
+      },
+      "_case:matcher:type": "_case:HttpRequestMatcher"
+    },
+    "variable:default:token::test[7]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "TOKEN",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "variable:default:contractPath::test[7]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "variable:default:verificationResultsPath::test[7]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "matcher:returns a (201) response with body an object shaped like {providerApplicationVersion: \"1.2.3\",success: true}": {
+      "status": 201,
+      "body": {
+        "providerApplicationVersion": "1.2.3",
+        "success": true
+      },
+      "_case:matcher:type": "_case:HttpResponseMatcher"
+    },
+    "matcher:an http \"POST\" request to {{verificationResultsPath}} with the following headers an object shaped like {accept: \"application/hal+json\",authorization: \"Bearer {{token}}\"} and body an object shaped like {providerApplicationVersion: \"1.2.3\",branch: <any string>,tags: an array shaped like [] / an array of length min: 0, max: 0;,verifiedByImplementation: \"ContractCase\",verifiedByVersion: <any string>,executionDate: <any string>,success: true}": {
+      "method": "POST",
+      "path": {
+        "_case:matcher:type": "_case:ContextVariable",
+        "_case:matcher:variableName": "verificationResultsPath",
+        "_case:matcher:resolvesTo": "string"
+      },
+      "headers": {
+        "accept": "application/hal+json",
+        "authorization": {
+          "_case:matcher:type": "_case:StringPrefix",
+          "_case:matcher:prefix": "Bearer ",
+          "_case:matcher:suffix": {
+            "_case:matcher:type": "_case:ContextVariable",
+            "_case:matcher:variableName": "token",
+            "_case:matcher:resolvesTo": "string"
+          },
+          "_case:matcher:resolvesTo": "string"
+        }
+      },
+      "body": {
+        "providerApplicationVersion": "1.2.3",
+        "branch": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "main",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        },
+        "tags": [],
+        "verifiedByImplementation": "ContractCase",
+        "verifiedByVersion": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "1.0.0",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        },
+        "executionDate": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "2024-01-01T00:00:00.000Z",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        },
+        "success": true
+      },
+      "_case:matcher:type": "_case:HttpRequestMatcher"
+    },
+    "variable:default:token::test[8]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "TOKEN",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "variable:default:contractPath::test[8]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "variable:default:verificationResultsPath::test[8]": {
+      "_case:matcher:type": "_case:CascadingContext",
+      "_case:matcher:child": {
+        "_case:matcher:type": "_case:CascadingContext",
+        "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results",
+        "_case:context:matchBy": "type"
+      },
+      "_case:context:matchBy": "type"
+    },
+    "matcher:returns a (201) response with body an object shaped like {providerApplicationVersion: \"1.2.3\",success: false}": {
+      "status": 201,
+      "body": {
+        "providerApplicationVersion": "1.2.3",
+        "success": false
+      },
+      "_case:matcher:type": "_case:HttpResponseMatcher"
+    },
+    "matcher:an http \"POST\" request to {{verificationResultsPath}} with the following headers an object shaped like {accept: \"application/hal+json\",authorization: \"Bearer {{token}}\"} and body an object shaped like {providerApplicationVersion: \"1.2.3\",branch: <any string>,tags: an array shaped like [] / an array of length min: 0, max: 0;,verifiedByImplementation: \"ContractCase\",verifiedByVersion: <any string>,executionDate: <any string>,success: false}": {
+      "method": "POST",
+      "path": {
+        "_case:matcher:type": "_case:ContextVariable",
+        "_case:matcher:variableName": "verificationResultsPath",
+        "_case:matcher:resolvesTo": "string"
+      },
+      "headers": {
+        "accept": "application/hal+json",
+        "authorization": {
+          "_case:matcher:type": "_case:StringPrefix",
+          "_case:matcher:prefix": "Bearer ",
+          "_case:matcher:suffix": {
+            "_case:matcher:type": "_case:ContextVariable",
+            "_case:matcher:variableName": "token",
+            "_case:matcher:resolvesTo": "string"
+          },
+          "_case:matcher:resolvesTo": "string"
+        }
+      },
+      "body": {
+        "providerApplicationVersion": "1.2.3",
+        "branch": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "main",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        },
+        "tags": [],
+        "verifiedByImplementation": "ContractCase",
+        "verifiedByVersion": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "1.0.0",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        },
+        "executionDate": {
+          "_case:matcher:type": "_case:MatchString",
+          "_case:matcher:example": "2024-01-01T00:00:00.000Z",
+          "_case:matcher:resolvesTo": "string",
+          "_case:context:matchBy": "type"
+        },
+        "success": false
+      },
+      "_case:matcher:type": "_case:HttpRequestMatcher"
     }
   },
   "examples": [
@@ -1365,6 +1625,349 @@
                 }
               },
               "notices": []
+            },
+            "_case:matcher:type": "_case:HttpResponseMatcher"
+          }
+        },
+        "_case:mock:type": "_case:MockHttpServer",
+        "_case:run:context:setup": {
+          "write": {
+            "type": "_case:MockHttpServer",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "read": {
+            "type": "_case:MockHttpClient",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:StateWithVariables",
+          "stateName": "auth token is valid",
+          "variables": {
+            "token": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "TOKEN",
+              "_case:context:matchBy": "type"
+            }
+          }
+        },
+        {
+          "_case:state:type": "_case:StateWithVariables",
+          "stateName": "a contract has been published",
+          "variables": {
+            "contractPath": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a",
+              "_case:context:matchBy": "type"
+            },
+            "verificationResultsPath": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results",
+              "_case:context:matchBy": "type"
+            }
+          }
+        }
+      ],
+      "mock": {
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"GET\" request to {{contractPath}} with the following headers an object shaped like {accept: \"application/hal+json\",authorization: \"Bearer {{token}}\"} without a body",
+          "_case:matcher:child": {
+            "method": "GET",
+            "path": {
+              "_case:matcher:type": "_case:ContextVariable",
+              "_case:matcher:variableName": "contractPath",
+              "_case:matcher:resolvesTo": "string"
+            },
+            "headers": {
+              "accept": "application/hal+json",
+              "authorization": {
+                "_case:matcher:type": "_case:StringPrefix",
+                "_case:matcher:prefix": "Bearer ",
+                "_case:matcher:suffix": {
+                  "_case:matcher:type": "_case:ContextVariable",
+                  "_case:matcher:variableName": "token",
+                  "_case:matcher:resolvesTo": "string"
+                },
+                "_case:matcher:resolvesTo": "string"
+              }
+            },
+            "_case:matcher:type": "_case:HttpRequestMatcher"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (200) response with body an object shaped like {contractType: \"case::contract\",description: an object shaped like {consumerName: <any string>,providerName: <any string>},metadata: an object shaped like {},matcherLookup: an object shaped like {},examples: an array where each entry matches an object shaped like {mock: an object shaped like {},result: \"VERIFIED\"},_links: an object shaped like {pb:pact-version: an object shaped like {name: <any string>},pb:publish-verification-results: an object shaped like {href: <any string>}}}",
+          "_case:matcher:child": {
+            "status": 200,
+            "body": {
+              "contractType": "case::contract",
+              "description": {
+                "consumerName": {
+                  "_case:matcher:type": "_case:MatchString",
+                  "_case:matcher:example": "Foo",
+                  "_case:matcher:resolvesTo": "string",
+                  "_case:context:matchBy": "type"
+                },
+                "providerName": {
+                  "_case:matcher:type": "_case:MatchString",
+                  "_case:matcher:example": "Bar",
+                  "_case:matcher:resolvesTo": "string",
+                  "_case:context:matchBy": "type"
+                }
+              },
+              "metadata": {},
+              "matcherLookup": {},
+              "examples": {
+                "_case:matcher:type": "_case:ArrayEachEntryLike",
+                "_case:matcher:matcher": {
+                  "mock": {},
+                  "result": "VERIFIED"
+                }
+              },
+              "_links": {
+                "pb:pact-version": {
+                  "name": {
+                    "_case:matcher:type": "_case:MatchString",
+                    "_case:matcher:example": "0e3369199f4008231946e0245474537443ccda2a",
+                    "_case:matcher:resolvesTo": "string",
+                    "_case:context:matchBy": "type"
+                  }
+                },
+                "pb:publish-verification-results": {
+                  "href": {
+                    "_case:matcher:type": "_case:MatchString",
+                    "_case:matcher:example": "http://localhost:9292/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results",
+                    "_case:matcher:resolvesTo": "string",
+                    "_case:context:matchBy": "type"
+                  }
+                }
+              }
+            },
+            "_case:matcher:type": "_case:HttpResponseMatcher"
+          }
+        },
+        "_case:mock:type": "_case:MockHttpServer",
+        "_case:run:context:setup": {
+          "write": {
+            "type": "_case:MockHttpServer",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "read": {
+            "type": "_case:MockHttpClient",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:StateWithVariables",
+          "stateName": "auth token is valid",
+          "variables": {
+            "token": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "TOKEN",
+              "_case:context:matchBy": "type"
+            }
+          }
+        },
+        {
+          "_case:state:type": "_case:StateWithVariables",
+          "stateName": "a contract has been published",
+          "variables": {
+            "contractPath": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a",
+              "_case:context:matchBy": "type"
+            },
+            "verificationResultsPath": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results",
+              "_case:context:matchBy": "type"
+            }
+          }
+        }
+      ],
+      "mock": {
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"POST\" request to {{verificationResultsPath}} with the following headers an object shaped like {accept: \"application/hal+json\",authorization: \"Bearer {{token}}\"} and body an object shaped like {providerApplicationVersion: \"1.2.3\",branch: <any string>,tags: an array shaped like [] / an array of length min: 0, max: 0;,verifiedByImplementation: \"ContractCase\",verifiedByVersion: <any string>,executionDate: <any string>,success: true}",
+          "_case:matcher:child": {
+            "method": "POST",
+            "path": {
+              "_case:matcher:type": "_case:ContextVariable",
+              "_case:matcher:variableName": "verificationResultsPath",
+              "_case:matcher:resolvesTo": "string"
+            },
+            "headers": {
+              "accept": "application/hal+json",
+              "authorization": {
+                "_case:matcher:type": "_case:StringPrefix",
+                "_case:matcher:prefix": "Bearer ",
+                "_case:matcher:suffix": {
+                  "_case:matcher:type": "_case:ContextVariable",
+                  "_case:matcher:variableName": "token",
+                  "_case:matcher:resolvesTo": "string"
+                },
+                "_case:matcher:resolvesTo": "string"
+              }
+            },
+            "body": {
+              "providerApplicationVersion": "1.2.3",
+              "branch": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "main",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              },
+              "tags": [],
+              "verifiedByImplementation": "ContractCase",
+              "verifiedByVersion": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "1.0.0",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              },
+              "executionDate": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "2024-01-01T00:00:00.000Z",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              },
+              "success": true
+            },
+            "_case:matcher:type": "_case:HttpRequestMatcher"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (201) response with body an object shaped like {providerApplicationVersion: \"1.2.3\",success: true}",
+          "_case:matcher:child": {
+            "status": 201,
+            "body": {
+              "providerApplicationVersion": "1.2.3",
+              "success": true
+            },
+            "_case:matcher:type": "_case:HttpResponseMatcher"
+          }
+        },
+        "_case:mock:type": "_case:MockHttpServer",
+        "_case:run:context:setup": {
+          "write": {
+            "type": "_case:MockHttpServer",
+            "stateVariables": "default",
+            "triggers": "provided"
+          },
+          "read": {
+            "type": "_case:MockHttpClient",
+            "stateVariables": "state",
+            "triggers": "generated"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:StateWithVariables",
+          "stateName": "auth token is valid",
+          "variables": {
+            "token": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "TOKEN",
+              "_case:context:matchBy": "type"
+            }
+          }
+        },
+        {
+          "_case:state:type": "_case:StateWithVariables",
+          "stateName": "a contract has been published",
+          "variables": {
+            "contractPath": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a",
+              "_case:context:matchBy": "type"
+            },
+            "verificationResultsPath": {
+              "_case:matcher:type": "_case:CascadingContext",
+              "_case:matcher:child": "/pacts/provider/Bar/consumer/Foo/pact-version/0e3369199f4008231946e0245474537443ccda2a/verification-results",
+              "_case:context:matchBy": "type"
+            }
+          }
+        }
+      ],
+      "mock": {
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"POST\" request to {{verificationResultsPath}} with the following headers an object shaped like {accept: \"application/hal+json\",authorization: \"Bearer {{token}}\"} and body an object shaped like {providerApplicationVersion: \"1.2.3\",branch: <any string>,tags: an array shaped like [] / an array of length min: 0, max: 0;,verifiedByImplementation: \"ContractCase\",verifiedByVersion: <any string>,executionDate: <any string>,success: false}",
+          "_case:matcher:child": {
+            "method": "POST",
+            "path": {
+              "_case:matcher:type": "_case:ContextVariable",
+              "_case:matcher:variableName": "verificationResultsPath",
+              "_case:matcher:resolvesTo": "string"
+            },
+            "headers": {
+              "accept": "application/hal+json",
+              "authorization": {
+                "_case:matcher:type": "_case:StringPrefix",
+                "_case:matcher:prefix": "Bearer ",
+                "_case:matcher:suffix": {
+                  "_case:matcher:type": "_case:ContextVariable",
+                  "_case:matcher:variableName": "token",
+                  "_case:matcher:resolvesTo": "string"
+                },
+                "_case:matcher:resolvesTo": "string"
+              }
+            },
+            "body": {
+              "providerApplicationVersion": "1.2.3",
+              "branch": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "main",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              },
+              "tags": [],
+              "verifiedByImplementation": "ContractCase",
+              "verifiedByVersion": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "1.0.0",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              },
+              "executionDate": {
+                "_case:matcher:type": "_case:MatchString",
+                "_case:matcher:example": "2024-01-01T00:00:00.000Z",
+                "_case:matcher:resolvesTo": "string",
+                "_case:context:matchBy": "type"
+              },
+              "success": false
+            },
+            "_case:matcher:type": "_case:HttpRequestMatcher"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (201) response with body an object shaped like {providerApplicationVersion: \"1.2.3\",success: false}",
+          "_case:matcher:child": {
+            "status": 201,
+            "body": {
+              "providerApplicationVersion": "1.2.3",
+              "success": false
             },
             "_case:matcher:type": "_case:HttpResponseMatcher"
           }
