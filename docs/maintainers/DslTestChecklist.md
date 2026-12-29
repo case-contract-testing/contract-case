@@ -159,7 +159,7 @@ from the consumer name, which is the name of the wrapper. See
 
 | ID     | jest | vitest | java | Where / notes                                                                                                                            |
 | ------ | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| BRK-01 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`. java: publishes from a child JVM, as in all of BRK                  |
+| BRK-01 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`. java: in a child JVM, like all of BRK                               |
 | BRK-02 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
 | BRK-03 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
 | BRK-04 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
