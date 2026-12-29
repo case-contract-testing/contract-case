@@ -4,19 +4,26 @@
  * (Jest). See "The same contracts in every language" in
  * docs/maintainers/DslTestSpec.md, and the README in this directory.
  *
- * Usage: compare-contracts.mjs <reference dir> <actual dir> [--allow=<gap>]...
+ * Usage: compare-contracts.mjs <reference package dir> <actual package dir> [--allow=<gap>]...
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-const CONTRACTS = [
-  'function-definer/function-execution',
-  'function-execution/function-caller',
-  'http-request-provider/http-request-consumer',
-  'http-response-provider/http-response-consumer',
-  'plugin-fixture-provider/plugin-fixture-consumer',
-  'repeated-state-implementer/repeated-state-caller',
+/** In each wrapper's package. These have the same file name in every wrapper. */
+const CASE_CONTRACT_PATHS = [
+  'case-contracts/function-definer/function-execution-main.case.json',
+  'case-contracts/function-execution/function-caller-main.case.json',
+  'case-contracts/http-request-provider/http-request-consumer-main.case.json',
+  'case-contracts/http-response-provider/http-response-consumer-main.case.json',
+  'case-contracts/plugin-fixture-provider/plugin-fixture-consumer-main.case.json',
+  'case-contracts/repeated-state-implementer/repeated-state-caller-main.case.json',
 ];
+
+/**
+ * In each wrapper's package. This has one contract. Its consumer is the wrapper
+ * that wrote it, so its file name is different in every wrapper.
+ */
+const BROKER_CONTRACT_DIR = 'broker-contracts/pact-broker';
 
 /** The spec's table of error classes. Their names are idiom, not behaviour. */
 const ERROR_CLASS_NAMES = [
@@ -120,22 +127,66 @@ const differences = (reference, actual, location = '') => {
       ];
 };
 
-const readContract = (directory, name) => {
-  const contract = JSON.parse(
-    fs.readFileSync(path.join(directory, `${name}-main.case.json`), 'utf-8'),
-  );
+const readContract = (contractPath) => {
+  const contract = JSON.parse(fs.readFileSync(contractPath, 'utf-8'));
   // The hash depends on the order of the keys, which JSON says is meaningless
   delete contract.metadata._case.hash;
   return contract;
 };
 
-const [referenceDir, actualDir, ...flags] = process.argv.slice(2);
+const findBrokerContractPaths = (packageDir) => {
+  const brokerContractDir = path.join(packageDir, BROKER_CONTRACT_DIR);
+  if (!fs.existsSync(brokerContractDir)) return [];
+  return fs
+    .readdirSync(brokerContractDir)
+    .filter((fileName) => fileName.endsWith('.case.json'))
+    .map((fileName) => path.join(brokerContractDir, fileName));
+};
+
+const readBrokerContract = (packageDir) => {
+  const [brokerContractPath] = findBrokerContractPaths(packageDir);
+  const brokerContract = readContract(brokerContractPath);
+  // The only difference between the wrappers: this names the wrapper
+  delete brokerContract.description.consumerName;
+  return brokerContract;
+};
+
+/** Checks that a package has every contract, and only one with the broker */
+const contractFileProblems = (packageDir) => {
+  const brokerContractPaths = findBrokerContractPaths(packageDir);
+  return CASE_CONTRACT_PATHS.map((contractPath) =>
+    path.join(packageDir, contractPath),
+  )
+    .filter((contractPath) => !fs.existsSync(contractPath))
+    .map((contractPath) => `${contractPath} is missing`)
+    .concat(
+      brokerContractPaths.length === 1
+        ? []
+        : `${path.join(packageDir, BROKER_CONTRACT_DIR)} must have exactly one contract, but it has ${brokerContractPaths.length}: [${brokerContractPaths.map((contractPath) => path.basename(contractPath)).join(', ')}]`,
+    );
+};
+
+const [referencePackageDir, actualPackageDir, ...flags] = process.argv.slice(2);
 const allowed = flags.map((flag) => /^--allow=(.*)$/.exec(flag)?.[1]);
-if (!referenceDir || !actualDir || allowed.some((gap) => !KNOWN_GAPS[gap])) {
+if (
+  !referencePackageDir ||
+  !actualPackageDir ||
+  allowed.some((gap) => !KNOWN_GAPS[gap])
+) {
   process.stderr.write(
-    `Usage: compare-contracts.mjs <reference dir> <actual dir> [--allow=<${Object.keys(KNOWN_GAPS).join('|')}>]...\n`,
+    `Usage: compare-contracts.mjs <reference package dir> <actual package dir> [--allow=<${Object.keys(KNOWN_GAPS).join('|')}>]...\n`,
   );
   process.exit(2);
+}
+
+const missingOrExtraContracts = [referencePackageDir, actualPackageDir].flatMap(
+  contractFileProblems,
+);
+if (missingOrExtraContracts.length > 0) {
+  process.stderr.write(
+    `Missing or extra contracts:\n\n${missingOrExtraContracts.join('\n')}\n`,
+  );
+  process.exit(1);
 }
 
 const usedAllowances = new Set();
@@ -149,20 +200,29 @@ const allowKnownGaps = (contract) =>
     return next;
   }, contract);
 
-const problems = CONTRACTS.flatMap((name) =>
+const compareContracts = (contractName, referenceContract, actualContract) =>
   differences(
-    allowKnownGaps(readContract(referenceDir, name)),
-    mapJson(
-      readContract(actualDir, name),
-      (value) => value,
-      errorClassNamesToReference,
+    allowKnownGaps(referenceContract),
+    mapJson(actualContract, (value) => value, errorClassNamesToReference),
+  ).map((difference) => `${contractName}: ${difference}`);
+
+const problems = [
+  ...CASE_CONTRACT_PATHS.flatMap((contractPath) =>
+    compareContracts(
+      contractPath,
+      readContract(path.join(referencePackageDir, contractPath)),
+      readContract(path.join(actualPackageDir, contractPath)),
     ),
-  ).map((difference) => `${name}: ${difference}`),
-).concat(
-  allowed
+  ),
+  ...compareContracts(
+    BROKER_CONTRACT_DIR,
+    readBrokerContract(referencePackageDir),
+    readBrokerContract(actualPackageDir),
+  ),
+  ...allowed
     .filter((gap) => !usedAllowances.has(gap))
     .map((gap) => `--allow=${gap} isn't needed any more, so remove it`),
-);
+];
 
 if (problems.length > 0) {
   process.stderr.write(
@@ -171,5 +231,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 process.stdout.write(
-  `${CONTRACTS.length} contracts are the same as the reference contracts\n`,
+  `${CASE_CONTRACT_PATHS.length + 1} contracts are the same as the reference contracts\n`,
 );
