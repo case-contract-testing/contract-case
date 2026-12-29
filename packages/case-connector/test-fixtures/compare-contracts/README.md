@@ -3,13 +3,17 @@
 Every wrapper must write the same contracts (see
 [the test spec](../../../../docs/maintainers/DslTestSpec.md#the-same-contracts-in-every-language)).
 This script compares a wrapper's committed contracts with the reference
-contracts, which are Jest's:
+contracts, which are Jest's. It takes the directory of each wrapper's package,
+and compares the contracts in `case-contracts/`, and the
+[contract with the broker](../../../../docs/maintainers/DslTestSpec.md#the-outer-contract)
+in `broker-contracts/`:
 
 ```sh
-node compare-contracts.mjs <reference dir> <actual dir> [--allow=<gap>]...
+node compare-contracts.mjs <reference package> <actual package> [--allow=<gap>]...
 ```
 
-It exits with 1 and lists the differences if there are any. It ignores:
+It exits with 1 and lists the problems if any contract is different or missing.
+It ignores:
 
 - the contract's hash, which depends on the order of the JSON keys
 - the names of the spec's error classes, which are idiom in each language

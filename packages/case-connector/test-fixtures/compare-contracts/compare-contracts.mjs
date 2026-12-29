@@ -4,18 +4,20 @@
  * (Jest). See "The same contracts in every language" in
  * docs/maintainers/DslTestSpec.md, and the README in this directory.
  *
- * Usage: compare-contracts.mjs <reference dir> <actual dir> [--allow=<gap>]...
+ * Usage: compare-contracts.mjs <reference package> <actual package> [--allow=<gap>]...
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
+/** Paths in each wrapper's package, without `-main.case.json` */
 const CONTRACTS = [
-  'function-definer/function-execution',
-  'function-execution/function-caller',
-  'http-request-provider/http-request-consumer',
-  'http-response-provider/http-response-consumer',
-  'plugin-fixture-provider/plugin-fixture-consumer',
-  'repeated-state-implementer/repeated-state-caller',
+  'broker-contracts/pact-broker/contractcase-wrapper',
+  'case-contracts/function-definer/function-execution',
+  'case-contracts/function-execution/function-caller',
+  'case-contracts/http-request-provider/http-request-consumer',
+  'case-contracts/http-response-provider/http-response-consumer',
+  'case-contracts/plugin-fixture-provider/plugin-fixture-consumer',
+  'case-contracts/repeated-state-implementer/repeated-state-caller',
 ];
 
 /** The spec's table of error classes. Their names are idiom, not behaviour. */
@@ -120,22 +122,41 @@ const differences = (reference, actual, location = '') => {
       ];
 };
 
-const readContract = (directory, name) => {
+const contractPath = (packageDir, name) =>
+  path.join(packageDir, `${name}-main.case.json`);
+
+const readContract = (packageDir, name) => {
   const contract = JSON.parse(
-    fs.readFileSync(path.join(directory, `${name}-main.case.json`), 'utf-8'),
+    fs.readFileSync(contractPath(packageDir, name), 'utf-8'),
   );
   // The hash depends on the order of the keys, which JSON says is meaningless
   delete contract.metadata._case.hash;
   return contract;
 };
 
-const [referenceDir, actualDir, ...flags] = process.argv.slice(2);
+const [referencePackage, actualPackage, ...flags] = process.argv.slice(2);
 const allowed = flags.map((flag) => /^--allow=(.*)$/.exec(flag)?.[1]);
-if (!referenceDir || !actualDir || allowed.some((gap) => !KNOWN_GAPS[gap])) {
+if (
+  !referencePackage ||
+  !actualPackage ||
+  allowed.some((gap) => !KNOWN_GAPS[gap])
+) {
   process.stderr.write(
-    `Usage: compare-contracts.mjs <reference dir> <actual dir> [--allow=<${Object.keys(KNOWN_GAPS).join('|')}>]...\n`,
+    `Usage: compare-contracts.mjs <reference package> <actual package> [--allow=<${Object.keys(KNOWN_GAPS).join('|')}>]...\n`,
   );
   process.exit(2);
+}
+
+const missing = [referencePackage, actualPackage]
+  .flatMap((packageDir) =>
+    CONTRACTS.map((name) => contractPath(packageDir, name)),
+  )
+  .filter((file) => !fs.existsSync(file));
+if (missing.length > 0) {
+  process.stderr.write(
+    `${missing.length} contract(s) missing:\n\n${missing.join('\n')}\n`,
+  );
+  process.exit(1);
 }
 
 const usedAllowances = new Set();
@@ -151,9 +172,9 @@ const allowKnownGaps = (contract) =>
 
 const problems = CONTRACTS.flatMap((name) =>
   differences(
-    allowKnownGaps(readContract(referenceDir, name)),
+    allowKnownGaps(readContract(referencePackage, name)),
     mapJson(
-      readContract(actualDir, name),
+      readContract(actualPackage, name),
       (value) => value,
       errorClassNamesToReference,
     ),

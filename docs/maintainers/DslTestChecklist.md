@@ -158,7 +158,7 @@ BRK-01, 02, 03 and 05 write a contract between the wrapper and the broker, in
 
 | ID     | jest | vitest | java | Where / notes                                                                                                                            |
 | ------ | ---- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| BRK-01 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`. java: in a child JVM, like all of BRK                               |
+| BRK-01 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`. java: publishes from a child JVM, as in all of BRK                  |
 | BRK-02 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
 | BRK-03 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
 | BRK-04 | ✅   | ✅     | ✅   | jest/vitest: `index.broker.spec.ts`. java: `test/config/BrokerTest`                                                                      |
@@ -289,6 +289,7 @@ which are Jest's. So jest is N/A. vitest runs the comparison in
 | HTTP server          | N/A  | ✅     | ⚠️   | java: allows G20 |
 | repeated state       | N/A  | ✅     | ✅   |                  |
 | plugin fixture       | N/A  | ✅     | ✅   |                  |
+| broker               | N/A  | ✅     | ✅   |                  |
 
 ## Documentation snippets
 

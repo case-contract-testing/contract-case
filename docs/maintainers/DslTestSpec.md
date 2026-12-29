@@ -323,14 +323,16 @@ spec had as groups of their own:
 How it works:
 
 - The **reference contracts** are the ones the Jest wrapper writes, in
-  `packages/contract-case-dsl-js-jest/case-contracts/`. If Jest's contracts
-  are missing a feature, the reference moves to whichever wrapper is
-  complete.
+  `packages/contract-case-dsl-js-jest/`: the ones in `case-contracts/`, and
+  the [contract with the broker](#the-outer-contract) in `broker-contracts/`.
+  If Jest's contracts are missing a feature, the reference moves to whichever
+  wrapper is complete.
 - Every other wrapper has a test that runs
   `packages/case-connector/test-fixtures/compare-contracts/compare-contracts.mjs`
   on its committed contracts. They must be equal to the reference contracts
-  as JSON. (Definition tests fail if they would change a committed contract,
-  so the committed contracts are the ones the wrapper writes.)
+  as JSON, and a missing contract is a failure. (Definition tests fail if they
+  would change a committed contract, so the committed contracts are the ones the
+  wrapper writes.)
 - A known gap can be allowed by name while it's open. The script fails if an
   allowance isn't needed.
 - This needs no support in the wrappers. The checklist has [a table for it](./DslTestChecklist.md#the-same-contracts-in-every-language).
@@ -359,8 +361,8 @@ What follows from this:
 | plugin fixture       | `plugin fixture consumer` | `plugin fixture provider`    | CORE-PLG-01   | CORE-PLG-02                       |
 
 The BRK cases also write a contract, between the wrapper itself and the broker.
-It goes in its own directory, `broker-contracts`, and isn't one of these
-contracts. See [the outer contract](#the-outer-contract).
+It goes in its own directory, `broker-contracts`, and no wrapper verifies it.
+See [the outer contract](#the-outer-contract).
 
 Cases that are expected to fail, or that test where a contract is written,
 use their own names (given in the case) and a temporary directory, so they
@@ -501,24 +503,25 @@ BRK-01, 02, 03 and 05 are contract tests of the wrapper's own requests to the
 broker. An HTTP client contract plays the broker, and the wrapper is the code
 under test. There's no separate broker to run.
 
-| ID     | Feature                                | Setup                                                                                                                                                                                                         | Asserts                                                                                                                                                                    |
-| ------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BRK-01 | publish with `brokerCiAccessToken`     | the inner definer, with `brokerCiAccessToken: 'made-up-token-from-config'` and `autoVersionFrom: 'TAG'`                                                                                                       | the outer interaction passes: a [publish request](#the-publish-request) with `Authorization: Bearer made-up-token-from-config` and version `1.2.3`                         |
-| BRK-02 | publish with `brokerBasicAuth`         | as BRK-01, with the username `some-user` and the password `some:password` instead of the token, and no `CASE_BROKER_CI_TOKEN` in the environment                                                              | as BRK-01, with `Authorization: Basic <base64 of some-user:some:password>`                                                                                                 |
-| BRK-03 | `autoVersionFrom`                      | as BRK-01, with `GIT_SHA`, then `TAG`                                                                                                                                                                         | as BRK-01, with the repository's SHA as the version, then `1.2.3`. The `TAG` half is the same interaction as BRK-01, so one test can cover both, with both IDs in its name |
-| BRK-04 | verify a downloaded contract           | a [downloaded contract](#downloaded-contracts) in the default contract directory. Verify it with its functions registered, as in FN-IV-01, with no `contractDir` and `publish: 'NEVER'`. No outer interaction | passes, and a test is prepared for every interaction in the contract                                                                                                       |
-| BRK-05 | publish verification results           | as BRK-04, with `publish: 'ALWAYS'`, the token from BRK-01 and `autoVersionFrom: 'TAG'`, in the trigger of an outer interaction                                                                               | the outer interaction passes: a [verification result](#the-verification-result)                                                                                            |
-| BRK-06 | `publish` reaches the core             | one caller stand-in, `publish: 'ALWAYS'`, no broker URL (environment cleared)                                                                                                                                 | `endRecord()` fails: configuration error, code `INVALID_CONFIG`. With `publish: 'NEVER'` it succeeds                                                                       |
-| BRK-07 | broker URL supplied by the environment | BRK-06, with the broker URL given by `CASE_BROKER_BASEURL` instead of config                                                                                                                                  | the error is no longer `INVALID_CONFIG` about the missing base URL                                                                                                         |
+| ID     | Feature                                | Setup                                                                                                                                                                                                         | Asserts                                                                                                                                                            |
+| ------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| BRK-01 | publish with `brokerCiAccessToken`     | the inner definer, with `brokerCiAccessToken: 'made-up-token-from-config'` and `autoVersionFrom: 'TAG'`                                                                                                       | the outer interaction passes: a [publish request](#the-publish-request) with `Authorization: Bearer made-up-token-from-config` and version `1.2.3`                 |
+| BRK-02 | publish with `brokerBasicAuth`         | as BRK-01, with the username `some-user` and the password `some:password` instead of the token, and no `CASE_BROKER_CI_TOKEN` in the environment                                                              | as BRK-01, with `Authorization: Basic <base64 of some-user:some:password>`                                                                                         |
+| BRK-03 | `autoVersionFrom`                      | as BRK-01, with `GIT_SHA`, then `TAG`                                                                                                                                                                         | as BRK-01, with the repository's SHA as the version, then `1.2.3`. Write two tests. The `TAG` one is the same interaction as BRK-01, but still has its own example |
+| BRK-04 | verify a downloaded contract           | a [downloaded contract](#downloaded-contracts) in the default contract directory. Verify it with its functions registered, as in FN-IV-01, with no `contractDir` and `publish: 'NEVER'`. No outer interaction | passes, and a test is prepared for every interaction in the contract                                                                                               |
+| BRK-05 | publish verification results           | as BRK-04, with `publish: 'ALWAYS'`, and the token from BRK-01, in the trigger of an outer interaction                                                                                                        | the outer interaction passes: a [verification result](#the-verification-result)                                                                                    |
+| BRK-06 | `publish` reaches the core             | one caller stand-in, `publish: 'ALWAYS'`, no broker URL (environment cleared)                                                                                                                                 | `endRecord()` fails: configuration error, code `INVALID_CONFIG`. With `publish: 'NEVER'` it succeeds                                                               |
+| BRK-07 | broker URL supplied by the environment | BRK-06, with the broker URL given by `CASE_BROKER_BASEURL` instead of config                                                                                                                                  | the error is no longer `INVALID_CONFIG` about the missing base URL                                                                                                 |
 
 BRK-06 and BRK-07 only look at the error, so they don't need the setup below.
 BRK-07's URL must be on this machine, never a real broker.
 
 These cases don't use the CLI. The core has its own broker contract, in
-`packages/case-core/src/connectors/broker/broker.case.spec.ts`, which covers
-the broker client's requests, for downloading as well as publishing. The BRK
-cases only prove that the wrapper's configuration reaches that client, and
-that the wrapper can verify a contract that came from a broker.
+`packages/case-core/src/connectors/broker/broker.case.spec.ts`. It covers the
+broker client's requests for finding and downloading contracts, and for
+publishing contracts and verification results. The BRK cases only prove that
+the wrapper's configuration reaches that client, and that the wrapper can verify
+a contract that came from a broker.
 
 #### The outer contract
 
@@ -532,7 +535,10 @@ The wrapper's normal definer writes it, with this config:
 | `contractsToWrite` | `['main']`                                                                                           |
 | `publish`          | `'NEVER'`                                                                                            |
 
-Commit the contract. Its content must be equivalent in every language. Don't
+Commit the contract. It must be
+[the same in every language](#the-same-contracts-in-every-language), and that
+includes the order of the examples. So run the interactions in this order:
+BRK-01, BRK-02, BRK-03 with `GIT_SHA`, BRK-03 with `TAG`, then BRK-05. Don't
 set `changedContracts`, so that the tests fail if the contract would change. To
 update it on purpose, run them with `CASE_changedContracts=OVERWRITE`.
 
@@ -541,7 +547,8 @@ broker for it. The **trigger** runs the wrapper itself: a second ("inner")
 definer or verifier, with `publish: 'ALWAYS'` and `brokerBaseUrl` set to the
 mock's base URL from the trigger's setup. If the wrapper sends the wrong
 request, or none, the outer interaction fails. ContractCase needs a
-`testResponse` with every trigger, so give it one that does nothing.
+`testResponse` with every trigger, but it can be empty, because the mock has
+already checked the request.
 
 For the publishing cases, the trigger creates the inner definer, runs one
 interaction (the caller stand-in), and calls `endRecord()`, which publishes. Its
@@ -571,13 +578,17 @@ config is:
 
 The entry in `contracts`:
 
-| Field           | Value                                                                                                                                                            |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `consumerName`  | `publishing consumer`                                                                                                                                            |
-| `providerName`  | `publishing provider`                                                                                                                                            |
-| `specification` | `pact`                                                                                                                                                           |
-| `contentType`   | `application/json`                                                                                                                                               |
-| `content`       | base64-encoded JSON, with at least `contractType: 'case::contract'`, and a `description` with the two names. Use `base64Encoded(stringifiedJson(shapedLike(…)))` |
+| Field           | Value                                                                                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `consumerName`  | `publishing consumer`                                                                                                                                           |
+| `providerName`  | `publishing provider`                                                                                                                                           |
+| `specification` | `pact`                                                                                                                                                          |
+| `contentType`   | `application/json`                                                                                                                                              |
+| `content`       | `base64Encoded(stringifiedJson({ contractType: 'case::contract', description: { consumerName: 'publishing consumer', providerName: 'publishing provider' } }))` |
+
+The published contract has more in it than `content` says, which is allowed.
+Don't wrap these values in `shapedLike`: it only checks types, so a wrong name
+would pass.
 
 The response is `200` with the body `{ notices: [] }`.
 
@@ -642,7 +653,9 @@ which is why it can be written in the contract. If yours differs, check for:
   the temporary one.
 
 If your language can't change the current directory or the environment of a
-running process (Java can't), run these cases in a child process.
+running process (Java can't), run the inner definer or verifier in a child
+process, and make the trigger fail if the child fails. The outer definer stays
+in the test's own process.
 
 #### Never reaching a real broker
 
@@ -669,8 +682,9 @@ There are two exceptions:
 - **BRK-02 has no `CASE_BROKER_CI_TOKEN`.** The core uses that token in place
   of a configured `brokerBasicAuth`.
 - **`CASE_changedContracts` must still reach the outer definer**, or the
-  contract can't be updated. Read it before you clear the environment, and pass
-  it in the outer config only if it was set.
+  contract can't be updated. If the outer definer runs in the environment that
+  you clear, leave this variable in it. It doesn't affect the inner definer,
+  which sets `changedContracts` in its config.
 
 ---
 
