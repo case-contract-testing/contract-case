@@ -48,7 +48,8 @@ _Last audited: 2026-12-23, by running every suite on macOS._
 | HTTP-SD    | 17      | 17      | 17        | 17      |
 | HTTP-SV    | 2       | 2       | 2         | 2       |
 | HTTP-CV    | 1       | 1       | 1         | 1       |
-| **Total**  | **125** | **124** | **124**   | **125** |
+| FIX        | 5       | 5       | 5         | 3       |
+| **Total**  | **130** | **129** | **129**   | **128** |
 
 ## Parity gaps in the wrappers
 
@@ -271,6 +272,18 @@ These use the fake broker in `packages/case-connector/test-fixtures/fake-broker`
 | ID         | jest | vitest | java | Where / notes                                                                                      |
 | ---------- | ---- | ------ | ---- | -------------------------------------------------------------------------------------------------- |
 | HTTP-CV-01 | ✅   | ✅     | ✅   | jest/vitest: `index.http.server.spec.verify.ts`. java: `HttpServerContractTriggerVerificationTest` |
+
+## Fixtures
+
+### FIX: verifier fixture contracts
+
+| ID     | jest | vitest | java | Where / notes                                                                                                                                            |
+| ------ | ---- | ------ | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FIX-01 | ✅   | ✅     | ⚠️   | jest/vitest: `index.verifier.fixture.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`, without the FN-CD-06 interaction  |
+| FIX-02 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.fixture.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`                                    |
+| FIX-03 | ✅   | ✅     | ⚠️   | jest/vitest: `index.verifier.fixture.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`, with the FN-ID-02 interaction too |
+| FIX-04 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.fixture.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`                                    |
+| FIX-05 | ✅   | ✅     | ✅   | jest/vitest: `index.verifier.fixture.define.spec.ts`. java: `test/verifierfixture/VerifierFixtureContractsDefineTest`                                    |
 
 ## The same contracts in every language
 

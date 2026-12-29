@@ -1,11 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
+import { runVerification } from './__tests__/fixtures/runVerification.js';
 import { ContractVerifier } from './index.js';
-import type {
-  ContractCaseVerifierConfig,
-  StateHandlers,
-  VerificationResult,
-} from './index.js';
+import type { ContractCaseVerifierConfig, StateHandlers } from './index.js';
 
 // These contracts are committed fixtures, so that these tests don't depend on
 // the function caller suites. They are written by
@@ -63,31 +60,6 @@ const registerWronglyBehavingFcFunctions = (verifier: ContractVerifier) => {
   verifier.registerFunction('zeroArgs', () => 'not null');
   verifier.registerFunction('concatenate', () => 'not the concatenation');
   verifier.registerFunction('keyValueStore', () => 'not bar');
-};
-
-/**
- * Runs every prepared test, and closes every contract, like the
- * verifyContract harness does. Returns the result for each contract.
- */
-const runVerification = async (
-  verifier: ContractVerifier,
-  configOverrides: Partial<ContractCaseVerifierConfig> = {},
-): Promise<VerificationResult[]> => {
-  const results: VerificationResult[] = [];
-  const contracts = verifier.prepareVerificationTests(configOverrides);
-  // eslint-disable-next-line no-restricted-syntax
-  for (const contract of contracts) {
-    // eslint-disable-next-line no-restricted-syntax
-    for (const test of contract.testHandles) {
-      // eslint-disable-next-line no-await-in-loop
-      await verifier.runPreparedTest(test);
-    }
-    results.push(
-      // eslint-disable-next-line no-await-in-loop
-      await verifier.closePreparedVerification(contract.contractIndex),
-    );
-  }
-  return results;
 };
 
 describe('verifier features', () => {

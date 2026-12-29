@@ -21,6 +21,7 @@ import {
   makeRecordingPrinter,
   RecordingPrinter,
 } from './__tests__/fixtures/RecordingPrinter.js';
+import { runVerification } from './__tests__/fixtures/runVerification.js';
 
 // These contracts are committed fixtures, so that these tests don't depend on
 // the function caller suites. They are written by
@@ -51,24 +52,6 @@ const registerWronglyBehavingFcFunctions = (verifier: ContractVerifier) => {
   verifier.registerFunction('zeroArgs', () => 'not null');
   verifier.registerFunction('concatenate', () => 'not the concatenation');
   verifier.registerFunction('keyValueStore', () => 'not bar');
-};
-
-/**
- * Runs every prepared test, and closes every contract, like the
- * verifyContract harness does.
- */
-const runVerification = async (verifier: ContractVerifier) => {
-  const contracts = verifier.prepareVerificationTests();
-  // eslint-disable-next-line no-restricted-syntax
-  for (const contract of contracts) {
-    // eslint-disable-next-line no-restricted-syntax
-    for (const test of contract.testHandles) {
-      // eslint-disable-next-line no-await-in-loop
-      await verifier.runPreparedTest(test);
-    }
-    // eslint-disable-next-line no-await-in-loop
-    await verifier.closePreparedVerification(contract.contractIndex);
-  }
 };
 
 /** A passing verification, like FN-IV-01 */

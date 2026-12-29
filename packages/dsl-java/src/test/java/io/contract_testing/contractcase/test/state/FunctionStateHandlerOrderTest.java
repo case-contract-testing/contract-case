@@ -3,12 +3,16 @@ package io.contract_testing.contractcase.test.state;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.INTERACTION;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.setup;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.teardown;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_CONSUMER;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FC_PROVIDER;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.FN_IV_03_CONTRACT_DIR;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
+import io.contract_testing.contractcase.configuration.PublishType;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.DisplayName;
@@ -22,11 +26,6 @@ public class FunctionStateHandlerOrderTest {
   private static final String MAP_IS_NOT_NULL = "The map is not null";
   private static final String FOO_IS_BAR = "The key 'foo' is set to 'bar'";
 
-  /**
-   * Picks FN-CD-06 out of the function caller contract
-   */
-  private static final String FN_CD_06 = "keyValueStore(";
-
   private static final ObjectMapper mapper = new ObjectMapper();
 
   @Test
@@ -36,26 +35,28 @@ public class FunctionStateHandlerOrderTest {
     Map<String, String> store = new ConcurrentHashMap<>();
 
     try (var verifier = new ContractVerifier(
-        CommittedContract.FUNCTION_CALLER.verifierConfig().build())) {
+        ContractCaseConfigBuilder.aContractCaseConfig()
+            .consumerName(FC_CONSUMER)
+            .providerName(FC_PROVIDER)
+            // This contract has only the FN-CD-06 interaction
+            .contractDir(FN_IV_03_CONTRACT_DIR)
+            .publish(PublishType.NEVER)
+            .throwOnFail(true)
+            .stateHandler(MAP_IS_NOT_NULL,
+                calls.setupAndTeardown(MAP_IS_NOT_NULL, () -> {
+                  store.clear();
+                }))
+            .stateHandler(FOO_IS_BAR,
+                calls.setupAndTeardown(FOO_IS_BAR, () -> {
+                  store.put("foo", "bar");
+                }))
+            .build())) {
       verifier.registerFunction("keyValueStore", (String key) -> {
         calls.interaction();
         return toJson(store.get(fromJson(key)));
       });
 
-      PreparedInteractions.runOnly(
-          verifier,
-          ContractCaseConfigBuilder.aContractCaseConfig()
-              .throwOnFail(true)
-              .stateHandler(MAP_IS_NOT_NULL,
-                  calls.setupAndTeardown(MAP_IS_NOT_NULL, () -> {
-                    store.clear();
-                  }))
-              .stateHandler(FOO_IS_BAR,
-                  calls.setupAndTeardown(FOO_IS_BAR, () -> {
-                    store.put("foo", "bar");
-                  }))
-              .build(),
-          FN_CD_06);
+      WholeContract.verify(verifier);
     }
 
     var recorded = calls.list();

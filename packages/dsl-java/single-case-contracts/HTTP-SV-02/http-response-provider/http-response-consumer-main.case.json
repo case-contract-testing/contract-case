@@ -1,0 +1,79 @@
+{
+  "contractType": "case::contract",
+  "description": {
+    "consumerName": "http response consumer",
+    "providerName": "http response provider"
+  },
+  "metadata": {
+    "_case": {
+      "version": "case-internal-tests",
+      "hash": "659e7b2686c8fda9a891b48f78005ae76a7544ec4b0b9ec1cb2040325992ab4c"
+    }
+  },
+  "matcherLookup": {
+    "matcher:returns a (304) response without a body": {
+      "_case:matcher:type": "_case:HttpResponseMatcher",
+      "status": 304
+    },
+    "matcher:an http \"GET\" request to \"/health\" with the following headers an object shaped like {accept: \"application/json\",if-none-match: \"\"abc123\"\"} without a body": {
+      "_case:matcher:type": "_case:HttpRequestMatcher",
+      "headers": {
+        "accept": "application/json",
+        "if-none-match": "\"abc123\""
+      },
+      "method": "GET",
+      "path": "/health"
+    }
+  },
+  "examples": [
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "Server is up"
+        },
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "With an active etag of abc123"
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpServer",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockHttpClient"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockHttpServer"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"GET\" request to \"/health\" with the following headers an object shaped like {accept: \"application/json\",if-none-match: \"\"abc123\"\"} without a body",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpRequestMatcher",
+            "headers": {
+              "accept": "application/json",
+              "if-none-match": "\"abc123\""
+            },
+            "method": "GET",
+            "path": "/health"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (304) response without a body",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpResponseMatcher",
+            "status": 304
+          }
+        }
+      },
+      "result": "VERIFIED"
+    }
+  ]
+}

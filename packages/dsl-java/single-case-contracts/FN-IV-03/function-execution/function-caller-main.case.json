@@ -1,0 +1,74 @@
+{
+  "contractType": "case::contract",
+  "description": {
+    "consumerName": "function caller",
+    "providerName": "function execution"
+  },
+  "metadata": {
+    "_case": {
+      "version": "case-internal-tests",
+      "hash": "a3abecc3fdcde19590b3d1e4d61bb4bd4e4d194079e866c31f6554c83c0e2b67"
+    }
+  },
+  "matcherLookup": {
+    "matcher:returns \"bar\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "bar"
+    },
+    "matcher:An invocation of keyValueStore( \"foo\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "foo"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "The map is not null"
+        },
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "The key 'foo' is set to 'bar'"
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          }
+        },
+        "functionName": "keyValueStore",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of keyValueStore( \"foo\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "foo"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"bar\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "bar"
+          }
+        }
+      },
+      "result": "VERIFIED"
+    }
+  ]
+}

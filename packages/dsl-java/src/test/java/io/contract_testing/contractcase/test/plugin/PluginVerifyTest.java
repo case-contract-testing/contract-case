@@ -5,8 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.contract_testing.contractcase.ContractVerifier;
 import io.contract_testing.contractcase.VerificationResult.Compatibility;
 import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
-import io.contract_testing.contractcase.test.state.CommittedContract;
+import io.contract_testing.contractcase.configuration.PublishType;
 import java.io.IOException;
+import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +28,15 @@ public class PluginVerifyTest {
     @Override
     public void run(String... args) {
       try (var verifier = new ContractVerifier(
-          CommittedContract.PLUGIN_FIXTURE.verifierConfig().build())) {
+          ContractCaseConfigBuilder.aContractCaseConfig()
+              .consumerName("plugin fixture consumer")
+              .providerName("plugin fixture provider")
+              // Written by CORE-PLG-01. This is one file, because verifying the directory would
+              // run the interaction twice: it also holds the contract's hash file
+              .contractFilename(Path.of("case-contracts", "plugin-fixture-provider",
+                  "plugin-fixture-consumer-main.case.json").toString())
+              .publish(PublishType.NEVER)
+              .build())) {
         verifier.loadPlugins("@contract-case/test-plugin-fixture");
         // The plugin's matcher accepts any value, so this doesn't need to match the example
         verifier.registerFunction("returnsPluginMatchedValue",

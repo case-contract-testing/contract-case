@@ -1,6 +1,6 @@
 import { startRecordingHealthServer } from './__tests__/fixtures/recordingHealthServer.js';
 import type { RecordingHealthServer } from './__tests__/fixtures/recordingHealthServer.js';
-import { runTestsMatching } from './__tests__/fixtures/runTestsMatching.js';
+import { runVerification } from './__tests__/fixtures/runVerification.js';
 import { ContractVerifier } from './index.js';
 
 describe('state handlers around a request, during verification', () => {
@@ -16,7 +16,9 @@ describe('state handlers around a request, during verification', () => {
     const verifier = new ContractVerifier({
       consumerName: 'http response consumer',
       providerName: 'http response provider',
-      contractDir: './case-contracts',
+      // This contract has only the HTTP-CD-03 interaction. It's written by
+      // index.verifier.fixture.define.spec.ts
+      contractDir: './single-case-contracts/HTTP-SV-02',
       publish: 'NEVER',
       printResults: false,
       throwOnFail: true,
@@ -24,19 +26,19 @@ describe('state handlers around a request, during verification', () => {
       mockConfig: { http: { baseUrlUnderTest: server.baseUrl } },
     });
 
-    // HTTP-CD-03 is the only interaction with this state
-    await runTestsMatching(verifier, 'With an active etag of abc123', () => {
-      const calls = server.calls.splice(0);
-      expect(calls.slice(0, 3)).toEqual([
-        'setup:Server is up',
-        'setup:With an active etag of abc123',
-        'interaction',
-      ]);
-      // The spec doesn't give an order for the teardowns
-      expect(calls.slice(3).sort()).toEqual([
-        'teardown:Server is up',
-        'teardown:With an active etag of abc123',
-      ]);
-    });
+    await expect(runVerification(verifier)).resolves.toMatchObject([
+      { compatibility: 'COMPATIBLE' },
+    ]);
+
+    expect(server.calls.slice(0, 3)).toEqual([
+      'setup:Server is up',
+      'setup:With an active etag of abc123',
+      'interaction',
+    ]);
+    // The spec doesn't give an order for the teardowns
+    expect(server.calls.slice(3).sort()).toEqual([
+      'teardown:Server is up',
+      'teardown:With an active etag of abc123',
+    ]);
   });
 });

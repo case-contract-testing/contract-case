@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 
-import { runTestsMatching } from './__tests__/fixtures/runTestsMatching.js';
+import { runVerification } from './__tests__/fixtures/runVerification.js';
 import { makeStateRecorder } from './__tests__/fixtures/stateRecorder.js';
 import type { StateRecorder } from './__tests__/fixtures/stateRecorder.js';
 import {
@@ -133,7 +133,9 @@ describe('state handlers around a registered function', () => {
     const verifier = new ContractVerifier({
       consumerName: 'function caller',
       providerName: 'function execution',
-      contractDir: './case-contracts',
+      // This contract has only the FN-CD-06 interaction. It's written by
+      // index.verifier.fixture.define.spec.ts
+      contractDir: './single-case-contracts/FN-IV-03',
       publish: 'NEVER',
       printResults: false,
       throwOnFail: true,
@@ -155,19 +157,19 @@ describe('state handlers around a registered function', () => {
       return store?.get(key);
     });
 
-    // FN-CD-06 is the only interaction that calls this function
-    await runTestsMatching(verifier, 'keyValueStore(', () => {
-      const calls = recorder.calls.splice(0);
-      expect(calls.slice(0, 3)).toEqual([
-        'setup:The map is not null',
-        "setup:The key 'foo' is set to 'bar'",
-        'interaction',
-      ]);
-      // The spec doesn't give an order for the teardowns
-      expect(calls.slice(3).sort()).toEqual([
-        "teardown:The key 'foo' is set to 'bar'",
-        'teardown:The map is not null',
-      ]);
-    });
+    await expect(runVerification(verifier)).resolves.toMatchObject([
+      { compatibility: 'COMPATIBLE' },
+    ]);
+
+    expect(recorder.calls.slice(0, 3)).toEqual([
+      'setup:The map is not null',
+      "setup:The key 'foo' is set to 'bar'",
+      'interaction',
+    ]);
+    // The spec doesn't give an order for the teardowns
+    expect(recorder.calls.slice(3).sort()).toEqual([
+      "teardown:The key 'foo' is set to 'bar'",
+      'teardown:The map is not null',
+    ]);
   });
 });

@@ -3,6 +3,9 @@ package io.contract_testing.contractcase.test.state;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.INTERACTION;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.setup;
 import static io.contract_testing.contractcase.test.state.RecordedCalls.teardown;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.HTTP_CLIENT_CONSUMER;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.HTTP_CLIENT_PROVIDER;
+import static io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest.HTTP_SV_02_CONTRACT_DIR;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.contract_testing.contractcase.ContractDefiner;
@@ -36,11 +39,6 @@ public class HttpStateHandlerOrderTest {
   private static final String SERVER_IS_UP = "Server is up";
   private static final String ACTIVE_ETAG = "With an active etag of abc123";
   private static final String ETAG = "\"abc123\"";
-
-  /**
-   * Picks HTTP-CD-03 out of the HTTP client contract
-   */
-  private static final String HTTP_CD_03 = "if-none-match";
 
   private final RecordedCalls calls = new RecordedCalls();
 
@@ -112,13 +110,16 @@ public class HttpStateHandlerOrderTest {
   @Test
   @DisplayName("[HTTP-SV-02] state handlers run around the request (verifier)")
   void verifier() {
-    try (var verifier = new ContractVerifier(
-        CommittedContract.HTTP_CLIENT.verifierConfig().build())) {
-      PreparedInteractions.runOnly(
-          verifier,
-          withRecordingHandlers(
-              ContractCaseConfigBuilder.aContractCaseConfig().throwOnFail(true)).build(),
-          HTTP_CD_03);
+    try (var verifier = new ContractVerifier(withRecordingHandlers(
+        ContractCaseConfigBuilder.aContractCaseConfig()
+            .consumerName(HTTP_CLIENT_CONSUMER)
+            .providerName(HTTP_CLIENT_PROVIDER)
+            // This contract has only the HTTP-CD-03 interaction
+            .contractDir(HTTP_SV_02_CONTRACT_DIR)
+            .publish(PublishType.NEVER)
+            .throwOnFail(true))
+        .build())) {
+      WholeContract.verify(verifier);
     }
 
     assertHandlersRanAroundTheRequest();

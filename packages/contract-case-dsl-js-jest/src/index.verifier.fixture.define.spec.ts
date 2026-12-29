@@ -1,9 +1,13 @@
+import api from './__tests__/client/http.js';
 import {
+  ContractCaseDefiner,
   defineContract,
   FunctionExecutorConfig,
+  HttpRequestConfig,
   inState,
   willCallFunction,
   willReceiveFunctionCall,
+  willSendHttpRequest,
 } from './index.js';
 
 // Writes the small contracts that the verifier, logging and broker tests read.
@@ -13,12 +17,43 @@ import {
 //
 // If you change an interaction here, run this test once with the environment
 // variable CASE_changedContracts=OVERWRITE, and commit the result.
-const FIXTURE_CONFIG = {
-  contractDir: 'verifier-fixture-contracts',
+const WRITE_FIXTURE = {
   // Only write the main contracts, so that each contract is in the directory once
   contractsToWrite: ['main' as const],
   publish: false as const,
 };
+
+const FIXTURE_CONFIG = {
+  ...WRITE_FIXTURE,
+  contractDir: 'verifier-fixture-contracts',
+};
+
+// Each directory in here has one contract, for the spec case that the directory
+// is named after. That case verifies the whole contract.
+const SINGLE_CASE_CONTRACTS = 'single-case-contracts';
+
+/** The FN-CD-06 interaction */
+const runKeyValueStoreInteraction = (contract: ContractCaseDefiner) =>
+  contract.runInteraction(
+    {
+      states: [
+        inState('The map is not null'),
+        inState("The key 'foo' is set to 'bar'"),
+      ],
+      definition: willCallFunction({
+        arguments: ['foo'],
+        returnValue: 'bar',
+        functionName: 'keyValueStore',
+      }),
+    },
+    {
+      trigger: async (setup: FunctionExecutorConfig) =>
+        setup.getFunction(setup.mock.functionHandle)('foo'),
+      testResponse: (returnValue) => {
+        expect(returnValue).toEqual('bar');
+      },
+    },
+  );
 
 describe('verifier fixture contracts', () => {
   describe('function caller', () => {
@@ -29,7 +64,7 @@ describe('verifier fixture contracts', () => {
         providerName: 'function execution',
       },
       (contract) => {
-        it('[FN-CD-01] function with no arguments (verifier fixture)', () =>
+        it('[FIX-01] function with no arguments', () =>
           contract.runInteraction(
             {
               definition: willCallFunction({
@@ -47,7 +82,7 @@ describe('verifier fixture contracts', () => {
             },
           ));
 
-        it('[FN-CD-02] function with literal arguments (verifier fixture)', () =>
+        it('[FIX-01] function with literal arguments', () =>
           contract.runInteraction(
             {
               definition: willCallFunction({
@@ -65,27 +100,9 @@ describe('verifier fixture contracts', () => {
             },
           ));
 
-        it('[FN-CD-06] function with states (verifier fixture)', () =>
-          contract.runInteraction(
-            {
-              states: [
-                inState('The map is not null'),
-                inState("The key 'foo' is set to 'bar'"),
-              ],
-              definition: willCallFunction({
-                arguments: ['foo'],
-                returnValue: 'bar',
-                functionName: 'keyValueStore',
-              }),
-            },
-            {
-              trigger: async (setup: FunctionExecutorConfig) =>
-                setup.getFunction(setup.mock.functionHandle)('foo'),
-              testResponse: (returnValue) => {
-                expect(returnValue).toEqual('bar');
-              },
-            },
-          ));
+        // eslint-disable-next-line jest/expect-expect -- the expect is in the function
+        it('[FIX-01] function with states', () =>
+          runKeyValueStoreInteraction(contract));
       },
     );
   });
@@ -100,7 +117,7 @@ describe('verifier fixture contracts', () => {
         providerName: 'function execution',
       },
       (contract) => {
-        it('[FN-CD-01] function with no arguments (verifier fixture, other consumer)', () =>
+        it('[FIX-02] function with no arguments, from another consumer', () =>
           contract.runInteraction(
             {
               definition: willCallFunction({
@@ -135,7 +152,7 @@ describe('verifier fixture contracts', () => {
         });
 
         // eslint-disable-next-line jest/expect-expect
-        it('[FN-ID-01] function with no arguments (verifier fixture)', () =>
+        it('[FIX-03] function with no arguments, as the implementer', () =>
           contract.runInteraction({
             definition: willReceiveFunctionCall({
               arguments: [],
@@ -143,6 +160,62 @@ describe('verifier fixture contracts', () => {
               functionName: NO_ARG_FUNCTION_HANDLE,
             }),
           }));
+      },
+    );
+  });
+
+  describe('for FN-IV-03', () => {
+    defineContract(
+      {
+        ...WRITE_FIXTURE,
+        contractDir: `${SINGLE_CASE_CONTRACTS}/FN-IV-03`,
+        consumerName: 'function caller',
+        providerName: 'function execution',
+      },
+      (contract) => {
+        // eslint-disable-next-line jest/expect-expect -- the expect is in the function
+        it('[FIX-04] function with states, alone in its contract', () =>
+          runKeyValueStoreInteraction(contract));
+      },
+    );
+  });
+
+  describe('for HTTP-SV-02', () => {
+    defineContract(
+      {
+        ...WRITE_FIXTURE,
+        contractDir: `${SINGLE_CASE_CONTRACTS}/HTTP-SV-02`,
+        consumerName: 'http response consumer',
+        providerName: 'http response provider',
+      },
+      (contract) => {
+        it('[FIX-05] request with two states, alone in its contract', () =>
+          contract.runInteraction(
+            {
+              states: [
+                inState('Server is up'),
+                inState('With an active etag of abc123'),
+              ],
+              definition: willSendHttpRequest({
+                request: {
+                  method: 'GET',
+                  path: '/health',
+                  headers: {
+                    accept: 'application/json',
+                    'if-none-match': '"abc123"',
+                  },
+                },
+                response: { status: 304 },
+              }),
+            },
+            {
+              trigger: (config: HttpRequestConfig) =>
+                api(config.mock.baseUrl).healthIfNoneMatch('"abc123"'),
+              testResponse: (health) => {
+                expect(health).toEqual('not-modified');
+              },
+            },
+          ));
       },
     );
   });
