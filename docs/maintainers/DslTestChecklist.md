@@ -153,7 +153,8 @@ has it). Remove a row when its gap is fixed, and don't reuse its number.
 ### BRK: broker
 
 BRK-01, 02, 03 and 05 write a contract between the wrapper and the broker, in
-`broker-contracts/` in each wrapper's package. See
+`broker-contracts/` in each wrapper's package. The contracts are the same apart
+from the consumer name, which is the name of the wrapper. See
 [the spec](./DslTestSpec.md#the-outer-contract).
 
 | ID     | jest | vitest | java | Where / notes                                                                                                                            |

@@ -18,14 +18,14 @@ class SameContractsTest {
   private static final Path SCRIPT = Path.of(
       "..", "case-connector", "test-fixtures", "compare-contracts", "compare-contracts.mjs");
 
-  private static final Path REFERENCE_PACKAGE = Path.of("..", "contract-case-dsl-js-jest");
+  private static final Path REFERENCE_PACKAGE_DIR = Path.of("..", "contract-case-dsl-js-jest");
 
   @Test
   @DisplayName("writes the same contracts as Jest, apart from the known gaps")
   void writesTheSameContracts() throws IOException, InterruptedException {
     // The allowed gaps are G19 and G20 in docs/maintainers/DslTestChecklist.md
     var process = new ProcessBuilder(
-        "node", SCRIPT.toString(), REFERENCE_PACKAGE.toString(), ".",
+        "node", SCRIPT.toString(), REFERENCE_PACKAGE_DIR.toString(), ".",
         "--allow=any-integer", "--allow=http-status-code")
         .redirectErrorStream(true)
         .start();

@@ -341,13 +341,17 @@ What follows from this:
 
 - **Consumer and provider names are the same in every language.** Two wrappers that publish from
   CI will publish the same contract under the same names, which is harmless
-  when the contracts are equal.
+  when the contracts are equal. The exception is the
+  [contract with the broker](#the-outer-contract), which is never published.
 - **Anything in a contract that depends on the language** must be left out
   of the comparison, and listed here:
   - `errorClassName` in a function contract, which records the name of a
     thrown [error class](#error-classes), and the generated names that
     include it. Error class names are idiom.
   - `metadata._case.hash`, which depends on the order of the JSON keys.
+  - `description.consumerName` in the contract with the broker, and so its file
+    name. The consumer there is the wrapper itself. This is the only contract
+    where names may differ.
 
 ## Contracts
 
@@ -361,8 +365,9 @@ What follows from this:
 | plugin fixture       | `plugin fixture consumer` | `plugin fixture provider`    | CORE-PLG-01   | CORE-PLG-02                       |
 
 The BRK cases also write a contract, between the wrapper itself and the broker.
-It goes in its own directory, `broker-contracts`, and no wrapper verifies it.
-See [the outer contract](#the-outer-contract).
+Its consumer is named after the wrapper, it goes in its own directory,
+`broker-contracts`, and no wrapper verifies it. See
+[the outer contract](#the-outer-contract).
 
 Cases that are expected to fail, or that test where a contract is written,
 use their own names (given in the case) and a temporary directory, so they
@@ -527,15 +532,20 @@ a contract that came from a broker.
 
 The wrapper's normal definer writes it, with this config:
 
-| Option             | Value                                                                                                |
-| ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `consumerName`     | `ContractCase wrapper`                                                                               |
-| `providerName`     | `Pact Broker`                                                                                        |
-| `contractDir`      | `broker-contracts` in the wrapper's package, as an absolute path, because the tests change directory |
-| `contractsToWrite` | `['main']`                                                                                           |
-| `publish`          | `'NEVER'`                                                                                            |
+| Option             | Value                                                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `consumerName`     | `ContractCase <language or framework> wrapper`, for example `ContractCase Jest wrapper` or `ContractCase Java wrapper` |
+| `providerName`     | `Pact Broker`                                                                                                          |
+| `contractDir`      | `broker-contracts` in the wrapper's package, as an absolute path, because the tests change directory                   |
+| `contractsToWrite` | `['main']`                                                                                                             |
+| `publish`          | `'NEVER'`                                                                                                              |
 
-Commit the contract. It must be
+The consumer name shows which wrapper a contract came from. It's also in the
+file name, for example
+`broker-contracts/pact-broker/contractcase-jest-wrapper-main.case.json`. If you
+rename the consumer, delete the old file: there must be only one.
+
+Commit the contract. Apart from the consumer name, it must be
 [the same in every language](#the-same-contracts-in-every-language), and that
 includes the order of the examples. So run the interactions in this order:
 BRK-01, BRK-02, BRK-03 with `GIT_SHA`, BRK-03 with `TAG`, then BRK-05. Don't
