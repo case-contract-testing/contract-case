@@ -73,7 +73,7 @@
     "express": "^5.1.0",
     "prettier": "3.6.2",
     "pretty-format": "^30.2.0",
-    "protobufjs": "^7.6.5",
+    "protobufjs": "^7.6.6",
     "rimraf": "^6.1.2",
     "typescript": "5.9.3",
     "vitest": "^5.0.3"
