@@ -17,6 +17,7 @@ import {
 import { mapSuccessWithAny } from '../boundaryResultToJs.js';
 import { isAssertionError } from './isAssertionError.js';
 import {
+  makeTriggerAssertionFailure,
   makeTriggerFailure,
   makeUnexpectedSuccessFailure,
   makeVerifyFailure,
@@ -128,7 +129,7 @@ export const mapFailingTrigger =
       BoundaryResult
     >(makeUnexpectedSuccessFailure, (error) =>
       isAssertionError(error)
-        ? makeTriggerFailure(error)
+        ? makeTriggerAssertionFailure(error)
         : mapTestResult(() => testErrorFunction(error, mapSetup<C>(setup))),
     );
 

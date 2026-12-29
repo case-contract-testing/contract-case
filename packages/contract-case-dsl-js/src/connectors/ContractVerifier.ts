@@ -83,7 +83,9 @@ export class ContractVerifier {
    * @param pluginNames - The names of the plugin packages to load.
    * @returns a Promise that resolves once the plugins are loaded.
    */
-  loadPlugins(...pluginNames: string[]): Promise<void> {
+  async loadPlugins(...pluginNames: string[]): Promise<void> {
+    // This is async so that anything thrown before there's a promise
+    // becomes a rejection, instead of being thrown synchronously
     return new BoundaryPluginLoader(
       mapConfig({ ...this.config, testRunId: 'VERIFICATION_LOAD_PLUGIN' }),
       this.printer,
