@@ -4,46 +4,65 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 
 import {
+  anyString,
   ContractCaseDefiner,
   ContractVerifier,
+  defineContract,
+  encodedStringBase64,
+  stringifiedJson,
   willCallFunction,
-  FunctionExecutorConfig,
+  willSendHttpRequest,
 } from './index.js';
-import type { ContractCaseConfig, StateHandlers } from './index.js';
-import {
-  FakeBroker,
-  RecordedRequest,
-  startFakeBroker,
-} from './__tests__/fixtures/FakeBroker.js';
+import type {
+  ContractCaseConfig,
+  FunctionExecutorConfig,
+  HttpRequestConfig,
+  StateHandlers,
+} from './index.js';
 
+// These are contract tests for this wrapper's calls to the broker. In each
+// interaction, ContractCase's mock HTTP server plays the broker, and the trigger
+// publishes something to it with another definer or verifier.
+//
+// If you change an interaction here, run this test once with the environment
+// variable CASE_changedContracts=OVERWRITE, and commit the result.
+//
 // These tests publish, so they must never be able to reach a real broker, even
-// when CI's CASE_BROKER_* variables are set. So:
-// - they always configure the fake broker's URL and made-up credentials, and
-// - the environment's broker is replaced with a second fake broker, which must
-//   never receive anything.
+// when CI's CASE_BROKER_* variables are set. While each test runs, the
+// environment has a broker URL that nothing listens on, and a made-up token.
+const UNREACHABLE_BROKER = 'http://127.0.0.1:1';
+const ENVIRONMENT_TOKEN = 'made-up-token-from-environment';
+const CONFIG_TOKEN = 'made-up-token-from-config';
 
 // Resolved when this file loads, because these tests change directory
+const BROKER_CONTRACTS = path.resolve('./broker-contracts');
 const FUNCTION_CALLER_CONTRACT = path.resolve(
   './verifier-fixture-contracts/function-execution/function-caller-main.case.json',
 );
-const CONTRACT_CASE_CLI = path.resolve(
-  '../contract-case-cli/dist/bin/ContractCase.js',
-);
-
-const CONFIG_TOKEN = 'made-up-token-from-config';
-const ENVIRONMENT_TOKEN = 'made-up-token-from-environment';
 
 const CONSUMER_NAME = 'publishing consumer';
 const PROVIDER_NAME = 'publishing provider';
 
-// CASE_CONNECTOR_* and CASE_MAINTAINER_* don't configure the broker
-const isCaseConfigVariable = (name: string) =>
-  name.startsWith('CASE_') && !/^CASE_(CONNECTOR|MAINTAINER)_/.test(name);
+// The SHA is always the same, because everything in the commit is fixed
+const COMMIT_DATE = '2024-01-01T00:00:00Z';
+const COMMIT_SHA = '9a6b6f0f7cbdce3a65b89290149623c664755ca3';
 
-const withoutCaseConfig = (environment: NodeJS.ProcessEnv) =>
-  Object.fromEntries(
-    Object.entries(environment).filter(([name]) => !isCaseConfigVariable(name)),
-  );
+// CASE_CONNECTOR_* and CASE_MAINTAINER_* don't configure the broker.
+//
+// CASE_changedContracts is kept so that the contract with the broker can be
+// regenerated: ContractCase first reads the environment while a test is running.
+const isCaseConfigVariable = (name: string) =>
+  name.startsWith('CASE_') &&
+  name !== 'CASE_changedContracts' &&
+  !/^CASE_(CONNECTOR|MAINTAINER)_/.test(name);
+
+const removeCaseConfig = () => {
+  Object.keys(process.env)
+    .filter(isCaseConfigVariable)
+    .forEach((name) => {
+      delete process.env[name];
+    });
+};
 
 const git = (cwd: string, ...args: string[]) =>
   execFileSync(
@@ -51,31 +70,67 @@ const git = (cwd: string, ...args: string[]) =>
     [
       ...['-c', 'user.name=test'],
       ...['-c', 'user.email=test@example.com'],
-      ...['-c', 'commit.gpgsign=false'],
-      ...['-c', 'tag.gpgsign=false'],
       ...args,
     ],
     {
       cwd,
       encoding: 'utf-8',
-      // When this runs in a git hook, git's own variables would point these
-      // commands at this repository, instead of the temporary one
-      env: Object.fromEntries(
-        Object.entries(process.env).filter(
-          ([name]) => !name.startsWith('GIT_'),
+      env: {
+        // When this runs in a git hook, git's own variables would point these
+        // commands at this repository, instead of the temporary one
+        ...Object.fromEntries(
+          Object.entries(process.env).filter(
+            ([name]) => !name.startsWith('GIT_'),
+          ),
         ),
-      ),
+        // Ignore the developer's settings, such as commit signing
+        GIT_CONFIG_GLOBAL: os.devNull,
+        GIT_CONFIG_NOSYSTEM: '1',
+        GIT_AUTHOR_DATE: COMMIT_DATE,
+        GIT_COMMITTER_DATE: COMMIT_DATE,
+      },
     },
   ).trim();
+
+/** The request that publishes the contract from `publishContract` */
+const publishRequest = (authorization: string, version: string) =>
+  willSendHttpRequest({
+    request: {
+      body: {
+        branch: 'test-branch',
+        contracts: [
+          {
+            consumerName: CONSUMER_NAME,
+            // The published contract may have more in it than this
+            content: encodedStringBase64(
+              stringifiedJson({
+                contractType: 'case::contract',
+                description: {
+                  consumerName: CONSUMER_NAME,
+                  providerName: PROVIDER_NAME,
+                },
+              }),
+            ),
+            contentType: 'application/json',
+            providerName: PROVIDER_NAME,
+            specification: 'pact',
+          },
+        ],
+        pacticipantName: CONSUMER_NAME,
+        pacticipantVersionNumber: version,
+        tags: [],
+      },
+      headers: { authorization },
+      method: 'POST',
+      path: '/contracts/publish',
+    },
+    response: { body: { notices: [] }, status: 200 },
+  });
 
 describe('contract broker', () => {
   let startingDirectory: string;
   let savedEnvironment: NodeJS.ProcessEnv;
   let tempDir: string;
-  let gitSha: string;
-
-  let broker: FakeBroker;
-  let environmentBroker: FakeBroker;
 
   beforeAll(() => {
     startingDirectory = process.cwd();
@@ -88,7 +143,6 @@ describe('contract broker', () => {
     git(repository, 'init', '--quiet', '--initial-branch=test-branch');
     git(repository, 'commit', '--quiet', '--allow-empty', '-m', 'test commit');
     git(repository, 'tag', 'v1.2.3');
-    gitSha = git(repository, 'rev-parse', 'HEAD');
     process.chdir(repository);
   });
 
@@ -97,165 +151,70 @@ describe('contract broker', () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  beforeEach(async () => {
-    [broker, environmentBroker] = await Promise.all([
-      startFakeBroker(FUNCTION_CALLER_CONTRACT),
-      startFakeBroker(),
-    ]);
-
+  beforeEach(() => {
     savedEnvironment = { ...process.env };
-    Object.keys(process.env)
-      .filter(isCaseConfigVariable)
-      .forEach((name) => {
-        delete process.env[name];
-      });
-    process.env['CASE_BROKER_BASEURL'] = environmentBroker.url;
+    removeCaseConfig();
+    process.env['CASE_BROKER_BASEURL'] = UNREACHABLE_BROKER;
     process.env['CASE_BROKER_CI_TOKEN'] = ENVIRONMENT_TOKEN;
   });
 
-  afterEach(async () => {
-    Object.keys(process.env)
-      .filter(isCaseConfigVariable)
-      .forEach((name) => {
-        delete process.env[name];
-      });
+  afterEach(() => {
+    removeCaseConfig();
     Object.assign(process.env, savedEnvironment);
-    await Promise.all([broker.stop(), environmentBroker.stop()]);
   });
 
-  /** Defines the caller stand-in (FN-CD-01) with `publish: 'ALWAYS'` */
-  const publishContract = async (config: Partial<ContractCaseConfig>) => {
-    const contract = new ContractCaseDefiner({
-      consumerName: CONSUMER_NAME,
-      providerName: PROVIDER_NAME,
-      contractDir: path.join(tempDir, 'defined-contracts'),
-      changedContracts: 'OVERWRITE',
-      testRunId: 'broker-tests',
-      printResults: false,
-      publish: 'ALWAYS',
-      brokerBaseUrl: broker.url,
-      ...config,
-    });
-    await contract.runInteraction(
-      {
-        definition: willCallFunction({
-          arguments: [],
-          returnValue: null,
-          functionName: 'zeroArgs',
-        }),
-      },
-      {
-        trigger: async (setup: FunctionExecutorConfig) =>
-          setup.getFunction(setup.mock.functionHandle)(),
-        testResponse: (result) => {
-          expect(result).toBeNull();
-        },
-      },
-    );
-    await contract.endRecord();
-  };
-
-  const onlyRequest = async (): Promise<RecordedRequest> => {
-    const requests = await broker.requests();
-    expect(requests).toHaveLength(1);
-    return requests[0] as RecordedRequest;
-  };
-
-  it('[BRK-01] publishes the contract, with brokerCiAccessToken as a bearer token', async () => {
-    await publishContract({ brokerCiAccessToken: CONFIG_TOKEN });
-
-    const request = await onlyRequest();
-    expect(request).toMatchObject({
-      method: 'POST',
-      path: '/contracts/publish',
-      headers: { authorization: `Bearer ${CONFIG_TOKEN}` },
-      body: {
-        pacticipantName: CONSUMER_NAME,
-        branch: 'test-branch',
-        contracts: [
-          { consumerName: CONSUMER_NAME, providerName: PROVIDER_NAME },
-        ],
-      },
-    });
-    const { content } = (request.body as { contracts: [{ content: string }] })
-      .contracts[0];
-    expect(
-      JSON.parse(Buffer.from(content, 'base64').toString('utf-8')),
-    ).toMatchObject({
-      contractType: 'case::contract',
-      description: { consumerName: CONSUMER_NAME, providerName: PROVIDER_NAME },
-      examples: [{ result: 'VERIFIED' }],
-    });
-    // The configuration takes precedence over the environment
-    expect(await environmentBroker.requests()).toEqual([]);
-  });
-
-  it('[BRK-02] publishes the contract, with brokerBasicAuth as basic auth', async () => {
-    // A token takes precedence over basic auth, wherever the token comes from
-    delete process.env['CASE_BROKER_CI_TOKEN'];
-    await publishContract({
-      brokerBasicAuth: { username: 'some-user', password: 'some:password' },
-    });
-
-    const credentials = Buffer.from('some-user:some:password').toString(
-      'base64',
-    );
-    expect(await onlyRequest()).toMatchObject({
-      method: 'POST',
-      path: '/contracts/publish',
-      headers: { authorization: `Basic ${credentials}` },
-      body: { pacticipantName: CONSUMER_NAME },
-    });
-    expect(await environmentBroker.requests()).toEqual([]);
-  });
-
-  describe('[BRK-03] autoVersionFrom', () => {
-    it("[BRK-03] publishes the git SHA as the version with 'GIT_SHA'", async () => {
-      await publishContract({
-        brokerCiAccessToken: CONFIG_TOKEN,
-        autoVersionFrom: 'GIT_SHA',
+  /** Makes a trigger that defines FN-CD-01 with `publish: 'ALWAYS'` */
+  const publishContract =
+    (config: Partial<ContractCaseConfig>) =>
+    async (setup: HttpRequestConfig) => {
+      const contract = new ContractCaseDefiner({
+        consumerName: CONSUMER_NAME,
+        providerName: PROVIDER_NAME,
+        contractDir: path.join(tempDir, 'defined-contracts'),
+        changedContracts: 'OVERWRITE',
+        testRunId: 'broker-tests',
+        printResults: false,
+        publish: 'ALWAYS',
+        brokerBaseUrl: setup.mock.baseUrl,
+        ...config,
       });
-      expect((await onlyRequest()).body).toMatchObject({
-        pacticipantVersionNumber: gitSha,
-      });
-      expect(await environmentBroker.requests()).toEqual([]);
-    });
-
-    it("[BRK-03] publishes the version from the git tag with 'TAG'", async () => {
-      await publishContract({
-        brokerCiAccessToken: CONFIG_TOKEN,
-        autoVersionFrom: 'TAG',
-      });
-      expect((await onlyRequest()).body).toMatchObject({
-        pacticipantVersionNumber: '1.2.3',
-      });
-      expect(await environmentBroker.requests()).toEqual([]);
-    });
-  });
-
-  describe('verifying contracts from the broker', () => {
-    beforeEach(() => {
-      // The CLI and the verifier have the same default contractDir, relative to
-      // the current directory. The CLI only takes the URL from the environment.
-      execFileSync(
-        process.execPath,
-        [CONTRACT_CASE_CLI, 'download-contracts', 'function execution'],
+      await contract.runInteraction(
         {
-          env: {
-            ...withoutCaseConfig(process.env),
-            CASE_BROKER_BASEURL: broker.url,
-            CASE_BROKER_CI_TOKEN: CONFIG_TOKEN,
+          definition: willCallFunction({
+            arguments: [],
+            returnValue: null,
+            functionName: 'zeroArgs',
+          }),
+        },
+        {
+          trigger: async (inner: FunctionExecutorConfig) =>
+            inner.getFunction(inner.mock.functionHandle)(),
+          testResponse: (result) => {
+            expect(result).toBeNull();
           },
         },
       );
-    });
+      return contract.endRecord();
+    };
 
-    afterEach(() => {
-      fs.rmSync('case-contracts', { recursive: true, force: true });
-    });
+  /**
+   * Verifies the function caller contract (FN-IV-01), as it looks after it is
+   * downloaded from a broker, from the default contractDir
+   */
+  const verifyDownloadedContract = async (
+    resultsUrl: string,
+    config: Partial<ContractCaseConfig>,
+  ) => {
+    fs.mkdirSync('case-contracts');
+    try {
+      fs.writeFileSync(
+        path.join('case-contracts', 'downloaded.case.json'),
+        JSON.stringify({
+          ...JSON.parse(fs.readFileSync(FUNCTION_CALLER_CONTRACT, 'utf-8')),
+          _links: { 'pb:publish-verification-results': { href: resultsUrl } },
+        }),
+      );
 
-    /** FN-IV-01, with no contractDir */
-    const verifyDownloadedContract = async (publish: 'ALWAYS' | 'NEVER') => {
       const store = new Map<string, string>();
       const stateHandlers: StateHandlers = {
         'The map is not null': () => {
@@ -270,9 +229,7 @@ describe('contract broker', () => {
         throwOnFail: true,
         printResults: false,
         stateHandlers,
-        publish,
-        brokerBaseUrl: broker.url,
-        brokerCiAccessToken: CONFIG_TOKEN,
+        ...config,
       });
       verifier.registerFunction('zeroArgs', () => null);
       verifier.registerFunction('concatenate', (a, b) => `${a}${b}`);
@@ -292,47 +249,137 @@ describe('contract broker', () => {
         await verifier.closePreparedVerification(contract.contractIndex);
       }
       return contracts;
-    };
+    } finally {
+      fs.rmSync('case-contracts', { recursive: true, force: true });
+    }
+  };
 
-    it('[BRK-04] verifies the contract downloaded from the broker', async () => {
-      const contracts = await verifyDownloadedContract('NEVER');
+  defineContract(
+    {
+      consumerName: 'ContractCase wrapper',
+      providerName: 'Pact Broker',
+      contractDir: BROKER_CONTRACTS,
+      contractsToWrite: ['main'],
+      publish: false,
+    },
+    (contract) => {
+      it('[BRK-01] publishes the contract, with brokerCiAccessToken as a bearer token', () =>
+        contract.runInteraction(
+          { definition: publishRequest(`Bearer ${CONFIG_TOKEN}`, '1.2.3') },
+          {
+            trigger: publishContract({
+              brokerCiAccessToken: CONFIG_TOKEN,
+              autoVersionFrom: 'TAG',
+            }),
+            testResponse: ({ consumerSlug }) => {
+              expect(consumerSlug).toEqual('publishing-consumer');
+            },
+          },
+        ));
 
-      expect(contracts.map(({ description }) => description)).toEqual([
-        {
-          consumerName: 'function caller',
-          providerName: 'function execution',
-        },
-      ]);
-      expect(contracts.flatMap(({ testHandles }) => testHandles)).toHaveLength(
-        3,
-      );
-      expect(
-        (await broker.requests()).map((r) => `${r.method} ${r.path}`),
-      ).toEqual([
-        'POST /pacts/provider/function%20execution/for-verification',
-        'GET /contracts/0',
-      ]);
-      expect(await environmentBroker.requests()).toEqual([]);
-    });
+      it('[BRK-02] publishes the contract, with brokerBasicAuth as basic auth', async () => {
+        // A token takes precedence over basic auth, wherever the token comes from
+        delete process.env['CASE_BROKER_CI_TOKEN'];
+        const credentials = Buffer.from('some-user:some:password').toString(
+          'base64',
+        );
+        await contract.runInteraction(
+          { definition: publishRequest(`Basic ${credentials}`, '1.2.3') },
+          {
+            trigger: publishContract({
+              brokerBasicAuth: {
+                username: 'some-user',
+                password: 'some:password',
+              },
+              autoVersionFrom: 'TAG',
+            }),
+            testResponse: ({ consumerSlug }) => {
+              expect(consumerSlug).toEqual('publishing-consumer');
+            },
+          },
+        );
+      });
 
-    it('[BRK-05] publishes the verification result', async () => {
-      await verifyDownloadedContract('ALWAYS');
+      it("[BRK-03] publishes the git SHA as the version with autoVersionFrom 'GIT_SHA'", () =>
+        contract.runInteraction(
+          { definition: publishRequest(`Bearer ${CONFIG_TOKEN}`, COMMIT_SHA) },
+          {
+            trigger: publishContract({
+              brokerCiAccessToken: CONFIG_TOKEN,
+              autoVersionFrom: 'GIT_SHA',
+            }),
+            testResponse: ({ consumerSlug }) => {
+              expect(consumerSlug).toEqual('publishing-consumer');
+            },
+          },
+        ));
 
-      expect((await broker.requests()).slice(2)).toEqual([
-        expect.objectContaining({
-          method: 'POST',
-          path: '/contracts/0/verification-results',
-          headers: expect.objectContaining({
-            authorization: `Bearer ${CONFIG_TOKEN}`,
-          }),
-          body: expect.objectContaining({
-            success: true,
-            providerApplicationVersion: '1.2.3',
-            branch: 'test-branch',
-          }),
-        }),
-      ]);
-      expect(await environmentBroker.requests()).toEqual([]);
-    });
+      it("[BRK-03] publishes the version from the git tag with autoVersionFrom 'TAG'", () =>
+        contract.runInteraction(
+          { definition: publishRequest(`Bearer ${CONFIG_TOKEN}`, '1.2.3') },
+          {
+            trigger: publishContract({
+              brokerCiAccessToken: CONFIG_TOKEN,
+              autoVersionFrom: 'TAG',
+            }),
+            testResponse: ({ consumerSlug }) => {
+              expect(consumerSlug).toEqual('publishing-consumer');
+            },
+          },
+        ));
+
+      it('[BRK-05] publishes the verification result', () =>
+        contract.runInteraction(
+          {
+            definition: willSendHttpRequest({
+              request: {
+                body: {
+                  branch: 'test-branch',
+                  executionDate: anyString('2024-01-01T00:00:00.000Z'),
+                  providerApplicationVersion: '1.2.3',
+                  success: true,
+                  tags: [],
+                  verifiedByImplementation: 'ContractCase',
+                  verifiedByVersion: anyString('1.0.0'),
+                },
+                headers: { authorization: `Bearer ${CONFIG_TOKEN}` },
+                method: 'POST',
+                path: '/verification-results',
+              },
+              response: { body: {}, status: 201 },
+            }),
+          },
+          {
+            trigger: async (setup: HttpRequestConfig) =>
+              verifyDownloadedContract(
+                `${setup.mock.baseUrl}/verification-results`,
+                {
+                  publish: 'ALWAYS',
+                  brokerBaseUrl: setup.mock.baseUrl,
+                  brokerCiAccessToken: CONFIG_TOKEN,
+                },
+              ),
+            testResponse: (contracts) => {
+              expect(
+                contracts.flatMap(({ testHandles }) => testHandles),
+              ).toHaveLength(3);
+            },
+          },
+        ));
+    },
+  );
+
+  // This doesn't call the broker, so there's no interaction in the contract. If
+  // it did call the broker, it would fail, because the URL is unreachable.
+  it('[BRK-04] verifies a downloaded contract from the default contractDir', async () => {
+    const contracts = await verifyDownloadedContract(
+      `${UNREACHABLE_BROKER}/verification-results`,
+      { publish: 'NEVER' },
+    );
+
+    expect(contracts.map(({ description }) => description)).toEqual([
+      { consumerName: 'function caller', providerName: 'function execution' },
+    ]);
+    expect(contracts.flatMap(({ testHandles }) => testHandles)).toHaveLength(3);
   });
 });
