@@ -1,0 +1,74 @@
+{
+  "contractType": "case::contract",
+  "description": {
+    "consumerName": "function caller",
+    "providerName": "function execution"
+  },
+  "metadata": {
+    "_case": {
+      "version": "case-internal-tests",
+      "hash": "abd162e1cc89cf4f9a37ddc1cba7c23c586cae2212badb0e67bd8e3acfd3f186"
+    }
+  },
+  "matcherLookup": {
+    "matcher:returns \"bar\"": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": "bar"
+    },
+    "matcher:An invocation of keyValueStore( \"foo\" )": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": [
+        "foo"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "states": [
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "The map is not null"
+        },
+        {
+          "_case:state:type": "_case:NamedState",
+          "stateName": "The key 'foo' is set to 'bar'"
+        }
+      ],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "type": "_case:MockFunctionCaller",
+            "stateVariables": "state",
+            "triggers": "generated"
+          },
+          "write": {
+            "type": "_case:MockFunctionExecution",
+            "stateVariables": "default",
+            "triggers": "provided"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of keyValueStore( \"foo\" )",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": [
+              "foo"
+            ]
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns \"bar\"",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": "bar"
+          }
+        },
+        "functionName": "keyValueStore"
+      },
+      "result": "VERIFIED"
+    }
+  ]
+}

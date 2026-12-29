@@ -1,0 +1,510 @@
+{
+  "contractType": "case::contract",
+  "description": {
+    "consumerName": "ContractCase Java wrapper",
+    "providerName": "Pact Broker"
+  },
+  "metadata": {
+    "_case": {
+      "version": "case-internal-tests",
+      "hash": "0f76c5595e1d690de58bec2d5242e1a3749c4c8fbd97be1c34a7a3e63a333e4a"
+    }
+  },
+  "matcherLookup": {
+    "matcher:returns a (200) response with body an object shaped like {notices: an array shaped like [] / an array of length min: 0, max: 0;}": {
+      "_case:matcher:type": "_case:HttpResponseMatcher",
+      "body": {
+        "notices": []
+      },
+      "status": 200
+    },
+    "matcher:an http \"POST\" request to \"/contracts/publish\" with the following headers an object shaped like {authorization: \"Bearer made-up-token-from-config\"} and body an object shaped like {branch: \"test-branch\",contracts: an array shaped like [an object shaped like {consumerName: \"publishing consumer\",content: base64 encoded string 'json stringified 'an object shaped like {contractType: \"case::contract\",description: an object shaped like {consumerName: \"publishing consumer\",providerName: \"publishing provider\"}}'',contentType: \"application/json\",providerName: \"publishing provider\",specification: \"pact\"}] / an array of length min: 1, max: 1;,pacticipantName: \"publishing consumer\",pacticipantVersionNumber: \"1.2.3\",tags: an array shaped like [] / an array of length min: 0, max: 0;}": {
+      "_case:matcher:type": "_case:HttpRequestMatcher",
+      "body": {
+        "branch": "test-branch",
+        "contracts": [
+          {
+            "consumerName": "publishing consumer",
+            "content": {
+              "_case:matcher:child": {
+                "_case:matcher:child": {
+                  "contractType": "case::contract",
+                  "description": {
+                    "consumerName": "publishing consumer",
+                    "providerName": "publishing provider"
+                  }
+                },
+                "_case:matcher:resolvesTo": "string",
+                "_case:matcher:type": "_case:JsonEncoded"
+              },
+              "_case:matcher:resolvesTo": "string",
+              "_case:matcher:type": "_case:Base64Encoded"
+            },
+            "contentType": "application/json",
+            "providerName": "publishing provider",
+            "specification": "pact"
+          }
+        ],
+        "pacticipantName": "publishing consumer",
+        "pacticipantVersionNumber": "1.2.3",
+        "tags": []
+      },
+      "headers": {
+        "authorization": "Bearer made-up-token-from-config"
+      },
+      "method": "POST",
+      "path": "/contracts/publish"
+    },
+    "matcher:an http \"POST\" request to \"/contracts/publish\" with the following headers an object shaped like {authorization: \"Basic c29tZS11c2VyOnNvbWU6cGFzc3dvcmQ=\"} and body an object shaped like {branch: \"test-branch\",contracts: an array shaped like [an object shaped like {consumerName: \"publishing consumer\",content: base64 encoded string 'json stringified 'an object shaped like {contractType: \"case::contract\",description: an object shaped like {consumerName: \"publishing consumer\",providerName: \"publishing provider\"}}'',contentType: \"application/json\",providerName: \"publishing provider\",specification: \"pact\"}] / an array of length min: 1, max: 1;,pacticipantName: \"publishing consumer\",pacticipantVersionNumber: \"1.2.3\",tags: an array shaped like [] / an array of length min: 0, max: 0;}": {
+      "_case:matcher:type": "_case:HttpRequestMatcher",
+      "body": {
+        "branch": "test-branch",
+        "contracts": [
+          {
+            "consumerName": "publishing consumer",
+            "content": {
+              "_case:matcher:child": {
+                "_case:matcher:child": {
+                  "contractType": "case::contract",
+                  "description": {
+                    "consumerName": "publishing consumer",
+                    "providerName": "publishing provider"
+                  }
+                },
+                "_case:matcher:resolvesTo": "string",
+                "_case:matcher:type": "_case:JsonEncoded"
+              },
+              "_case:matcher:resolvesTo": "string",
+              "_case:matcher:type": "_case:Base64Encoded"
+            },
+            "contentType": "application/json",
+            "providerName": "publishing provider",
+            "specification": "pact"
+          }
+        ],
+        "pacticipantName": "publishing consumer",
+        "pacticipantVersionNumber": "1.2.3",
+        "tags": []
+      },
+      "headers": {
+        "authorization": "Basic c29tZS11c2VyOnNvbWU6cGFzc3dvcmQ="
+      },
+      "method": "POST",
+      "path": "/contracts/publish"
+    },
+    "matcher:an http \"POST\" request to \"/contracts/publish\" with the following headers an object shaped like {authorization: \"Bearer made-up-token-from-config\"} and body an object shaped like {branch: \"test-branch\",contracts: an array shaped like [an object shaped like {consumerName: \"publishing consumer\",content: base64 encoded string 'json stringified 'an object shaped like {contractType: \"case::contract\",description: an object shaped like {consumerName: \"publishing consumer\",providerName: \"publishing provider\"}}'',contentType: \"application/json\",providerName: \"publishing provider\",specification: \"pact\"}] / an array of length min: 1, max: 1;,pacticipantName: \"publishing consumer\",pacticipantVersionNumber: \"9a6b6f0f7cbdce3a65b89290149623c664755ca3\",tags: an array shaped like [] / an array of length min: 0, max: 0;}": {
+      "_case:matcher:type": "_case:HttpRequestMatcher",
+      "body": {
+        "branch": "test-branch",
+        "contracts": [
+          {
+            "consumerName": "publishing consumer",
+            "content": {
+              "_case:matcher:child": {
+                "_case:matcher:child": {
+                  "contractType": "case::contract",
+                  "description": {
+                    "consumerName": "publishing consumer",
+                    "providerName": "publishing provider"
+                  }
+                },
+                "_case:matcher:resolvesTo": "string",
+                "_case:matcher:type": "_case:JsonEncoded"
+              },
+              "_case:matcher:resolvesTo": "string",
+              "_case:matcher:type": "_case:Base64Encoded"
+            },
+            "contentType": "application/json",
+            "providerName": "publishing provider",
+            "specification": "pact"
+          }
+        ],
+        "pacticipantName": "publishing consumer",
+        "pacticipantVersionNumber": "9a6b6f0f7cbdce3a65b89290149623c664755ca3",
+        "tags": []
+      },
+      "headers": {
+        "authorization": "Bearer made-up-token-from-config"
+      },
+      "method": "POST",
+      "path": "/contracts/publish"
+    },
+    "matcher:returns a (201) response with body an object shaped like {}": {
+      "_case:matcher:type": "_case:HttpResponseMatcher",
+      "body": {},
+      "status": 201
+    },
+    "matcher:an http \"POST\" request to \"/verification-results\" with the following headers an object shaped like {authorization: \"Bearer made-up-token-from-config\"} and body an object shaped like {branch: \"test-branch\",executionDate: <any string>,providerApplicationVersion: \"1.2.3\",success: true,tags: an array shaped like [] / an array of length min: 0, max: 0;,verifiedByImplementation: \"ContractCase\",verifiedByVersion: <any string>}": {
+      "_case:matcher:type": "_case:HttpRequestMatcher",
+      "body": {
+        "branch": "test-branch",
+        "executionDate": {
+          "_case:context:matchBy": "type",
+          "_case:matcher:example": "2024-01-01T00:00:00.000Z",
+          "_case:matcher:resolvesTo": "string",
+          "_case:matcher:type": "_case:MatchString"
+        },
+        "providerApplicationVersion": "1.2.3",
+        "success": true,
+        "tags": [],
+        "verifiedByImplementation": "ContractCase",
+        "verifiedByVersion": {
+          "_case:context:matchBy": "type",
+          "_case:matcher:example": "1.0.0",
+          "_case:matcher:resolvesTo": "string",
+          "_case:matcher:type": "_case:MatchString"
+        }
+      },
+      "headers": {
+        "authorization": "Bearer made-up-token-from-config"
+      },
+      "method": "POST",
+      "path": "/verification-results"
+    }
+  },
+  "examples": [
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpServer",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockHttpClient"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockHttpServer"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"POST\" request to \"/contracts/publish\" with the following headers an object shaped like {authorization: \"Bearer made-up-token-from-config\"} and body an object shaped like {branch: \"test-branch\",contracts: an array shaped like [an object shaped like {consumerName: \"publishing consumer\",content: base64 encoded string 'json stringified 'an object shaped like {contractType: \"case::contract\",description: an object shaped like {consumerName: \"publishing consumer\",providerName: \"publishing provider\"}}'',contentType: \"application/json\",providerName: \"publishing provider\",specification: \"pact\"}] / an array of length min: 1, max: 1;,pacticipantName: \"publishing consumer\",pacticipantVersionNumber: \"1.2.3\",tags: an array shaped like [] / an array of length min: 0, max: 0;}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpRequestMatcher",
+            "body": {
+              "branch": "test-branch",
+              "contracts": [
+                {
+                  "consumerName": "publishing consumer",
+                  "content": {
+                    "_case:matcher:child": {
+                      "_case:matcher:child": {
+                        "contractType": "case::contract",
+                        "description": {
+                          "consumerName": "publishing consumer",
+                          "providerName": "publishing provider"
+                        }
+                      },
+                      "_case:matcher:resolvesTo": "string",
+                      "_case:matcher:type": "_case:JsonEncoded"
+                    },
+                    "_case:matcher:resolvesTo": "string",
+                    "_case:matcher:type": "_case:Base64Encoded"
+                  },
+                  "contentType": "application/json",
+                  "providerName": "publishing provider",
+                  "specification": "pact"
+                }
+              ],
+              "pacticipantName": "publishing consumer",
+              "pacticipantVersionNumber": "1.2.3",
+              "tags": []
+            },
+            "headers": {
+              "authorization": "Bearer made-up-token-from-config"
+            },
+            "method": "POST",
+            "path": "/contracts/publish"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (200) response with body an object shaped like {notices: an array shaped like [] / an array of length min: 0, max: 0;}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpResponseMatcher",
+            "body": {
+              "notices": []
+            },
+            "status": 200
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpServer",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockHttpClient"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockHttpServer"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"POST\" request to \"/contracts/publish\" with the following headers an object shaped like {authorization: \"Basic c29tZS11c2VyOnNvbWU6cGFzc3dvcmQ=\"} and body an object shaped like {branch: \"test-branch\",contracts: an array shaped like [an object shaped like {consumerName: \"publishing consumer\",content: base64 encoded string 'json stringified 'an object shaped like {contractType: \"case::contract\",description: an object shaped like {consumerName: \"publishing consumer\",providerName: \"publishing provider\"}}'',contentType: \"application/json\",providerName: \"publishing provider\",specification: \"pact\"}] / an array of length min: 1, max: 1;,pacticipantName: \"publishing consumer\",pacticipantVersionNumber: \"1.2.3\",tags: an array shaped like [] / an array of length min: 0, max: 0;}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpRequestMatcher",
+            "body": {
+              "branch": "test-branch",
+              "contracts": [
+                {
+                  "consumerName": "publishing consumer",
+                  "content": {
+                    "_case:matcher:child": {
+                      "_case:matcher:child": {
+                        "contractType": "case::contract",
+                        "description": {
+                          "consumerName": "publishing consumer",
+                          "providerName": "publishing provider"
+                        }
+                      },
+                      "_case:matcher:resolvesTo": "string",
+                      "_case:matcher:type": "_case:JsonEncoded"
+                    },
+                    "_case:matcher:resolvesTo": "string",
+                    "_case:matcher:type": "_case:Base64Encoded"
+                  },
+                  "contentType": "application/json",
+                  "providerName": "publishing provider",
+                  "specification": "pact"
+                }
+              ],
+              "pacticipantName": "publishing consumer",
+              "pacticipantVersionNumber": "1.2.3",
+              "tags": []
+            },
+            "headers": {
+              "authorization": "Basic c29tZS11c2VyOnNvbWU6cGFzc3dvcmQ="
+            },
+            "method": "POST",
+            "path": "/contracts/publish"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (200) response with body an object shaped like {notices: an array shaped like [] / an array of length min: 0, max: 0;}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpResponseMatcher",
+            "body": {
+              "notices": []
+            },
+            "status": 200
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpServer",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockHttpClient"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockHttpServer"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"POST\" request to \"/contracts/publish\" with the following headers an object shaped like {authorization: \"Bearer made-up-token-from-config\"} and body an object shaped like {branch: \"test-branch\",contracts: an array shaped like [an object shaped like {consumerName: \"publishing consumer\",content: base64 encoded string 'json stringified 'an object shaped like {contractType: \"case::contract\",description: an object shaped like {consumerName: \"publishing consumer\",providerName: \"publishing provider\"}}'',contentType: \"application/json\",providerName: \"publishing provider\",specification: \"pact\"}] / an array of length min: 1, max: 1;,pacticipantName: \"publishing consumer\",pacticipantVersionNumber: \"9a6b6f0f7cbdce3a65b89290149623c664755ca3\",tags: an array shaped like [] / an array of length min: 0, max: 0;}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpRequestMatcher",
+            "body": {
+              "branch": "test-branch",
+              "contracts": [
+                {
+                  "consumerName": "publishing consumer",
+                  "content": {
+                    "_case:matcher:child": {
+                      "_case:matcher:child": {
+                        "contractType": "case::contract",
+                        "description": {
+                          "consumerName": "publishing consumer",
+                          "providerName": "publishing provider"
+                        }
+                      },
+                      "_case:matcher:resolvesTo": "string",
+                      "_case:matcher:type": "_case:JsonEncoded"
+                    },
+                    "_case:matcher:resolvesTo": "string",
+                    "_case:matcher:type": "_case:Base64Encoded"
+                  },
+                  "contentType": "application/json",
+                  "providerName": "publishing provider",
+                  "specification": "pact"
+                }
+              ],
+              "pacticipantName": "publishing consumer",
+              "pacticipantVersionNumber": "9a6b6f0f7cbdce3a65b89290149623c664755ca3",
+              "tags": []
+            },
+            "headers": {
+              "authorization": "Bearer made-up-token-from-config"
+            },
+            "method": "POST",
+            "path": "/contracts/publish"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (200) response with body an object shaped like {notices: an array shaped like [] / an array of length min: 0, max: 0;}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpResponseMatcher",
+            "body": {
+              "notices": []
+            },
+            "status": 200
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpServer",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockHttpClient"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockHttpServer"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"POST\" request to \"/contracts/publish\" with the following headers an object shaped like {authorization: \"Bearer made-up-token-from-config\"} and body an object shaped like {branch: \"test-branch\",contracts: an array shaped like [an object shaped like {consumerName: \"publishing consumer\",content: base64 encoded string 'json stringified 'an object shaped like {contractType: \"case::contract\",description: an object shaped like {consumerName: \"publishing consumer\",providerName: \"publishing provider\"}}'',contentType: \"application/json\",providerName: \"publishing provider\",specification: \"pact\"}] / an array of length min: 1, max: 1;,pacticipantName: \"publishing consumer\",pacticipantVersionNumber: \"1.2.3\",tags: an array shaped like [] / an array of length min: 0, max: 0;}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpRequestMatcher",
+            "body": {
+              "branch": "test-branch",
+              "contracts": [
+                {
+                  "consumerName": "publishing consumer",
+                  "content": {
+                    "_case:matcher:child": {
+                      "_case:matcher:child": {
+                        "contractType": "case::contract",
+                        "description": {
+                          "consumerName": "publishing consumer",
+                          "providerName": "publishing provider"
+                        }
+                      },
+                      "_case:matcher:resolvesTo": "string",
+                      "_case:matcher:type": "_case:JsonEncoded"
+                    },
+                    "_case:matcher:resolvesTo": "string",
+                    "_case:matcher:type": "_case:Base64Encoded"
+                  },
+                  "contentType": "application/json",
+                  "providerName": "publishing provider",
+                  "specification": "pact"
+                }
+              ],
+              "pacticipantName": "publishing consumer",
+              "pacticipantVersionNumber": "1.2.3",
+              "tags": []
+            },
+            "headers": {
+              "authorization": "Bearer made-up-token-from-config"
+            },
+            "method": "POST",
+            "path": "/contracts/publish"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (200) response with body an object shaped like {notices: an array shaped like [] / an array of length min: 0, max: 0;}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpResponseMatcher",
+            "body": {
+              "notices": []
+            },
+            "status": 200
+          }
+        }
+      },
+      "result": "VERIFIED"
+    },
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockHttpServer",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockHttpClient"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockHttpServer"
+          }
+        },
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "an http \"POST\" request to \"/verification-results\" with the following headers an object shaped like {authorization: \"Bearer made-up-token-from-config\"} and body an object shaped like {branch: \"test-branch\",executionDate: <any string>,providerApplicationVersion: \"1.2.3\",success: true,tags: an array shaped like [] / an array of length min: 0, max: 0;,verifiedByImplementation: \"ContractCase\",verifiedByVersion: <any string>}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpRequestMatcher",
+            "body": {
+              "branch": "test-branch",
+              "executionDate": {
+                "_case:context:matchBy": "type",
+                "_case:matcher:example": "2024-01-01T00:00:00.000Z",
+                "_case:matcher:resolvesTo": "string",
+                "_case:matcher:type": "_case:MatchString"
+              },
+              "providerApplicationVersion": "1.2.3",
+              "success": true,
+              "tags": [],
+              "verifiedByImplementation": "ContractCase",
+              "verifiedByVersion": {
+                "_case:context:matchBy": "type",
+                "_case:matcher:example": "1.0.0",
+                "_case:matcher:resolvesTo": "string",
+                "_case:matcher:type": "_case:MatchString"
+              }
+            },
+            "headers": {
+              "authorization": "Bearer made-up-token-from-config"
+            },
+            "method": "POST",
+            "path": "/verification-results"
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns a (201) response with body an object shaped like {}",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:HttpResponseMatcher",
+            "body": {},
+            "status": 201
+          }
+        }
+      },
+      "result": "VERIFIED"
+    }
+  ]
+}

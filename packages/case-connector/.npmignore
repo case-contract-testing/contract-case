@@ -15,3 +15,6 @@ tsconfig.json
 !.jsii.gz
 
 coverage
+
+# Exclude fixtures shared by the tests of the language wrappers
+test-fixtures/

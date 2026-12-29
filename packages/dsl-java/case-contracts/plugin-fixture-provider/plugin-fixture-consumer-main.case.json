@@ -1,0 +1,65 @@
+{
+  "contractType": "case::contract",
+  "description": {
+    "consumerName": "plugin fixture consumer",
+    "providerName": "plugin fixture provider"
+  },
+  "metadata": {
+    "_case": {
+      "version": "case-internal-tests",
+      "hash": "339ab45484ff2d928ae23dae752c817191a2868473dffd724b1285d769477012"
+    }
+  },
+  "matcherLookup": {
+    "matcher:returns test fixture default-export": {
+      "_case:matcher:type": "_case:FunctionResultMatcher",
+      "success": {
+        "_case:matcher:type": "test-fixture:default-export:Matcher"
+      }
+    },
+    "matcher:An invocation of returnsPluginMatchedValue()": {
+      "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+      "arguments": []
+    }
+  },
+  "examples": [
+    {
+      "states": [],
+      "mock": {
+        "_case:mock:type": "_case:MockFunctionExecution",
+        "_case:run:context:setup": {
+          "read": {
+            "stateVariables": "state",
+            "triggers": "generated",
+            "type": "_case:MockFunctionCaller"
+          },
+          "write": {
+            "stateVariables": "default",
+            "triggers": "provided",
+            "type": "_case:MockFunctionExecution"
+          }
+        },
+        "functionName": "returnsPluginMatchedValue",
+        "request": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "An invocation of returnsPluginMatchedValue()",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionArgumentsMatcher",
+            "arguments": []
+          }
+        },
+        "response": {
+          "_case:matcher:type": "_case:Lookup",
+          "_case:matcher:uniqueName": "returns test fixture default-export",
+          "_case:matcher:child": {
+            "_case:matcher:type": "_case:FunctionResultMatcher",
+            "success": {
+              "_case:matcher:type": "test-fixture:default-export:Matcher"
+            }
+          }
+        }
+      },
+      "result": "VERIFIED"
+    }
+  ]
+}

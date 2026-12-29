@@ -1,5 +1,6 @@
 .github/
 .vscode/
+broker-contracts/
 case-contracts/
 ci/
 coverage/
@@ -7,6 +8,8 @@ coverage-verify
 example/
 src/
 temp-contracts/
+verifier-fixture-contracts/
+single-case-contracts/
 
 .eslintrc.json
 .gitattributes

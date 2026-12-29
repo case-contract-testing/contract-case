@@ -665,7 +665,7 @@ spec files is a known smell, not a pattern to follow.
 
 - `foo.spec.ts` — colocated unit/integration test.
 - `index.<feature>.spec.ts` — feature-scoped suites at a package root
-  (`index.http.client.define.spec.ts`).
+  (`index.http-cd.define.spec.ts`).
 - `*.spec.verify.ts` — verification-side counterpart of a definition suite.
 - `*.spec-norun.ts` — executable documentation examples, compiled but not run
   in the normal test target.
