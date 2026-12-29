@@ -17,7 +17,8 @@ import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureCont
  * <p>
  * Exits with 0 if everything succeeded. Arguments:
  * <ul>
- *   <li><code>define &lt;brokerUrl&gt; &lt;contractDir&gt; token|basic [autoVersionFrom]</code></li>
+ *   <li><code>define &lt;brokerUrl&gt; &lt;contractDir&gt; token|basic
+ *   &lt;autoVersionFrom&gt;</code></li>
  *   <li><code>verify &lt;brokerUrl&gt; &lt;publish&gt;</code></li>
  * </ul>
  */
@@ -62,14 +63,12 @@ public final class BrokerChild {
         .changedContracts(ChangedContractsBehaviour.OVERWRITE)
         .printResults(false)
         .publish(PublishType.ALWAYS)
-        .brokerBaseUrl(args[1]);
+        .brokerBaseUrl(args[1])
+        .autoVersionFrom(AutoVersionFrom.valueOf(args[4]));
     if (args[3].equals("basic")) {
       config.brokerBasicAuth(new BrokerBasicAuthCredentials(USERNAME, PASSWORD));
     } else {
       config.brokerCiAccessToken(TOKEN);
-    }
-    if (args.length > 4) {
-      config.autoVersionFrom(AutoVersionFrom.valueOf(args[4]));
     }
     var contract = new ContractDefiner(config.build());
     ConfigTestInteractions.runZeroArgs(contract);

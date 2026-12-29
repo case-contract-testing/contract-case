@@ -2,8 +2,21 @@ package io.contract_testing.contractcase.test.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.contract_testing.contractcase.ContractDefiner;
+import io.contract_testing.contractcase.InteractionDefinition;
+import io.contract_testing.contractcase.configuration.ContractCaseConfig.ContractCaseConfigBuilder;
+import io.contract_testing.contractcase.configuration.ContractToWrite;
+import io.contract_testing.contractcase.configuration.IndividualSuccessTestConfig.IndividualSuccessTestConfigBuilder;
+import io.contract_testing.contractcase.configuration.PublishType;
+import io.contract_testing.contractcase.dsl.interactions.http.WillSendHttpRequest;
+import io.contract_testing.contractcase.dsl.matchers.http.HttpRequest;
+import io.contract_testing.contractcase.dsl.matchers.http.HttpResponse;
+import io.contract_testing.contractcase.dsl.matchers.modifiers.ShapedLike;
+import io.contract_testing.contractcase.dsl.matchers.strings.AnyString;
+import io.contract_testing.contractcase.dsl.matchers.strings.Base64Encoded;
+import io.contract_testing.contractcase.dsl.matchers.strings.StringifiedJson;
 import io.contract_testing.contractcase.test.verifierfixture.VerifierFixtureContractsDefineTest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -11,31 +24,42 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
-import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Tests publishing to, and downloading from, a contract broker.
+ * Tests publishing to a contract broker, and verifying a contract that was downloaded from one.
+ * <p>
+ * These are contract tests: ContractCase plays the broker, and each trigger runs a definer or
+ * verifier that publishes to the mock. The contract is in <code>broker-contracts/</code>, and is
+ * the same for every language wrapper. To regenerate it after changing an interaction here, run
+ * this test once with the environment variable <code>CASE_changedContracts=OVERWRITE</code>, and
+ * commit the result.
  * <p>
  * These tests publish, so they must never be able to reach a real broker, even when CI's
- * <code>CASE_BROKER_*</code> variables are set. So:
- * <ul>
- *   <li>they always configure the fake broker's URL and made-up credentials, and</li>
- *   <li>they run {@link BrokerChild} in a separate JVM, where the environment's broker is replaced
- *   with a second fake broker, which must never receive anything.</li>
- * </ul>
+ * <code>CASE_BROKER_*</code> variables are set. So the code that publishes is in
+ * {@link BrokerChild}, which runs in a separate JVM where the environment's broker is replaced with
+ * one that can't be reached. This also proves that configuration takes precedence over the
+ * environment.
+ * <p>
  * The separate JVM also lets them run in a git repository that has a known version. The published
  * version comes from the git repository in the current directory, and CI's checkout might have no
  * tags.
  */
+// The order of the tests is the order of the examples in the contract
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class BrokerTest {
 
   private static final Path FUNCTION_CALLER_CONTRACT = Path.of(
@@ -44,239 +68,278 @@ public class BrokerTest {
       slug(VerifierFixtureContractsDefineTest.FC_CONSUMER) + "-main.case.json"
   ).toAbsolutePath();
 
-  private static final Path CONTRACT_CASE_CLI = Path.of(
-      "..", "contract-case-cli", "dist", "bin", "ContractCase.js"
-  ).toAbsolutePath().normalize();
+  /**
+   * The default <code>contractDir</code>, relative to the current directory
+   */
+  private static final String DEFAULT_CONTRACT_DIR = "case-contracts";
 
-  private static final String ENVIRONMENT_TOKEN = "made-up-token-from-environment";
+  private static final String UNREACHABLE_BROKER = "http://127.0.0.1:1";
+
+  private static final Map<String, String> ENVIRONMENT_WITH_TOKEN = Map.of(
+      "CASE_BROKER_BASEURL", UNREACHABLE_BROKER,
+      "CASE_BROKER_CI_TOKEN", "made-up-token-from-environment");
+
+  private static final Map<String, String> ENVIRONMENT_WITHOUT_TOKEN = Map.of(
+      "CASE_BROKER_BASEURL", UNREACHABLE_BROKER);
+
+  private static final String BEARER_AUTHORIZATION = "Bearer " + BrokerChild.TOKEN;
+
+  private static final String BRANCH = "test-branch";
+  private static final String TAG_VERSION = "1.2.3";
+  private static final String COMMIT_DATE = "2024-01-01T00:00:00Z";
+
+  /**
+   * This is always the same, because everything that goes into the commit is fixed
+   */
+  private static final String GIT_SHA = "9a6b6f0f7cbdce3a65b89290149623c664755ca3";
 
   private static final ObjectMapper mapper = new ObjectMapper();
+
+  private static ContractDefiner contract;
 
   @TempDir
   Path tempDir;
 
   private Path repository;
-  private String gitSha;
 
-  private FakeBroker broker;
-  private FakeBroker environmentBroker;
+  @BeforeAll
+  static void before() {
+    contract = new ContractDefiner(
+        ContractCaseConfigBuilder.aContractCaseConfig()
+            .consumerName("ContractCase wrapper")
+            .providerName("Pact Broker")
+            .contractDir(Path.of("broker-contracts").toAbsolutePath().toString())
+            .contractsToWrite(List.of(ContractToWrite.MAIN))
+            .publish(PublishType.NEVER)
+            .adviceOverrides(Map.of(
+                "OVERWRITE_CONTRACTS_NEEDED",
+                "Please re-run this test with the environment variable CASE_changedContracts=OVERWRITE"))
+            .build());
+  }
+
+  @AfterAll
+  static void after() {
+    contract.endRecord();
+  }
 
   @BeforeEach
-  void setUp() throws IOException, InterruptedException {
+  void createRepository() throws IOException {
     repository = Files.createDirectory(tempDir.resolve("repository"));
-    git("init", "--quiet", "--initial-branch=test-branch");
+    git("init", "--quiet", "--initial-branch=" + BRANCH);
     git("commit", "--quiet", "--allow-empty", "-m", "test commit");
-    git("tag", "v1.2.3");
-    gitSha = git("rev-parse", "HEAD").trim();
-
-    broker = FakeBroker.start(FUNCTION_CALLER_CONTRACT);
-    environmentBroker = FakeBroker.start();
-  }
-
-  @AfterEach
-  void tearDown() throws IOException, InterruptedException {
-    if (broker != null) {
-      broker.close();
-    }
-    if (environmentBroker != null) {
-      environmentBroker.close();
-    }
+    git("tag", "v" + TAG_VERSION);
+    assertThat(git("rev-parse", "HEAD").trim()).isEqualTo(GIT_SHA);
   }
 
   @Test
-  @DisplayName("[BRK-01] publishes the contract, with brokerCiAccessToken as a bearer token")
-  void publishesWithToken() throws IOException, InterruptedException {
-    define(environmentWithToken(), "token");
-
-    var request = onlyRequest();
-    assertPublishedContract(request);
-    assertThat(authorization(request)).isEqualTo("Bearer " + BrokerChild.TOKEN);
-
-    var contract = mapper.readTree(Base64.getDecoder().decode(
-        request.at("/body/contracts/0/content").asText()));
-    assertThat(contract.path("contractType").asText()).isEqualTo("case::contract");
-    assertThat(contract.at("/description/consumerName").asText())
-        .isEqualTo(BrokerChild.CONSUMER_NAME);
-    assertThat(contract.at("/description/providerName").asText())
-        .isEqualTo(BrokerChild.PROVIDER_NAME);
-    assertThat(contract.path("examples")).hasSize(1);
-
-    // The configuration takes precedence over the environment
-    assertThat(environmentBroker.requests()).isEmpty();
+  @Order(1)
+  @DisplayName("[BRK-01, BRK-03] publishes the contract, with brokerCiAccessToken as a bearer token and the version from the git tag with TAG")
+  void publishesWithTokenAndTag() {
+    runPublishInteraction(
+        BEARER_AUTHORIZATION, TAG_VERSION, ENVIRONMENT_WITH_TOKEN, "token", "TAG");
   }
 
   @Test
-  @DisplayName("[BRK-02] publishes the contract, with brokerBasicAuth as basic auth")
-  void publishesWithBasicAuth() throws IOException, InterruptedException {
-    // A token takes precedence over basic auth, wherever the token comes from
-    define(Map.of("CASE_BROKER_BASEURL", environmentBroker.url()), "basic");
-
-    var request = onlyRequest();
-    assertPublishedContract(request);
-    assertThat(authorization(request)).isEqualTo(
-        "Basic " + Base64.getEncoder().encodeToString(
-            (BrokerChild.USERNAME + ":" + BrokerChild.PASSWORD)
-                .getBytes(StandardCharsets.UTF_8)));
-    assertThat(environmentBroker.requests()).isEmpty();
-  }
-
-  @Test
+  @Order(2)
   @DisplayName("[BRK-03] publishes the git SHA as the version with GIT_SHA")
-  void publishesVersionFromSha() throws IOException, InterruptedException {
-    define(environmentWithToken(), "token", "GIT_SHA");
-
-    assertThat(onlyRequest().at("/body/pacticipantVersionNumber").asText()).isEqualTo(gitSha);
-    assertThat(environmentBroker.requests()).isEmpty();
+  void publishesVersionFromSha() {
+    runPublishInteraction(
+        BEARER_AUTHORIZATION, GIT_SHA, ENVIRONMENT_WITH_TOKEN, "token", "GIT_SHA");
   }
 
   @Test
-  @DisplayName("[BRK-03] publishes the version from the git tag with TAG")
-  void publishesVersionFromTag() throws IOException, InterruptedException {
-    define(environmentWithToken(), "token", "TAG");
-
-    assertThat(onlyRequest().at("/body/pacticipantVersionNumber").asText()).isEqualTo("1.2.3");
-    assertThat(environmentBroker.requests()).isEmpty();
+  @Order(3)
+  @DisplayName("[BRK-02] publishes the contract, with brokerBasicAuth as basic auth")
+  void publishesWithBasicAuth() {
+    var credentials = BrokerChild.USERNAME + ":" + BrokerChild.PASSWORD;
+    // A token takes precedence over basic auth, wherever the token comes from
+    runPublishInteraction(
+        "Basic " + Base64.getEncoder().encodeToString(
+            credentials.getBytes(StandardCharsets.UTF_8)),
+        TAG_VERSION, ENVIRONMENT_WITHOUT_TOKEN, "basic", "TAG");
   }
 
   @Test
-  @DisplayName("[BRK-04] verifies the contract downloaded from the broker")
-  void verifiesDownloadedContract() throws IOException, InterruptedException {
-    downloadContracts();
-    var output = runChild(environmentWithToken(), "verify", broker.url(), "NEVER");
+  @Order(4)
+  @DisplayName("[BRK-04] verifies a contract downloaded from the broker")
+  void verifiesDownloadedContract() throws IOException {
+    writeDownloadedContract(UNREACHABLE_BROKER);
 
+    // This fails if it contacts a broker, because there isn't one
+    assertVerified(runChild(ENVIRONMENT_WITH_TOKEN, "verify", UNREACHABLE_BROKER, "NEVER"));
+  }
+
+  @Test
+  @Order(5)
+  @DisplayName("[BRK-05] publishes the verification result")
+  void publishesVerificationResult() {
+    contract.runInteraction(
+        new InteractionDefinition<>(
+            List.of(),
+            WillSendHttpRequest.builder()
+                .request(HttpRequest.builder()
+                    .method("POST")
+                    .path("/verification-results")
+                    .headers(Map.of("authorization", BEARER_AUTHORIZATION))
+                    .body(Map.of(
+                        "branch", BRANCH,
+                        "executionDate", new AnyString("2024-01-01T00:00:00.000Z"),
+                        "providerApplicationVersion", TAG_VERSION,
+                        "success", true,
+                        "tags", List.of(),
+                        "verifiedByImplementation", "ContractCase",
+                        "verifiedByVersion", new AnyString("1.0.0")))
+                    .build())
+                .response(HttpResponse.builder().status(201).body(Map.of()).build())
+                .build()),
+        IndividualSuccessTestConfigBuilder.<String>builder()
+            .withTrigger((setupInfo) -> {
+              var brokerUrl = setupInfo.getMockSetup("baseUrl");
+              writeDownloadedContract(brokerUrl);
+              return runChild(ENVIRONMENT_WITH_TOKEN, "verify", brokerUrl, "ALWAYS");
+            })
+            .withTestResponse((output, setupInfo) -> assertVerified(output)));
+  }
+
+  /**
+   * Expects {@link BrokerChild} to publish the contract that it defines
+   */
+  private void runPublishInteraction(
+      String authorization,
+      String version,
+      Map<String, String> environment,
+      String credentialsType,
+      String autoVersionFrom) {
+    contract.runInteraction(
+        new InteractionDefinition<>(
+            List.of(),
+            WillSendHttpRequest.builder()
+                .request(HttpRequest.builder()
+                    .method("POST")
+                    .path("/contracts/publish")
+                    .headers(Map.of("authorization", authorization))
+                    .body(Map.of(
+                        "branch", BRANCH,
+                        "contracts", List.of(Map.of(
+                            "consumerName", BrokerChild.CONSUMER_NAME,
+                            "content", new Base64Encoded(new StringifiedJson(new ShapedLike(
+                                Map.of(
+                                    "contractType", "case::contract",
+                                    "description", Map.of(
+                                        "consumerName", BrokerChild.CONSUMER_NAME,
+                                        "providerName", BrokerChild.PROVIDER_NAME))))),
+                            "contentType", "application/json",
+                            "providerName", BrokerChild.PROVIDER_NAME,
+                            "specification", "pact")),
+                        "pacticipantName", BrokerChild.CONSUMER_NAME,
+                        "pacticipantVersionNumber", version,
+                        "tags", List.of()))
+                    .build())
+                .response(HttpResponse.builder()
+                    .status(200)
+                    .body(Map.of("notices", List.of()))
+                    .build())
+                .build()),
+        IndividualSuccessTestConfigBuilder.<String>builder()
+            .withTrigger((setupInfo) -> runChild(
+                environment,
+                "define",
+                setupInfo.getMockSetup("baseUrl"),
+                tempDir.resolve("defined-contracts").toString(),
+                credentialsType,
+                autoVersionFrom))
+            .withTestResponse((output, setupInfo) -> {
+              // The mock has already checked the request, and runChild has checked the exit code
+            }));
+  }
+
+  /**
+   * Writes the function caller contract to the default contract directory, as it looks after it's
+   * downloaded: the broker adds the URL for publishing verification results.
+   */
+  private void writeDownloadedContract(String brokerUrl) {
+    try {
+      var downloaded = (ObjectNode) mapper.readTree(FUNCTION_CALLER_CONTRACT.toFile());
+      downloaded.putObject("_links")
+          .putObject("pb:publish-verification-results")
+          .put("href", brokerUrl + "/verification-results");
+      var directory = Files.createDirectory(repository.resolve(DEFAULT_CONTRACT_DIR));
+      mapper.writeValue(directory.resolve("downloaded.case.json").toFile(), downloaded);
+    } catch (IOException e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  private static void assertVerified(String output) {
     assertThat(output.lines().filter((line) -> line.startsWith(BrokerChild.VERIFIED_PREFIX)))
         .containsExactly(BrokerChild.VERIFIED_PREFIX
             + VerifierFixtureContractsDefineTest.FC_CONSUMER + "|"
             + VerifierFixtureContractsDefineTest.FC_INTERACTION_COUNT + "|COMPATIBLE");
-    assertThat(broker.requests().stream()
-        .map((r) -> r.path("method").asText() + " " + r.path("path").asText()))
-        .containsExactly(
-            "POST /pacts/provider/"
-                + VerifierFixtureContractsDefineTest.FC_PROVIDER.replace(" ", "%20")
-                + "/for-verification",
-            "GET /contracts/0");
-    assertThat(environmentBroker.requests()).isEmpty();
   }
 
-  @Test
-  @DisplayName("[BRK-05] publishes the verification result")
-  void publishesVerificationResult() throws IOException, InterruptedException {
-    downloadContracts();
-    runChild(environmentWithToken(), "verify", broker.url(), "ALWAYS");
-
-    var requests = broker.requests();
-    // The first two are the download
-    assertThat(requests).hasSize(3);
-    var request = requests.get(2);
-    assertThat(request.path("method").asText()).isEqualTo("POST");
-    assertThat(request.path("path").asText()).isEqualTo("/contracts/0/verification-results");
-    assertThat(authorization(request)).isEqualTo("Bearer " + BrokerChild.TOKEN);
-    assertThat(request.at("/body/success")).isEqualTo(mapper.getNodeFactory().booleanNode(true));
-    assertThat(request.at("/body/providerApplicationVersion").asText()).isEqualTo("1.2.3");
-    assertThat(request.at("/body/branch").asText()).isEqualTo("test-branch");
-    assertThat(environmentBroker.requests()).isEmpty();
-  }
-
-  private void define(Map<String, String> environment, String... args)
-      throws IOException, InterruptedException {
-    runChild(environment, Stream.concat(
-        Stream.of("define", broker.url(), tempDir.resolve("defined-contracts").toString()),
-        Stream.of(args)
-    ).toArray(String[]::new));
-  }
-
-  private Map<String, String> environmentWithToken() {
-    return Map.of(
-        "CASE_BROKER_BASEURL", environmentBroker.url(),
-        "CASE_BROKER_CI_TOKEN", ENVIRONMENT_TOKEN);
-  }
-
-  /**
-   * Downloads contracts with the ContractCase CLI. The CLI and the verifier have the same default
-   * contractDir, relative to the current directory. The CLI only takes the URL from the
-   * environment.
-   */
-  private void downloadContracts() throws IOException, InterruptedException {
-    run(
-        List.of("node", CONTRACT_CASE_CLI.toString(), "download-contracts",
-            VerifierFixtureContractsDefineTest.FC_PROVIDER),
-        Map.of(
-            "CASE_BROKER_BASEURL", broker.url(),
-            "CASE_BROKER_CI_TOKEN", BrokerChild.TOKEN));
-  }
-
-  private String runChild(Map<String, String> environment, String... args)
-      throws IOException, InterruptedException {
+  private String runChild(Map<String, String> environment, String... args) {
     var command = new ArrayList<>(List.of(
         Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-        "-cp",
-        System.getProperty("java.class.path"),
         BrokerChild.class.getName()));
     command.addAll(List.of(args));
-    return run(command, environment);
+    // The classpath is in the environment so that it isn't in the message when the command fails
+    var childEnvironment = new HashMap<>(environment);
+    childEnvironment.put("CLASSPATH", System.getProperty("java.class.path"));
+    return run(command, childEnvironment);
   }
 
-  private String git(String... args) throws IOException, InterruptedException {
-    var command = new ArrayList<>(List.of(
-        "git",
-        "-c", "user.name=test",
-        "-c", "user.email=test@example.com",
-        "-c", "commit.gpgsign=false",
-        "-c", "tag.gpgsign=false"));
+  private String git(String... args) {
+    var command = new ArrayList<>(List.of("git"));
     command.addAll(List.of(args));
-    return run(command, Map.of());
+    return run(command, Map.of(
+        "GIT_AUTHOR_NAME", "test",
+        "GIT_AUTHOR_EMAIL", "test@example.com",
+        "GIT_AUTHOR_DATE", COMMIT_DATE,
+        "GIT_COMMITTER_NAME", "test",
+        "GIT_COMMITTER_EMAIL", "test@example.com",
+        "GIT_COMMITTER_DATE", COMMIT_DATE));
   }
 
   /**
-   * Runs a command in the temporary repository, and returns its output.
+   * Runs a command in the temporary repository, and returns its output. Throws if the command fails.
    */
-  private String run(List<String> command, Map<String, String> extraEnvironment)
-      throws IOException, InterruptedException {
+  private String run(List<String> command, Map<String, String> extraEnvironment) {
     var processBuilder = new ProcessBuilder(command)
         .directory(repository.toFile())
         .redirectErrorStream(true);
     // Removes the real broker and any other ContractCase config, and also git's own variables. When
     // this runs in a git hook, those would point git at this repository, not the temporary one.
-    processBuilder.environment().keySet().removeIf((name) ->
+    var environment = processBuilder.environment();
+    environment.keySet().removeIf((name) ->
         name.startsWith("GIT_")
-            || (name.startsWith("CASE_") && !name.startsWith("CASE_CONNECTOR_")));
-    processBuilder.environment().putAll(extraEnvironment);
+            || (name.startsWith("CASE_")
+            && !name.startsWith("CASE_CONNECTOR_")
+            && !name.startsWith("CASE_MAINTAINER_")));
+    // Ignores the developer's git config, which might sign commits
+    environment.put("GIT_CONFIG_GLOBAL", "/dev/null");
+    environment.put("GIT_CONFIG_NOSYSTEM", "1");
+    environment.putAll(extraEnvironment);
 
-    var process = processBuilder.start();
-    String output;
-    try (var stdout = process.getInputStream()) {
-      output = new String(stdout.readAllBytes(), StandardCharsets.UTF_8);
+    try {
+      var process = processBuilder.start();
+      String output;
+      try (var stdout = process.getInputStream()) {
+        output = new String(stdout.readAllBytes(), StandardCharsets.UTF_8);
+      }
+      if (!process.waitFor(1, TimeUnit.MINUTES)) {
+        process.destroyForcibly();
+        throw new IllegalStateException(command + " didn't exit. Its output was:\n" + output);
+      }
+      if (process.exitValue() != 0) {
+        throw new IllegalStateException(command + " failed. Its output was:\n" + output);
+      }
+      return output;
+    } catch (IOException e) {
+      throw new RuntimeException(e);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new RuntimeException(e);
     }
-    if (!process.waitFor(1, TimeUnit.MINUTES)) {
-      process.destroyForcibly();
-      throw new AssertionError(command + " didn't exit. Its output was:\n" + output);
-    }
-    assertThat(process.exitValue())
-        .withFailMessage("%s failed. Its output was:%n%s", command, output)
-        .isZero();
-    return output;
-  }
-
-  private JsonNode onlyRequest() throws IOException, InterruptedException {
-    var requests = broker.requests();
-    assertThat(requests).hasSize(1);
-    return requests.get(0);
-  }
-
-  private static void assertPublishedContract(JsonNode request) {
-    assertThat(request.path("method").asText()).isEqualTo("POST");
-    assertThat(request.path("path").asText()).isEqualTo("/contracts/publish");
-    assertThat(request.at("/body/pacticipantName").asText()).isEqualTo(BrokerChild.CONSUMER_NAME);
-    assertThat(request.at("/body/branch").asText()).isEqualTo("test-branch");
-    assertThat(request.at("/body/contracts")).hasSize(1);
-    assertThat(request.at("/body/contracts/0/consumerName").asText())
-        .isEqualTo(BrokerChild.CONSUMER_NAME);
-    assertThat(request.at("/body/contracts/0/providerName").asText())
-        .isEqualTo(BrokerChild.PROVIDER_NAME);
-  }
-
-  private static String authorization(JsonNode request) {
-    return request.at("/headers/authorization").asText();
   }
 
   private static String slug(String name) {
