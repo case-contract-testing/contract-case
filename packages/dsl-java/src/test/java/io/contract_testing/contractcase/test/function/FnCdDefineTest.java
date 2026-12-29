@@ -63,9 +63,6 @@ public class FnCdDefineTest {
             .publish(PublishType.NEVER)
        //     .changedContracts(ChangedContractsBehaviour.OVERWRITE)
        //     .logLevel(LogLevel.MAINTAINER_DEBUG)
-            .adviceOverrides(Map.of(
-                "OVERWRITE_CONTRACTS_NEEDED",
-                "Please re-run this test, but:\nFirst uncomment the changedContracts line in this unit test"))
             .build());
   }
 
