@@ -297,6 +297,19 @@ These are shared across languages, so they live outside any one wrapper, in
 - **The test plugin**, in `contract-case-test-plugin/`. Its interaction type,
   described above, is still to be created.
 
+### Verifier fixture contracts
+
+Some verifier cases need a few small contracts that don't change when the
+main suites do. An ordinary definition test writes them, with `contractDir`
+set to `verifier-fixture-contracts` to keep them separate, and
+`contractsToWrite: ['main']`. They're committed, and never published:
+
+| Consumer                | Provider             | Why                                                           |
+| ----------------------- | -------------------- | ------------------------------------------------------------- |
+| `function caller`       | `function execution` | the contract that most of these cases verify                  |
+| `other function caller` | `function execution` | the same provider, so filtering by consumer name is tested    |
+| `function execution`    | `function definer`   | a different provider, so filtering by provider name is tested |
+
 ## The same contracts in every language
 
 Every definition case is the same in every language, so the contract a
@@ -395,8 +408,8 @@ looks inside a contract file.
 | CORE-FILE-05 | `changedContracts: 'OVERWRITE'`         | as CORE-FILE-04, with `OVERWRITE` and `contractsToWrite: ['main']`. `OVERWRITE` replaces the contract, so the second definer defines the old interaction and the new one                                                  | `endRecord()` succeeds. Verifying from that directory then runs both        |
 | CORE-FILE-06 | `contractDir` (definer)                 | `contractDir` set to a temporary directory                                                                                                                                                                                | every reported contract path is inside it                                   |
 | CORE-FILE-07 | `contractFilename`                      | `contractFilename` set to a temporary path                                                                                                                                                                                | the main contract is written to exactly that path                           |
-| CORE-FILE-08 | `availableContractDescriptions`         | a `contractDir` holding the function caller and function implementer contracts, and `providerName` set (the connector requires it)                                                                                        | lists exactly the pair for that provider, and not the other                 |
-| CORE-FILE-09 | filtering by consumer and provider name | a `contractDir` holding several contracts, filtered to the function caller contract's consumer and provider                                                                                                               | only that contract's interactions run (count the tests prepared)            |
+| CORE-FILE-08 | `availableContractDescriptions`         | the [verifier fixture contracts](#verifier-fixture-contracts), and `providerName` set (the connector requires it)                                                                                                         | lists exactly the contracts for that provider, and not the others           |
+| CORE-FILE-09 | filtering by consumer and provider name | the [verifier fixture contracts](#verifier-fixture-contracts), filtered to `function caller` and `function execution`                                                                                                     | only that contract's interactions run (count the tests prepared)            |
 
 ### CORE-STATE: state handlers
 

@@ -21,9 +21,9 @@ import {
 } from './__tests__/fixtures/RecordingPrinter.js';
 
 // These contracts are committed fixtures, so that these tests don't depend on
-// the function caller suites. See script/generate-verifier-contracts.ts for
-// how to regenerate them.
-const VERIFIER_CONTRACTS = './src/__tests__/fixtures/verifier-contracts';
+// the function caller suites. They are written by
+// index.verifier.fixture.define.spec.ts.
+const VERIFIER_CONTRACTS = './verifier-fixture-contracts';
 
 const baseConfig: ContractCaseVerifierConfig = {
   contractDir: VERIFIER_CONTRACTS,

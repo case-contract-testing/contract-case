@@ -7,6 +7,7 @@ coverage-verify
 example/
 src/
 temp-contracts/
+verifier-fixture-contracts/
 
 .eslintrc.json
 .gitattributes

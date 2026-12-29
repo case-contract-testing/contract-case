@@ -6,12 +6,14 @@ import type {
 } from './index.js';
 
 // These contracts are committed fixtures, so that these tests don't depend on
-// the function caller suites. See script/generate-verifier-contracts.ts for
-// how to regenerate them.
-const VERIFIER_CONTRACTS = './src/__tests__/fixtures/verifier-contracts';
+// the function caller suites. They are written by
+// index.verifier.fixture.define.spec.ts.
+const VERIFIER_CONTRACTS = './verifier-fixture-contracts';
 
 const FC_CONSUMER = 'function caller';
 const FC_PROVIDER = 'function execution';
+// Another consumer of the same provider
+const OTHER_FC_CONSUMER = 'other function caller';
 const FI_CONSUMER = 'function execution';
 const FI_PROVIDER = 'function definer';
 
@@ -103,9 +105,8 @@ describe('verifier features', () => {
   });
 
   // The connector requires a providerName before it will list or prepare
-  // contracts, and it filters the listing by that name. So the directory's
-  // two contracts (which have different providers) can't be listed by one
-  // call. Instead, each call lists exactly the pair for its provider.
+  // contracts, and it filters the listing by that name. So each call lists
+  // exactly the contracts for its provider.
   describe('[CORE-FILE-08] availableContractDescriptions', () => {
     const makeVerifier = (providerName: string) =>
       new ContractVerifier({
@@ -116,9 +117,15 @@ describe('verifier features', () => {
         printResults: false,
       });
 
-    it('[CORE-FILE-08] lists exactly the function caller contract for its provider', () => {
-      expect(makeVerifier(FC_PROVIDER).availableContractDescriptions()).toEqual(
-        [{ consumerName: FC_CONSUMER, providerName: FC_PROVIDER }],
+    it('[CORE-FILE-08] lists both function caller contracts for their provider', () => {
+      const contracts =
+        makeVerifier(FC_PROVIDER).availableContractDescriptions();
+      expect(contracts).toHaveLength(2);
+      expect(contracts).toEqual(
+        expect.arrayContaining([
+          { consumerName: FC_CONSUMER, providerName: FC_PROVIDER },
+          { consumerName: OTHER_FC_CONSUMER, providerName: FC_PROVIDER },
+        ]),
       );
     });
 
@@ -133,7 +140,9 @@ describe('verifier features', () => {
     let verifier: ContractVerifier;
     beforeEach(() => {
       // The constructor's providerName is the function implementer's, so that
-      // only the per-run filter selects the function caller contract
+      // only the per-run filter selects the function caller contract. The
+      // other function caller contract has the same provider, so it's only
+      // left out if the consumer name is used too.
       verifier = new ContractVerifier({
         contractDir: VERIFIER_CONTRACTS,
         providerName: FI_PROVIDER,

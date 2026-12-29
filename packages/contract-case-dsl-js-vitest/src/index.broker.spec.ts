@@ -33,7 +33,7 @@ import {
 
 // Resolved when this file loads, because these tests change directory
 const FUNCTION_CALLER_CONTRACT = path.resolve(
-  './src/__tests__/fixtures/verifier-contracts/function-execution/function-caller-main.case.json',
+  './verifier-fixture-contracts/function-execution/function-caller-main.case.json',
 );
 const CONTRACT_CASE_CLI = path.resolve(
   '../contract-case-cli/dist/bin/ContractCase.js',
