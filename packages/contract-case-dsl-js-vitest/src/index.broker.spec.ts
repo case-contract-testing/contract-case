@@ -92,8 +92,9 @@ const git = (cwd: string, ...args: string[]) =>
             ([name]) => !name.startsWith('GIT_'),
           ),
         ),
-        // Ignore the developer's settings, such as commit signing
-        GIT_CONFIG_GLOBAL: os.devNull,
+        // Ignore the developer's settings, such as commit signing. Git treats a
+        // missing file as empty. It can't open the null device on Windows.
+        GIT_CONFIG_GLOBAL: path.join(cwd, 'missing-global-gitconfig'),
         GIT_CONFIG_NOSYSTEM: '1',
         GIT_AUTHOR_DATE: COMMIT_DATE,
         GIT_COMMITTER_DATE: COMMIT_DATE,

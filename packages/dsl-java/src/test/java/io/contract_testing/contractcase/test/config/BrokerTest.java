@@ -324,8 +324,10 @@ public class BrokerTest {
             || (name.startsWith("CASE_")
             && !name.startsWith("CASE_CONNECTOR_")
             && !name.startsWith("CASE_MAINTAINER_")));
-    // Ignores the developer's git config, which might sign commits
-    environment.put("GIT_CONFIG_GLOBAL", "/dev/null");
+    // Ignores the developer's git config, which might sign commits. Git treats a missing file as
+    // empty, on every platform.
+    environment.put(
+        "GIT_CONFIG_GLOBAL", repositoryDir.resolve("missing-global-gitconfig").toString());
     environment.put("GIT_CONFIG_NOSYSTEM", "1");
     environment.putAll(extraEnvironment);
 
