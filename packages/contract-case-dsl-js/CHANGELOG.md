@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.32.0](https://github.com/case-contract-testing/contract-case/compare/@contract-case/contract-case-dsl-js-v0.31.4...@contract-case/contract-case-dsl-js-v0.32.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **js:** Missing a test function now correctly returns an error MISSING_TEST_FUNCTION instead of INVALID_CONFIG. This is marked as a breaking change, as some users may be relying on the error codes in their own wrappers.
+
+### Features
+
+* **js:** `invocationName`, and `responseName` are now supported in function contracts ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** Added `referenceMatch` matcher (convenience version of `namedMatch` without the ambiguity of `namedMatch`), and also added the function matchers (`functionArguments`,  `functionNamedArguments`, `functionReturnValue` and `functionThrownError`) ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** both the `defineContract` DSL and the `ContractCaseDefiner` lower level object can now be given a custom `ContractCasePrinter`. ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+
+
+### Bug Fixes
+
+* A trigger function that returned when it was expected to throw now no longer contains an internal stack trace ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** `closePreparedVerification` now returns the verification result ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** A testResponse function that failed now throws a `ContractCaseExpectationsNotMet` This is for consistency with the Java side. Previously it threw a `ConfigurationError`. ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** A trigger function that threw when it was expected to return a value now contains the user's stack trace from the trigger function ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** Added `changeLogLevel` matcher, as a synonym for the `logLevel` matcher that doesn't collide in other languages. The `logLevel` matcher is now deprecated and will be removed in a future version. ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** Missing a test function now correctly returns an error MISSING_TEST_FUNCTION instead of INVALID_CONFIG. This is marked as a breaking change, as some users may be relying on the error codes in their own wrappers. ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** On our error objects, correct spelling of `userFacingStacktrace` -&gt; `userFacingStackTrace`. This shouldn't affect any users unless you're doing anything custom. We've kept the old spelling as a deprecated fallback, and will remove it in a future version. ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** The contract file contained `_case:MockHttpClient` when it should have contained `_case:MockHttpServer`. This doesn't affect behaviour, but it does mean contract files will need to be regenerated. ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+* **js:** You can now put `namedMatch` around an HTTP request definition ([3618e79](https://github.com/case-contract-testing/contract-case/commit/3618e7983a48af224ec723559075666af95b90cc))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @contract-case/contract-case-dsl-js-internals bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-connector bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-core-plugin-function-dsl bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-core-plugin-http-dsl bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-definition-dsl bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-entities-internal bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-plugin-base bumped from 0.31.4 to 0.32.0
+    * @contract-case/case-plugin-dsl-types bumped from 0.31.4 to 0.32.0
+  * devDependencies
+    * @contract-case/eslint-config-case-maintainer bumped from 0.31.4 to 0.32.0
+
 ## [0.31.4](https://github.com/case-contract-testing/contract-case/compare/@contract-case/contract-case-dsl-js-v0.31.3...@contract-case/contract-case-dsl-js-v0.31.4) (2026-10-08)
 
 
